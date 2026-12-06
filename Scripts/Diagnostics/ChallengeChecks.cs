@@ -106,6 +106,37 @@ public static class ChallengeChecks
             "1000 deterministic comparisons of numbers from 0 to 10 ask for every sign, equality less often"
         );
 
+        var rows = new SequenceChallengeGenerator(53);
+        var repeatRows = new SequenceChallengeGenerator(53);
+        var steps = new System.Collections.Generic.HashSet<int>();
+        var gapCounts = new int[3];
+        var rightSlots = new int[SequenceChallenge.OptionCount];
+        var gapPlaces = new System.Collections.Generic.HashSet<int>();
+        for (int i = 0; i < 1000; i++)
+        {
+            var q = rows.Next();
+            var other = repeatRows.Next();
+            if (
+                !q.IsValid()
+                || q.Expression != other.Expression
+                || !q.Choices.Select(q.Label).SequenceEqual(other.Choices.Select(other.Label))
+            )
+                throw new InvalidOperationException("Invalid or nondeterministic row of numbers: " + q.Expression);
+            steps.Add(q.Step);
+            gapCounts[q.Gaps.Count]++;
+            rightSlots[q.Choices.Single(q.Accepts)]++;
+            gapPlaces.UnionWith(q.Gaps);
+        }
+        check(
+            steps.SetEquals(new[] { -2, -1, 1, 2 })
+                && gapCounts[1] > 350
+                && gapCounts[2] > 350
+                && rightSlots.All(count => count > 250)
+                && gapPlaces.Count == SequenceChallenge.Length,
+            "1000 deterministic rows of numbers from 0 to 10 go up and down by one and by two, miss one or two numbers "
+                + "anywhere and put the right answer on every button"
+        );
+
         var letters = new LetterChallengeGenerator(53);
         var repeatLetters = new LetterChallengeGenerator(53);
         var letterSlots = new System.Collections.Generic.HashSet<int>();
@@ -216,6 +247,7 @@ public static class ChallengeChecks
             typeof(LetterChallenge),
             typeof(ReadingChallenge),
             typeof(CompareChallenge),
+            typeof(SequenceChallenge),
         };
         var ui = game.GetChildren().OfType<GameUi>().Single();
         string? spoken = null;
@@ -233,7 +265,7 @@ public static class ChallengeChecks
             var question = game.CurrentChallenge!;
             check(
                 question.GetType() == rotation[(visits - 1) % rotation.Length],
-                "visits rotate equally through all five quiz types"
+                "visits rotate equally through all six quiz types"
             );
             if (question is SyllableChallenge)
             {

@@ -807,7 +807,14 @@ public partial class VisualCapture : Node
             camera.LookAt(car.Position + direction * 5);
         }
         else if (
-            view is "house-celebration" or "challenge-2" or "syllables" or "reading" or "compare" or "miss"
+            view
+                is "house-celebration"
+                    or "challenge-2"
+                    or "syllables"
+                    or "reading"
+                    or "compare"
+                    or "sequence"
+                    or "miss"
             || view.StartsWith("postcard-")
         ) { }
         else if (

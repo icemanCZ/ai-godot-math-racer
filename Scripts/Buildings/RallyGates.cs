@@ -273,7 +273,11 @@ internal sealed partial class RallyGates : Node3D
                 );
             }
             else
+            {
                 sign.Text.Text = ChoiceText(question, choice);
+                // Two numbers of a row's gaps ("10, 8") fit the board only in smaller letters.
+                sign.Text.AddThemeFontSizeOverride("font_size", sign.Text.Text.Length > 2 ? 84 : 150);
+            }
             sign.Paper.Color = Colors.White;
             sign.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
             g.Faces[i].AlbedoTexture = sign.Viewport.GetTexture();

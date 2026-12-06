@@ -257,6 +257,7 @@ public partial class Game
             LetterChallenge letter => OutlandTexts.RallyLetter(letter.Letter),
             ReadingChallenge reading => OutlandTexts.RallyReading(reading.Word),
             CompareChallenge => OutlandTexts.RallyCompare,
+            SequenceChallenge => OutlandTexts.RallySequence,
             _ => question.Expression.Replace("= ?", "").Trim(),
         };
 

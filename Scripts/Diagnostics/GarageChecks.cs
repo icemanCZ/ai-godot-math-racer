@@ -217,7 +217,7 @@ public partial class GarageChecks : Node
                 ((Button)game.FindChild(name, true, false)).EmitSignal(Button.SignalName.Pressed);
             Check(
                 defaults.Quiz.Types == QuizType.All && !defaults.Quiz.ThreeTermMath,
-                "all five quiz types and level-one arithmetic are the defaults"
+                "all six quiz types and level-one arithmetic are the defaults"
             );
             Check(
                 game.FindChildren("GarageQuiz_*", "Button", true, false)
@@ -226,13 +226,14 @@ public partial class GarageChecks : Node
                         button.Text == ""
                         && button.GetChildren().OfType<DeliveryPicture>().Count() == 1
                         && !button.Disabled
-                    ) == 5,
+                    ) == 6,
                 "garage exposes an illustrated, independently selectable control for each quiz type"
             );
             Press("GarageQuiz_Reading");
             Press("GarageQuiz_Syllables");
             Press("GarageQuiz_Math");
             Press("GarageQuiz_Compare");
+            Press("GarageQuiz_Sequence");
             Press("GarageMathLevel2");
             Check(
                 game.CaptureProgress() is { Quiz: { Types: QuizType.Letters, ThreeTermMath: true } },
@@ -426,6 +427,7 @@ public partial class GarageChecks : Node
             Press("GarageQuiz_Letters");
             Press("GarageQuiz_Reading");
             Press("GarageQuiz_Compare");
+            Press("GarageQuiz_Sequence");
             Check(
                 ((Button)game.FindChild("GarageQuiz_Syllables", true, false)).Disabled,
                 "last active quiz type is locked in the garage"

@@ -21,8 +21,8 @@ What lives in each folder (namespace `MathRacer.<folder>`):
 - `Graphics`: `Art` (procedural meshes and icons), `Obstacles` (collision helpers), `Celebration`, `DistantDetails`
   (visibility ranges of small meshes, no shadow below half a metre), `StaticMeshes` (merges the village's plain parts
   per parent and look)
-- `Quizzes`: `IChallenge` and the generators of the five kinds of question (`Mathematics`: arithmetic and comparing
-  numbers; `Letters`), `QuizType`, `QuizSession`
+- `Quizzes`: `IChallenge` and the generators of the six kinds of question (`Mathematics`: arithmetic, comparing
+  numbers and filling in a row of numbers; `Letters`), `QuizType`, `QuizSession`
 - `Saves`: `SaveData` and its sections, `SaveDataV4`, `SaveRules`, `TripRules`, `OutlandRules`, `SaveMigrations`,
   `SaveStore`, `PostcardProgress`
 - `Valley`: `World` and every `World.*.cs`, the terrain, roads, river, vegetation, grass, weather, wildlife
@@ -1060,8 +1060,8 @@ waving and bobbing.
   interactions to the appropriate activity. `GameUi` renders the choices. Keep a new quiz's pending question and partial
   selections restorable from disk.
 - Roadside friends have one opening quiz per world. Solving it unlocks a delivery or apple collection whose choice can
-  be postponed. Cargo handover opens a counting task or, with arithmetic disabled, another enabled task (language or
-  comparing numbers). Completing that task grants cosmetic choices.
+  be postponed. Cargo handover opens a counting task or, with arithmetic disabled, another enabled task (language,
+  comparing numbers or a row of numbers). Completing that task grants cosmetic choices.
 - Village houses draw from seeded schedules of ten tasks (two each of math, letters, fruit, planks and bricks;
   `VillageTaskKind`). A planks or bricks task is a `HaulTrip` for a `HouseTripTarget` that fetches one unit from the
   works' stock and tips it in front of the house (`Village.HouseDrop`), in state `HouseMaterialOffer`; it is saved as a

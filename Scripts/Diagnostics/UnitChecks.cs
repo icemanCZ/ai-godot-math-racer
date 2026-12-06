@@ -393,6 +393,10 @@ internal static class UnitChecks
                 !old.Quiz.Offered.HasFlag(QuizType.Compare) && old.Quiz.EnabledTypes().HasFlag(QuizType.Compare),
                 $"{folder}/exploring: comparing numbers, which the save did not know, is switched on when it loads"
             );
+            Check(
+                old.Quiz.EnabledTypes().HasFlag(QuizType.Sequence),
+                $"{folder}/exploring: rows of numbers, which the save did not know, are switched on when it loads"
+            );
             old.Quiz.Offered = QuizType.All;
             old.Quiz.Types = QuizType.Math;
             Check(old.Quiz.EnabledTypes() == QuizType.Math, "a kind of quiz that the player switched off stays off");
@@ -439,6 +443,17 @@ internal static class UnitChecks
             Refused(s => s["Task"]!["Trip"] = JsonNode.Parse("{\"Kind\":\"build\",\"Index\":9,\"Loaded\":false}")),
             "a trip to a fifth building"
         );
+        bool RefusedRow(int start, int step, string options)
+        {
+            string row =
+                $"{{\"$type\":\"sequence\",\"Start\":{start},\"Step\":{step},\"Gaps\":[1,3],\"Options\":{options}}}";
+            return Refused(s => s["Quiz"]!["Challenge"] = JsonNode.Parse(row));
+        }
+        Check(!RefusedRow(2, 2, "[[4,8],[8,4],[5,9]]"), "a sound row of numbers is accepted");
+        Check(RefusedRow(4, 2, "[[6,10],[10,6],[7,11]]"), "a row of numbers that goes past ten");
+        Check(RefusedRow(2, 3, "[[5,11],[11,5],[6,12]]"), "a row of numbers with a step of three");
+        Check(RefusedRow(2, 2, "[[4,8],[4,8],[5,9]]"), "a row of numbers with the right answer twice");
+        Check(RefusedRow(2, 2, "[[4,8],[8,4]]"), "a row of numbers with two answers");
     }
 
     /// <summary>
@@ -466,6 +481,7 @@ internal static class UnitChecks
         var syllables = new SyllableChallengeGenerator(53);
         var reading = new ReadingChallengeGenerator(53);
         var compare = new CompareChallengeGenerator(53);
+        var sequence = new SequenceChallengeGenerator(53);
         var random = new Random(7);
         var cargo = new[]
         {
@@ -486,6 +502,19 @@ internal static class UnitChecks
             var comparison = compare.Next();
             Verify(comparison, true, "comparison");
             Check(comparison.IsValid(), "a comparison is sound");
+            var row = sequence.Next();
+            Verify(row, true, "row of numbers");
+            Check(row.IsValid(), $"a row of numbers is sound ({row.Expression})");
+            var saved = new SaveData();
+            saved.Quiz.Challenge = row;
+            var loaded = JsonSerializer.Deserialize<SaveData>(JsonSerializer.Serialize(saved))!.Quiz.Challenge;
+            Check(
+                loaded is SequenceChallenge back
+                    && back.IsValid()
+                    && back.Expression == row.Expression
+                    && back.Choices.Select(back.Label).SequenceEqual(row.Choices.Select(row.Label)),
+                "a row of numbers survives a save"
+            );
             var load = LoadChallenge.Create(random, cargo[i % cargo.Length]);
             Verify(load, true, "loading");
             Check(load.IsValid(), "a loading question is sound");

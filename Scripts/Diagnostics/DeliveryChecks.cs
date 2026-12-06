@@ -83,7 +83,8 @@ public partial class DeliveryChecks : Node
                             is MathChallenge
                                 or SyllableChallenge
                                 or IPictureChallenge
-                                or CompareChallenge,
+                                or CompareChallenge
+                                or SequenceChallenge,
                         "original arithmetic and picture tasks remain primary"
                     );
                     ChallengeChecks.Solve(game);

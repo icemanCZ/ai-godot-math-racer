@@ -192,6 +192,9 @@ internal static class SaveRules
         || (data.Nearby >= data.Roadside.Animals.Length && data.Nearby < World.FirstResidentId)
         || (data.Task.Sender >= data.Roadside.Animals.Length && data.Task.Sender < World.FirstResidentId);
 
+    private static bool IsHandoverQuestion(IChallenge? question) =>
+        question is LetterChallenge or SyllableChallenge or ReadingChallenge or CompareChallenge or SequenceChallenge;
+
     private static bool HasInvalidQuizState(SaveData data) =>
         data.Quiz.Types == QuizType.None
         || (data.Quiz.Types & ~QuizType.All) != 0
@@ -200,6 +203,7 @@ internal static class SaveRules
         || data.Quiz.Next >= Game.QuizRotationLength
         || (data.Quiz.Challenge is ReadingChallenge reading && !reading.IsValid())
         || (data.Quiz.Challenge is CompareChallenge compare && !compare.IsValid())
+        || (data.Quiz.Challenge is SequenceChallenge sequence && !sequence.IsValid())
         || data.Bandits.Site is < -1 or >= Game.MaxBanditSites
         || data.Bandits.Solved is < 0 or >= Game.BanditQuestionCount
         || !float.IsFinite(data.Bandits.Cooldown)
@@ -221,8 +225,7 @@ internal static class SaveRules
                 || !data.Task.Arrived
                 || data.Task.DeliveryReward
                 // A handover question replaces cargo counting, when arithmetic is off, with another kind of quiz.
-                || data.Quiz.Challenge
-                    is not (LetterChallenge or SyllableChallenge or ReadingChallenge or CompareChallenge)
+                || !IsHandoverQuestion(data.Quiz.Challenge)
             )
         )
         || (

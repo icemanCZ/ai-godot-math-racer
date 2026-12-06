@@ -19,6 +19,7 @@ internal sealed class QuizSession
         QuizType.Letters,
         QuizType.Reading,
         QuizType.Compare,
+        QuizType.Sequence,
     };
 
     public static int RotationLength => Rotation.Length;
@@ -28,6 +29,7 @@ internal sealed class QuizSession
     private readonly SyllableChallengeGenerator syllables = new(Settings.Seed + 206);
     private readonly ReadingChallengeGenerator reading = new(Settings.Seed + 207);
     private readonly CompareChallengeGenerator compare = new(Settings.Seed + 208);
+    private readonly SequenceChallengeGenerator sequence = new(Settings.Seed + 209);
     private readonly Random loadRandom = new(Settings.Seed + 2313);
 
     public QuizType Enabled { get; set; } = QuizType.All;
@@ -73,6 +75,7 @@ internal sealed class QuizSession
             QuizType.Syllables => syllables.Next(),
             QuizType.Reading => reading.Next(),
             QuizType.Compare => compare.Next(),
+            QuizType.Sequence => sequence.Next(),
             _ => throw new InvalidOperationException("At least one quiz type must be enabled."),
         };
     }
@@ -94,6 +97,7 @@ internal sealed class QuizSession
                 QuizType.Math => math.Next(ThreeTermMath),
                 QuizType.Letters => letters.Next(),
                 QuizType.Reading => reading.Next(),
+                QuizType.Sequence => sequence.Next(),
                 _ => compare.Next(),
             };
         }
@@ -117,6 +121,7 @@ internal sealed class QuizSession
                 SyllableChallenge => syllables.Next(),
                 ReadingChallenge => reading.Next(),
                 CompareChallenge => compare.Next(),
+                SequenceChallenge => sequence.Next(),
                 _ => null,
             };
             if (next == null || attempt == 8 || Key(next) != Key(missed))

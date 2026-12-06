@@ -14,5 +14,8 @@ public enum QuizType
 
     /// <summary>Comparing two numbers with &lt;, = and &gt;.</summary>
     Compare = 16,
-    All = Math | Letters | Syllables | Reading | Compare,
+
+    /// <summary>Filling in the missing numbers of a row that goes up or down by one or two.</summary>
+    Sequence = 32,
+    All = Math | Letters | Syllables | Reading | Compare | Sequence,
 }

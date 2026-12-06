@@ -130,6 +130,7 @@ internal static class Texts
     public const string SpocitalaKolikSeTohoJesteVejde = "spočítala, kolik se toho ještě vejde do vozíku";
     public const string NejprveVyresilaPriklad = "nejprve vyřešila příklad";
     public const string NejprvePorovnalaCisla = "nejprve porovnala čísla";
+    public const string NejprveDoplnilaCiselnouRadu = "nejprve doplnila číselnou řadu";
     public const string AjajToNeniSpravneZkusTenhle = "Ajaj, to není správně. Zkus tenhle.";
     public const string AjajToNeniSpravneZkusToZnovu = "Ajaj, to není správně. Zkus to znovu.";
     public const string PrivezSestDilkuGolema = "přivez šest dílků golema";
@@ -196,6 +197,7 @@ internal static class Texts
     public const string Cteni = "Čtení";
     public const string Priklady = "Příklady";
     public const string Porovnavani = "Porovnávání";
+    public const string Rady = "Řady";
     public const string UrovenPrikladu = "Úroveň příkladů";
     public const string N1DveCisla = "1 · Dvě čísla";
     public const string N2TriCisla = "2 · Tři čísla";
@@ -451,6 +453,7 @@ internal static class Texts
     public const string PrectiSlovoAVyberObrazek = "Přečti slovo a vyber obrázek.";
     public const string VyresPriklad = "Vyřeš příklad.";
     public const string PorovnejCisla = "Porovnej čísla.";
+    public const string DoplnCiselnouRadu = "Doplň číselnou řadu.";
 
     // CompareChallenge: how the signs are read aloud.
     public const string JeMensiNez = "je menší než";

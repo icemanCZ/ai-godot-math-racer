@@ -5,7 +5,10 @@ using MathRacer.App;
 
 namespace MathRacer.Quizzes;
 
-/// <summary>A question whose answers are signs, not numbers: a button shows <see cref="Label"/> and reads <see cref="Spoken"/>.</summary>
+/// <summary>
+/// A question whose answers are not bare numbers (the signs of a comparison, the numbers of a row's gaps): a button
+/// shows <see cref="Label"/> and reads <see cref="Spoken"/>.
+/// </summary>
 public interface ISignChallenge : IChallenge
 {
     string Label(int choice);

@@ -229,6 +229,7 @@ internal static class OutlandTexts
     public const string RallyBestTime = "Nový nejlepší čas!";
     public const string RallyOtter = "Samé zlato! Vydra Šplouchalka teď pojede s tebou.";
     public const string RallyCompare = "Porovnej čísla.";
+    public const string RallySequence = "Doplň číselnou řadu.";
 
     public static string RallyToStart(string stage) =>
         $"Hurá do závodu! Jeď na start etapy {stage}. Šipka ti ukáže cestu.";

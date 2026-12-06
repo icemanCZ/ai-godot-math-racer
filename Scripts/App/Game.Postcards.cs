@@ -197,7 +197,9 @@ public partial class Game
             .Select(offset => PostcardQuizTypes[(index + offset) % PostcardQuizTypes.Length])
             .FirstOrDefault(
                 candidate => quiz.Enabled.HasFlag(candidate),
-                quiz.Enabled.HasFlag(QuizType.Math) ? QuizType.Math : QuizType.Compare
+                quiz.Enabled.HasFlag(QuizType.Math) ? QuizType.Math
+                    : quiz.Enabled.HasFlag(QuizType.Compare) ? QuizType.Compare
+                    : QuizType.Sequence
             );
         return type switch
         {
@@ -212,6 +214,7 @@ public partial class Game
             QuizType.Syllables => PostcardSyllables(index, Settings.Seed),
             QuizType.Reading => Nth(new ReadingChallengeGenerator(Settings.Seed + 300 + index).Next, attempt),
             QuizType.Compare => Nth(new CompareChallengeGenerator(Settings.Seed + 320 + index).Next, attempt),
+            QuizType.Sequence => Nth(new SequenceChallengeGenerator(Settings.Seed + 340 + index).Next, attempt),
             QuizType.Math => Nth(() => math.Next(quiz.ThreeTermMath), attempt),
             _ => throw new InvalidOperationException("At least one quiz type must be enabled."),
         };
