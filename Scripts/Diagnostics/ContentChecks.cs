@@ -11,8 +11,10 @@ namespace MathRacer.Diagnostics;
 
 /// <summary>
 /// <c>--content-checks</c>: a valley has all of the game's content, whatever the seed. The generation is what makes it
-/// so (every search has a last pass that takes anything, and plants are cleared where a site needs room); this suite
-/// only looks at a few seeds, and <c>./test.ps1 -Suite content -Seeds (1..150)</c> is the sweep for a change to it.
+/// so (every search has looser passes after its own rule, and plants are cleared where a site needs room); this suite
+/// looks at a few seeds, among them those that once lacked something (3 the ship, 86 a beacon, 94 the forge of the
+/// great line, 169 its hub), and <c>./test.ps1 -Suite content -Seeds (1..300)</c> is the sweep for a change to the
+/// generation or a new feature.
 /// </summary>
 public partial class ContentChecks : Node
 {
@@ -103,8 +105,8 @@ public partial class ContentChecks : Node
             Need(
                 world.Castle != null
                     && world.Castellan != null
-                    && world.BeaconCount >= 3
-                    && world.CastleGuestCount >= 5,
+                    && world.BeaconCount == CastlePlans.Beacons
+                    && world.CastleGuestCount == CastlePlans.Guests,
                 "the castle on the hill, its beacons and its guests"
             );
             Need(
@@ -113,6 +115,23 @@ public partial class ContentChecks : Node
                     && world.LineForge != null
                     && world.MainLinePlace is { Arms.Length: MainLinePlans.Arms },
                 "the great railway line with its forge and its engine driver"
+            );
+            Need(
+                world.Ship != null
+                    && world.Shipyard != null
+                    && world.TurtleIsland != null
+                    && world.Captain != null
+                    && world.ShipPlace is { Buoys.Length: >= 4 },
+                "the ship Albatros, its shipyard, its captain and the turtle island"
+            );
+            Need(
+                world.LighthouseBuildable
+                    && world.FerryBuildable
+                    && world.CastleBuildable
+                    && world.BeaconsBuildable
+                    && world.MainLineBuildable
+                    && world.ShipBuildable,
+                "the loads that build the lighthouse, the ferry, the castle, the beacons, the great line and the ship"
             );
             Need(world.TrafficPark != null && world.TrafficWarden != null, "the traffic park and its stork warden");
             Need(

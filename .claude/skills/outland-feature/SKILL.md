@@ -82,6 +82,11 @@ Each line is a place an earlier feature had to touch. Grep for the last feature'
   must also fail when the file is missing. Write the three new files with the tool only:
   `./test.ps1 -Tool write-world-fingerprint -Seeds 1, 42, 7421`. It keeps every existing file; check with `git status`
   that only the new `seed-N.x.txt` files appeared.
+- The feature exists on every seed. Its search for a place ends with looser passes (steeper ground, more places
+  tried) that run only when the strict rule found nothing, so the seeds that had a place keep it and their fingerprints
+  stay; a feature that quietly leaves out a valley is a bug the player meets, not a fallback. Add every part of it
+  (the place, the building, the character, the pet, `XBuildable`) to `ContentChecks` and sweep
+  `./test.ps1 -Suite content -Seeds (1..300)`; a seed that failed goes into the suite's own seeds.
 - No older fingerprint may change. If `world-fingerprint-checks` fails on an old file, the feature moved something
   that was there before: change the feature, never the file (`docs/LESSONS.md`, proving the valley unchanged).
 

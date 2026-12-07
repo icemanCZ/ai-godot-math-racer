@@ -231,7 +231,8 @@ public partial class World
     /// <summary>
     /// A beacon beside the homestead of every border: the first of a few places to either side of the end of the road
     /// that is open, dry and nearly level, clear of the homestead and of everything planned before, with the place of
-    /// its logs between it and the road's end.
+    /// its logs between it and the road's end. A homestead without such a place takes the first of more places further
+    /// round it on steeper ground, so that every border has its beacon.
     /// </summary>
     private void PlanBeacons()
     {
@@ -239,15 +240,16 @@ public partial class World
         {
             if (home == null)
                 continue;
-            foreach (float along in new[] { 0f, 6f, -4f, 12f })
-            foreach (float across in new[] { 16f, -16f, 20f, -20f, 24f, -24f })
+            foreach (var (alongs, acrosses, level) in BeaconPasses)
+            foreach (float along in alongs)
+            foreach (float across in acrosses)
             {
                 var foot = home.Local(across, along);
                 var toward = (home.Road - foot) with { Y = 0 };
                 if (toward.LengthSquared() < 1)
                     continue;
                 var drop = foot + toward.Normalized() * 6;
-                if (!BeaconFits(foot, drop))
+                if (!BeaconFits(foot, drop, level))
                     continue;
                 BeaconPlaces[(int)home.Border] = new BeaconSite(
                     home.Border,
@@ -263,7 +265,22 @@ public partial class World
         }
     }
 
-    private bool BeaconFits(Vector3 foot, Vector3 drop)
+    /// <summary>
+    /// Where beside the road's end a beacon is tried and how many metres its ground may rise: the first pass is the
+    /// beacons' own rule, the others are only for a homestead where it found no place.
+    /// </summary>
+    private static readonly (float[] Alongs, float[] Acrosses, float Level)[] BeaconPasses =
+    {
+        (new[] { 0f, 6f, -4f, 12f }, new[] { 16f, -16f, 20f, -20f, 24f, -24f }, 2.2f),
+        (new[] { 0f, 6f, -4f, 12f, 18f, -10f }, new[] { 16f, -16f, 20f, -20f, 24f, -24f, 30f, -30f }, 3.5f),
+        (
+            new[] { 0f, 6f, -4f, 12f, 18f, -10f, 26f, -16f, 34f },
+            new[] { 16f, -16f, 20f, -20f, 24f, -24f, 30f, -30f, 36f, -36f, 44f, -44f },
+            5.5f
+        ),
+    };
+
+    private bool BeaconFits(Vector3 foot, Vector3 drop, float level)
     {
         var borders = WorldLayout.Plan.Borders;
         float low = float.MaxValue,
@@ -289,7 +306,7 @@ public partial class World
             low = Mathf.Min(low, h);
             high = Mathf.Max(high, h);
         }
-        if (high - low > 2.2f)
+        if (high - low > level)
             return false;
         // The place of the logs is on dry ground the car can reach, off the water and inside the valley.
         return ValleyBounds.Contains(drop.X, drop.Z, 5)

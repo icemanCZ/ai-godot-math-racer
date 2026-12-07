@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Godot;
 using MathRacer.App;
@@ -73,77 +74,85 @@ public partial class World
         if (MainLinePlace is { } line && seaArm >= 0 && seaArm < line.Terminals.Length)
             station = line.Terminals[seaArm].Position;
         var goal = station ?? home.Road;
-        ShipSite? best = null;
-        float bestScore = float.MaxValue;
         string why = "room";
         var misses = new Dictionary<string, int>();
-        for (float offset = 160; offset <= 470; offset += 10)
-            foreach (int side in new[] { 1, -1 })
+        // A valley whose beach is nowhere level enough takes a steeper one, so that every seed has the ship.
+        foreach (float level in ShipyardLevels)
+        {
+            var fitting = new List<(float Score, int Order, ShipSite Site)>();
+            for (float offset = 160; offset <= 470; offset += 10)
+                foreach (int side in new[] { 1, -1 })
+                {
+                    float x = home.Road.X + side * offset;
+                    if (Mathf.Abs(x) > ValleyBounds.HalfSize - 70)
+                        continue;
+                    float coast = borders.Coast(x);
+                    if (coast - ValleyBounds.HalfSize < 40)
+                        continue;
+                    float slope = (borders.Coast(x + 5) - borders.Coast(x - 5)) / 10;
+                    var seaward = new Vector3(-slope, 0, 1).Normalized();
+                    var waterline = new Vector3(x, ValleyBorders.SeaLevel, coast);
+                    var edge = waterline;
+                    while (!ValleyBounds.Contains(edge.X, edge.Z, ShipSite.YardRadius + 3))
+                        edge -= seaward * 2;
+                    edge = Ground.At(edge.X, edge.Z);
+                    var site = new ShipSite(
+                        waterline,
+                        seaward,
+                        edge,
+                        home.Road,
+                        Vector3.Zero,
+                        System.Array.Empty<Vector3>()
+                    );
+                    if (!ShipyardFits(site, level, out why))
+                    {
+                        misses[why] = misses.GetValueOrDefault(why) + 1;
+                        continue;
+                    }
+                    fitting.Add((FlatDistance(edge, goal), fitting.Count, site));
+                }
+            fitting.Sort((a, b) => a.Score != b.Score ? a.Score.CompareTo(b.Score) : a.Order.CompareTo(b.Order));
+            foreach (var (_, _, site) in fitting)
             {
-                float x = home.Road.X + side * offset;
-                if (Mathf.Abs(x) > ValleyBounds.HalfSize - 70)
-                    continue;
-                float coast = borders.Coast(x);
-                if (coast - ValleyBounds.HalfSize < 40)
-                    continue;
-                float slope = (borders.Coast(x + 5) - borders.Coast(x - 5)) / 10;
-                var seaward = new Vector3(-slope, 0, 1).Normalized();
-                var waterline = new Vector3(x, ValleyBorders.SeaLevel, coast);
-                var edge = waterline;
-                while (!ValleyBounds.Contains(edge.X, edge.Z, ShipSite.YardRadius + 3))
-                    edge -= seaward * 2;
-                edge = Ground.At(edge.X, edge.Z);
-                var site = new ShipSite(
-                    waterline,
-                    seaward,
-                    edge,
-                    home.Road,
-                    Vector3.Zero,
-                    System.Array.Empty<Vector3>()
-                );
-                if (!ShipyardFits(site, out why))
+                // The way there starts from the nearest point of a road.
+                var road = OutlandRoutes
+                    .Samples.Concat(Routes.Samples)
+                    .Where(p => ValleyBounds.Contains(p.X, p.Z, 4))
+                    .OrderBy(p => FlatDistance(p, site.Edge))
+                    .FirstOrDefault(home.Road);
+                if (PlanTurtleIsland(site with { Road = Ground.At(road.X, road.Z) }) is not { } placed)
                 {
-                    misses[why] = misses.GetValueOrDefault(why) + 1;
+                    misses["island"] = misses.GetValueOrDefault("island") + 1;
                     continue;
                 }
-                float score = FlatDistance(edge, goal);
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    best = site;
-                }
+                ShipPlace = placed;
+                ShipPlanNote =
+                    $"yard={placed.Edge.X:0},{placed.Edge.Z:0} station={station != null} buoys={placed.Buoys.Length}"
+                    + (
+                        level == ShipyardLevels[0]
+                            ? ""
+                            : $" level={level.ToString("0.0", CultureInfo.InvariantCulture)}"
+                    );
+                GD.Print($"SHIP {ShipPlanNote} ms={clock.ElapsedMilliseconds}");
+                return;
             }
-        if (best == null)
-        {
-            ShipPlanNote = $"reason={why} misses={string.Join(",", misses.Select(m => $"{m.Key}:{m.Value}"))}";
-            GD.Print($"SHIP yard=none {ShipPlanNote}");
-            return;
         }
-        // The way there starts from the nearest point of a road.
-        var road = OutlandRoutes
-            .Samples.Concat(Routes.Samples)
-            .Where(p => ValleyBounds.Contains(p.X, p.Z, 4))
-            .OrderBy(p => FlatDistance(p, best.Edge))
-            .FirstOrDefault(home.Road);
-        best = best with { Road = Ground.At(road.X, road.Z) };
-        if (PlanTurtleIsland(best) is not { } placed)
-        {
-            ShipPlanNote = "reason=island";
-            GD.Print("SHIP yard=none reason=island");
-            return;
-        }
-        ShipPlace = placed;
-        ShipPlanNote =
-            $"yard={placed.Edge.X:0},{placed.Edge.Z:0} station={station != null} buoys={placed.Buoys.Length}";
-        GD.Print($"SHIP {ShipPlanNote} ms={clock.ElapsedMilliseconds}");
+        ShipPlanNote = $"reason={why} misses={string.Join(",", misses.Select(m => $"{m.Key}:{m.Value}"))}";
+        GD.Print($"SHIP yard=none {ShipPlanNote}");
     }
+
+    /// <summary>
+    /// How many metres the ground of the yard may rise from its lowest to its highest point, the first that some beach of
+    /// the valley allows; the first is the yard's own rule, the others only for a valley without such a beach.
+    /// </summary>
+    private static readonly float[] ShipyardLevels = { 3.2f, 5f, 7.5f, 11f };
 
     /// <summary>
     /// The yard fits where the beach under it is low and wide, far from the lighthouse, the cove of the shells, the river's
     /// mouth, the border river and the bird island, and where its ground on the edge, the captain's place and the place the
-    /// car is put down are dry, open and nearly level.
+    /// car is put down are dry, open and rise no more than <paramref name="level"/> metres from the lowest to the highest.
     /// </summary>
-    private bool ShipyardFits(ShipSite site, out string why)
+    private bool ShipyardFits(ShipSite site, float level, out string why)
     {
         var borders = WorldLayout.Plan.Borders;
         var w = site.Waterline;
@@ -199,7 +208,7 @@ public partial class World
             high = Mathf.Max(high, h);
         }
         why = "level";
-        if (high - low > 3.2f)
+        if (high - low > level)
             return false;
         why = "road";
         return Mathf.Min(OutlandRoutes.Distance(site.Edge), Routes.Distance(site.Edge)) < 480;

@@ -98,8 +98,10 @@ the great railway) are in `OutlandTexts`, made the same way. The texts of data t
 ### `World`, `WorldLayout` and `Village`
 
 Generate seeded routes, plots and interactive actors. `World` registers actors under stable save IDs and exposes them
-for proximity checks and placement. Names, greetings and colours of recurring characters live in `CharacterCatalog`; its
-order assigns actor IDs.
+for proximity checks and placement. Every valley has all of the game's content: each search for a place ends with looser
+passes that run only when the strict one found nothing, so a valley that had its place keeps it, and `content-checks`
+names what a seed lacks (swept with `./test.ps1 -Suite content -Seeds (1..300)`). Names, greetings and colours of
+recurring characters live in `CharacterCatalog`; its order assigns actor IDs.
 
 ### `LaunchOptions` and `Settings`
 
@@ -672,11 +674,12 @@ sand and the bridges, clear of everything planned before (`InBorderfolkZone`, `N
 the sheep's meadows and ways, the owl's wonders), 480 m from the village, 300 m from the balloon and 160 m from the
 homesteads, the lighthouse, the dragon and the landing, with the ground under the walls within 3 m (then 4.5, 6 and 8 m)
 and a way from the road to the gate no steeper than 25 degrees. `PlanBeacons` puts a `BeaconSite` beside the homestead
-of each border, with the place of its logs towards the road's end. `InCastleZone` (part of `InBorderfolkZone`) keeps the
-plants, the grass and the wild animals off the castle, its way and the beacons; the plants are planned as before and
-only left out (`Vegetation.OutlandCleared`). The wayside flowers were placed earlier and still stand.
-`Tests/Worlds/seed-N.castle.txt` holds the castle, the princess, the beacons and the guests, and no older fingerprint
-changes.
+of each border, with the place of its logs towards the road's end; a homestead with no place for it on ground within
+2.2 m tries more places further round on ground within 3.5 and then 5.5 m (`BeaconPasses`). `InCastleZone` (part of
+`InBorderfolkZone`) keeps the plants, the grass and the wild animals off the castle, its way and the beacons; the plants
+are planned as before and only left out (`Vegetation.OutlandCleared`). The wayside flowers were placed earlier and still
+stand. `Tests/Worlds/seed-N.castle.txt` holds the castle, the princess, the beacons and the guests, and no older
+fingerprint changes.
 
 `Castle` is one node in the castle's frame (local -Z to the gate). Its parts follow the stage, each shown and made solid
 (`Obstacles.Add`) from its own delivery: the plinth, two courses of the walls, the walk with its merlons, four round
@@ -711,20 +714,22 @@ guest's question at home be saved. Checked by `castle-checks`; `run.ps1 -Capture
 ### `MainLine`, `LineForge`, `LineTrain`, `LineRoute`, `MainLinePlans`, `World.MainLine` and `Game.MainLine`
 
 The great railway across the valley (`docs/MAINLINE_PLAN.md`). `World.PlanMainLine` runs after the castle, with no
-random numbers, so nothing planned before it moves. It first finds the forge beside the mountain slope (`PlanLineForge`)
-and the hub beside the first join road that leaves an old road (`PlanLineHub`, a `LineStationSite`: a frame with the
-track along +Z, the platform and the road on the side `Side`), then for each of three arms a terminal beside the road to
-its border (`PlanLineTerminal`) and the track to it. The track is the cheapest path over ground cells of 10 m
-(`LineSearch`, A* over `LineCell`: free, the valley's river, or ground it may not cross; `LineWhy` names the reasons:
-the sea, the border river, the bridges, everything planned or made, the trees of the old valley and the old valley's
-middle). The first arm starts at the hub, every other starts at any point of the track already planned
-(`LineRoute.Parent`, `Trunk`, `JunctionAlong`). The path is pulled straight (`LineShortcut`), rounded (Chaikin) and
-resampled every 2.5 m, and `LineRoute.Make` gives it a bed that follows the ground, rides on an embankment through dips
-and on a deck of its own over the river. No ground changes. `InMainLineZone` (part of `InBorderfolkZone`, so the plants,
-the grass, the wayside things and the wild animals of the land beyond the old valley keep off) is a grid of the track's
-segments plus the station rectangles and the forge; the flowers and rocks of the old valley in it are hidden
-(`Vegetation.ClearDrawn`), its trees are avoided. `Tests/Worlds/seed-N.railway2.txt` holds the places and a hash of
-every arm, and no older fingerprint changes. A valley where a place is not found has no line, like one without a dragon.
+random numbers, so nothing planned before it moves. It first finds the forge beside the mountain slope (`PlanLineForge`,
+with wider and steeper passes in `LineForgePasses` for a slope that has no level place beside it) and the hub beside the
+first join road that leaves an old road (`PlanLineHub`, then `PlanLineHubAnywhere` along every road beyond the old
+valley on steeper ground for a valley where no join has room; a `LineStationSite`: a frame with the track along +Z, the
+platform and the road on the side `Side`), then for each of three arms a terminal beside the road to its border
+(`PlanLineTerminal`) and the track to it. The track is the cheapest path over ground cells of 10 m (`LineSearch`, A*
+over `LineCell`: free, the valley's river, or ground it may not cross; `LineWhy` names the reasons: the sea, the border
+river, the bridges, everything planned or made, the trees of the old valley and the old valley's middle). The first arm
+starts at the hub, every other starts at any point of the track already planned (`LineRoute.Parent`, `Trunk`,
+`JunctionAlong`). The path is pulled straight (`LineShortcut`), rounded (Chaikin) and resampled every 2.5 m, and
+`LineRoute.Make` gives it a bed that follows the ground, rides on an embankment through dips and on a deck of its own
+over the river. No ground changes. `InMainLineZone` (part of `InBorderfolkZone`, so the plants, the grass, the wayside
+things and the wild animals of the land beyond the old valley keep off) is a grid of the track's segments plus the
+station rectangles and the forge; the flowers and rocks of the old valley in it are hidden (`Vegetation.ClearDrawn`),
+its trees are avoided. `Tests/Worlds/seed-N.railway2.txt` holds the places and a hash of every arm, and no older
+fingerprint changes. A valley where a place is still not found would have no line; none of the seeds 1 to 300 is such.
 
 `MainLine` is one node at the origin that makes everything in world coordinates at once and only shows and hides it
 (`SetStage`): the hub's bed and platform, its station and canopy, for each arm three stretches (a bed, sleepers, two
@@ -756,13 +761,15 @@ random numbers, so nothing planned before it moves. It walks the coast 160 to 47
 sea and keeps a place (`ShipSite`: a frame from the waterline with +Seaward out to sea, the yard's `Edge` 16 m inside
 the valley, the drop, the captain's place, the return and the anchorage) whose beach is low and at least 40 m wide, far
 from the lighthouse, the cove of the shells, both rivers and the bird island, and whose ground on the edge is dry, open,
-nearly level and near a road (`ShipyardFits`, which logs the reasons it refused); of those it takes the one nearest the
-great line's station by the sea. `PlanTurtleIsland` puts the island 250 to 400 m out at sea and along the coast, off the
-bird island, and four buoys evenly along the way from the anchorage to the island's pier, each pushed out until it lies
-in deep water at low tide. No ground changes: the island has a mesh and a collision of its own. `InShipZone` (part of
-`InBorderfolkZone`) keeps the plants off the yard's ground. `ShipDepth` is the water the ship may sail on: negative on
-land, on both islands and beyond 380 m from the way. `Tests/Worlds/seed-N.ship.txt` holds the places, the captain and
-the treasures of the first three voyages, and no older fingerprint changes.
+within 3.2 m from its lowest to its highest point and near a road (`ShipyardFits`, which logs the reasons it refused);
+of those it takes the one nearest the great line's station by the sea whose island fits. A coast with no such ground
+tries again with 5, 7.5 and 11 m (`ShipyardLevels`), which about one valley in eight needs. `PlanTurtleIsland` puts the
+island 250 to 400 m out at sea and along the coast, off the bird island, and four buoys evenly along the way from the
+anchorage to the island's pier, each pushed out until it lies in deep water at low tide. No ground changes: the island
+has a mesh and a collision of its own. `InShipZone` (part of `InBorderfolkZone`) keeps the plants off the yard's ground.
+`ShipDepth` is the water the ship may sail on: negative on land, on both islands and beyond 380 m from the way.
+`Tests/Worlds/seed-N.ship.txt` holds the places, the captain and the treasures of the first three voyages, and no older
+fingerprint changes.
 
 `Ship` is the ship's model (local +Z the bow), shown part by part by `SetStage`: the keel, the ribs, four rows of
 strakes, the deck, the cabin with the wheel, the lanterns, the anchor, the masts and two sets of sails, which `SetSails`

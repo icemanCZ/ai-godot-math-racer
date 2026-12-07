@@ -133,7 +133,12 @@ internal static class DiagnosticSuites
         new("contract-checks", (g, w, v) => new ContractChecks(g, w), NeedsStart: false, Seeds: ThreeSeeds),
         new("garage-checks", (g, w, v) => new GarageChecks(g, w, v), Seeds: Seed42),
         new("delivery-checks", (g, w, v) => new DeliveryChecks(g, w, v), Seeds: ThreeSeeds),
-        new("content-checks", (g, w, v) => new ContentChecks(w), NeedsStart: false, Seeds: new[] { 1, 14, 21, 24, 42 }),
+        new(
+            "content-checks",
+            (g, w, v) => new ContentChecks(w),
+            NeedsStart: false,
+            Seeds: new[] { 1, 3, 14, 21, 24, 42, 86, 94, 169 }
+        ),
         new("unit-checks", FixedFps: false),
         new("repo-checks", FixedFps: false),
         new("road-audit", Seeds: new[] { 1, 2, 42, 44, 53, 7421 }, FixedFps: false),

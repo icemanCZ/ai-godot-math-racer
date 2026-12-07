@@ -70,6 +70,16 @@ Godot's debug GodotSharp is not optimised, so hot loops are rewritten in plain f
 generation code therefore gets a bit-exact check on random inputs in `unit-checks` (as `FlatMathMatchesGodot` and
 `FlatRandomMatchesGodot` do) and a before and after hash of what it generates on several seeds.
 
+### A feature planned late misses some valleys
+
+Each feature beyond the old valley is placed after everything planned before it, so the later it comes, the less room
+is left. On 7 December 2026 a sweep of `content-checks` over the seeds 1 to 300 found the ship missing on one valley in
+eight (no beach level enough), a beacon of the castle on one in seven (the check asked for three of four) and the great
+line on four (no level place for its forge or its hub); the three seeds of the fingerprints had all of it, so no
+feature check saw it. Each search now ends with looser passes that run only when the strict one found nothing, which
+keeps every fingerprint. A new feature is added to `ContentChecks` with all of its parts and swept on 1 to 300 seeds
+before it is called done (`.claude/skills/outland-feature/SKILL.md`).
+
 ### No generated Godot resource in a static field
 
 A generated `AudioStreamWav` cached in a `static` field of a node class, and so shared by every world the checks build,

@@ -37,6 +37,9 @@ public partial class World
 
     private static readonly float[] LineHubAcross = { 24, 30, 36 };
 
+    /// <summary>How far to either side of a road the hub is tried in its last passes.</summary>
+    private static readonly float[] LineHubAcrossAnywhere = { 24, 30, 36, 44, 52 };
+
     /// <summary>The hub's platform is this long (half of it), a terminal's this long.</summary>
     private const float LineHubHalf = 30,
         LineTerminalHalf = 16;
@@ -155,7 +158,8 @@ public partial class World
 
     /// <summary>
     /// The forge beside the mountain slope: the first of a few places to either side of the slope that is open, dry and
-    /// nearly level, with the place of the loads between it and the road.
+    /// nearly level, with the place of the loads between it and the road; where there is none, the first of more places
+    /// further round the slope on steeper ground, so that every valley has its great line.
     /// </summary>
     private LineForgeSite? PlanLineForge(MountainSlopeSite slope)
     {
@@ -164,15 +168,16 @@ public partial class World
             return null;
         inward = inward.Normalized();
         var right = Vector3.Up.Cross(inward);
-        foreach (float along in new[] { 0f, 8f, -8f, 16f, -16f, 24f })
-        foreach (float across in new[] { 20f, -20f, 25f, -25f, 30f, -30f, 36f, -36f, 42f, -42f })
+        foreach (var (alongs, acrosses, relief) in LineForgePasses)
+        foreach (float along in alongs)
+        foreach (float across in acrosses)
         {
             var foot = slope.Position + right * across + inward * along;
             var toward = (slope.Road - foot) with { Y = 0 };
             if (toward.LengthSquared() < 1)
                 continue;
             var drop = foot + toward.Normalized() * 8.5f;
-            if (!LineForgeFits(foot, drop))
+            if (!LineForgeFits(foot, drop, relief))
                 continue;
             return new LineForgeSite(
                 Ground.At(foot.X, foot.Z),
@@ -184,7 +189,26 @@ public partial class World
         return null;
     }
 
-    private bool LineForgeFits(Vector3 foot, Vector3 drop)
+    /// <summary>
+    /// Where round the slope the forge is tried and how many metres its ground may rise: the first pass is the forge's
+    /// own rule, the others are only for a valley where it found no place.
+    /// </summary>
+    private static readonly (float[] Alongs, float[] Acrosses, float Relief)[] LineForgePasses =
+    {
+        (new[] { 0f, 8f, -8f, 16f, -16f, 24f }, new[] { 20f, -20f, 25f, -25f, 30f, -30f, 36f, -36f, 42f, -42f }, 2.4f),
+        (
+            new[] { 0f, 8f, -8f, 16f, -16f, 24f, 32f, -24f, 40f },
+            new[] { 20f, -20f, 25f, -25f, 30f, -30f, 36f, -36f, 42f, -42f, 50f, -50f, 58f, -58f },
+            4f
+        ),
+        (
+            new[] { 0f, 8f, -8f, 16f, -16f, 24f, 32f, -24f, 40f, 48f, -32f },
+            new[] { 20f, -20f, 25f, -25f, 30f, -30f, 36f, -36f, 42f, -42f, 50f, -50f, 58f, -58f, 66f, -66f },
+            6.5f
+        ),
+    };
+
+    private bool LineForgeFits(Vector3 foot, Vector3 drop, float relief)
     {
         float low = float.MaxValue,
             high = float.MinValue;
@@ -206,7 +230,7 @@ public partial class World
             low = Mathf.Min(low, h);
             high = Mathf.Max(high, h);
         }
-        if (high - low > 2.4f)
+        if (high - low > relief)
         {
             LineCount("forge-relief");
             return false;
@@ -217,7 +241,8 @@ public partial class World
     /// <summary>
     /// The hub: beside the road of the first join that leaves an old road, far enough along it to be clear of the old
     /// valley, on whichever side has a level, free piece of ground for the platform, the apron before it and the
-    /// station building across the track.
+    /// station building across the track. A valley where no join has such ground tries every road beyond the old valley,
+    /// the joins first, all along it and further from it, on steeper ground (<see cref="PlanLineHubAnywhere"/>).
     /// </summary>
     private LineStationSite? PlanLineHub()
     {
@@ -253,6 +278,42 @@ public partial class World
                 if (LineStationFits(site, relief, LineHubHalf + 26))
                     return site;
             }
+        }
+        return PlanLineHubAnywhere(joins);
+    }
+
+    /// <summary>
+    /// The hub's last passes: along the joins (nearest to the village first) and then the other roads beyond the old
+    /// valley, every 20 m of them, up to 52 m to either side, on ground within 6.5 and then 9 m.
+    /// </summary>
+    private LineStationSite? PlanLineHubAnywhere(List<Vector3[]> joins)
+    {
+        var roads = joins.Concat(OutlandRoutePoints.Except(joins).Where(road => road.Length >= 2)).ToList();
+        foreach (float relief in new[] { 6.5f, 9f })
+        foreach (var road in roads)
+        {
+            using var curve = WorldPlan.CreateCurve(road);
+            float length = curve.GetBakedLength();
+            for (float along = 40; along + 6 <= length; along += 20)
+                foreach (float across in LineHubAcrossAnywhere)
+                foreach (int side in new[] { 1, -1 })
+                {
+                    var middle = curve.SampleBaked(along);
+                    var way = (curve.SampleBaked(along + 3) - curve.SampleBaked(along - 3)) with { Y = 0 };
+                    if (way.LengthSquared() < .01f)
+                        continue;
+                    way = way.Normalized();
+                    var at = middle + Vector3.Up.Cross(way) * side * across;
+                    var site = new LineStationSite(
+                        Ground.At(at.X, at.Z),
+                        way,
+                        Mathf.Atan2(way.X, way.Z),
+                        -side,
+                        LineHubHalf
+                    );
+                    if (LineStationFits(site, relief, LineHubHalf + 26))
+                        return site;
+                }
         }
         return null;
     }
