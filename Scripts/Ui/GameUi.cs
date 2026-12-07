@@ -252,13 +252,22 @@ public partial class GameUi : CanvasLayer
         Send(new UiIntent.Speak($"{Texts.KouzelneUdoli}. {primary}."));
     }
 
-    public void Pause()
+    /// <summary>
+    /// The pause menu. With the games kept in slots it leads back to their cards and has no new game, which would
+    /// replace the game being played; a new game is started from an empty card.
+    /// </summary>
+    public void Pause(bool slots = false)
     {
         Clear();
         Text("Ⅱ", 40);
         Button(Texts.Pokracovat, () => Send(new UiIntent.Resume())).GrabFocus();
-        Button(Texts.NovaHra, () => Send(new UiIntent.NewGame())).Name = "NewGame";
-        Text(Texts.NovaHraNahradiUlozenyPostup, 18);
+        if (slots)
+            Button(Texts.ZpetNaVyberHry, () => Send(new UiIntent.BackToTitle())).Name = "BackToTitle";
+        else
+        {
+            Button(Texts.NovaHra, () => Send(new UiIntent.NewGame())).Name = "NewGame";
+            Text(Texts.NovaHraNahradiUlozenyPostup, 18);
+        }
         Button(Texts.KonecHry, () => GetTree().Quit());
         Send(new UiIntent.Speak($"{Texts.Pauza}. {Texts.Pokracovat}."));
     }

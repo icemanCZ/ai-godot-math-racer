@@ -20,6 +20,29 @@ internal abstract record UiIntent
 
     internal sealed record Resume : UiIntent;
 
+    // The games kept on this computer: the cards of the title screen, the way back to them and the parents' panel.
+    internal sealed record ChooseSlot(int Slot) : UiIntent;
+
+    internal sealed record BackToTitle : UiIntent;
+
+    internal sealed record ShowTitle : UiIntent;
+
+    internal sealed record AskParents : UiIntent;
+
+    internal sealed record AnswerParents(string Text) : UiIntent;
+
+    internal sealed record ShowParents : UiIntent;
+
+    internal sealed record SlotHistory(int Slot) : UiIntent;
+
+    internal sealed record SlotArchive : UiIntent;
+
+    internal sealed record RestoreCopy(int Slot, string Path) : UiIntent;
+
+    internal sealed record DeleteSlot(int Slot) : UiIntent;
+
+    internal sealed record ConfirmDeleteSlot(int Slot) : UiIntent;
+
     // Leaving a panel, talking to the nearest character, the narrator.
     internal sealed record CloseInteraction : UiIntent;
 

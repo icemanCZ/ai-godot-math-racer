@@ -25,22 +25,47 @@ public partial class Game
 
     private Character? ActorAt(int id) => id == BanditActorId ? bandits[0] : world.ActorAt(id);
 
+    /// <summary>
+    /// A new game in place of the one shown. Only without slots (a check, <c>--no-save</c>): with them a new game goes
+    /// into an empty slot (<see cref="ChooseSlot"/>), so that the button cannot replace a game.
+    /// </summary>
     internal void NewGame()
     {
-        if (Settings.PendingNewGameQuizzes.HasValue || State is not (GameState.Title or GameState.Paused))
+        if (reloading || State is not (GameState.Title or GameState.Paused))
             return;
-        int oldSeed = Settings.Seed;
+        BeginNewGame(NewGameQuizzes());
+    }
+
+    /// <summary>The quiz settings a new game takes over: those of the game shown, or of the saved one on the title.</summary>
+    private (QuizType Types, bool ThreeTerms) NewGameQuizzes() =>
+        State == GameState.Title && SaveStore.Initial is { } saved
+            ? (saved.Quiz.EnabledTypes(), saved.Quiz.ThreeTermMath)
+            : (quiz.Enabled, quiz.ThreeTermMath);
+
+    /// <summary>Builds a new valley with a fresh seed and starts driving in it with these quiz settings.</summary>
+    private void BeginNewGame((QuizType Types, bool ThreeTerms) quizzes, int? previousSlot = null)
+    {
         int seed;
         do
         {
             seed = Settings.NewSeed();
-        } while (seed == oldSeed);
+        } while (seed == Settings.Seed);
+        Settings.PendingNewGameQuizzes = quizzes;
+        ReloadWorld(seed, previousSlot);
+    }
+
+    private bool reloading;
+
+    /// <summary>
+    /// Builds the valley of <paramref name="seed"/> by reloading the scene; what the new scene does first is in the
+    /// pending values of <see cref="Settings"/>. When the reload fails, everything is put back as it was.
+    /// </summary>
+    private void ReloadWorld(int seed, int? previousSlot = null)
+    {
+        reloading = true;
+        int oldSeed = Settings.Seed;
         // Stop the old scene's exit save before switching the shared generators.
         persistenceReady = false;
-        Settings.PendingNewGameQuizzes =
-            State == GameState.Title && SaveStore.Initial is { } saved
-                ? (saved.Quiz.EnabledTypes(), saved.Quiz.ThreeTermMath)
-                : (quiz.Enabled, quiz.ThreeTermMath);
         vehicle.Active = false;
         ui.LoadingWorld();
         Callable
@@ -52,12 +77,16 @@ public partial class Game
                     return;
                 Settings.SetSeed(oldSeed);
                 Settings.PendingNewGameQuizzes = null;
+                Settings.PendingContinue = false;
+                if (previousSlot is { } slot)
+                    SaveStore.SelectSlot(slot);
                 persistenceReady = true;
+                reloading = false;
                 if (State == GameState.Title)
-                    ui.Title(SaveStore.Initial != null);
+                    ShowTitle();
                 else
-                    ui.Pause();
-                GD.PushError($"Cannot start new game: {error}");
+                    ui.Pause(SaveStore.Enabled);
+                GD.PushError($"Cannot build the valley: {error}");
             })
             .CallDeferred();
     }

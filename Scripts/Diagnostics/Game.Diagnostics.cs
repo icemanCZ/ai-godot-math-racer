@@ -97,8 +97,11 @@ public partial class Game
     private static bool ContinueOnStartup()
     {
         var args = LaunchOptions.Args;
-        return (args.Contains("--play") && !args.Contains("--view=title"))
-            || DiagnosticSuites.All.Any(suite => suite.ContinuesGame && DiagnosticSuites.Requested(suite));
+        return (
+                args.Contains("--play")
+                && !args.Contains("--view=title")
+                && !args.Any(arg => arg.StartsWith("--view=slots"))
+            ) || DiagnosticSuites.All.Any(suite => suite.ContinuesGame && DiagnosticSuites.Requested(suite));
     }
 
     partial void AttachDiagnostics(FollowCamera camera)
@@ -139,6 +142,8 @@ public partial class Game
 
     private void PrepareCapture(string view)
     {
+        if (view.StartsWith("slots"))
+            SlotCaptures.Stage(this, view);
         if (view.StartsWith("postcard-"))
         {
             int index = Math.Max(0, PostcardIndex(view));

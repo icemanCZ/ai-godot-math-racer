@@ -442,6 +442,45 @@ internal static class Texts
     public const string TotoZviratkoUzJsiNavstivilSleduj = "Toto zvířátko už jsi navštívil. Sleduj další otazníky!";
     public const string Zpet = "Zpět";
 
+    // GameUi.Slots: the games kept on this computer and the parents' panel.
+    public static string HraCislo(int slot) => $"Hra {slot}";
+
+    public const string ZpetNaVyberHry = "Zpět na výběr hry";
+    public const string ProRodiceDrz = "Pro rodiče (podrž)";
+    public const string DrzDal = "Drž dál…";
+    public const string ProRodice = "Pro rodiče";
+    public const string Otevrit = "Otevřít";
+    public const string HruNejdeOtevrit = "Tuhle hru teď nejde otevřít. Zavolej rodiče.";
+    public const string NejdeNacist = "nejde načíst";
+    public const string Prazdna = "prázdná";
+    public const string StarsiVerze = "Starší verze";
+    public const string Smazat = "Smazat";
+    public const string Vratit = "Vrátit";
+    public const string ZadneKopie = "Zatím tu nic není.";
+    public const string ArchivPlno = "Archiv – nejdřív smaž jednu hru, ať je kam vracet";
+
+    public static string ArchivTlacitko(int count) => $"Archiv ({count})";
+
+    public static string ArchivVratitDo(int slot) => $"Archiv – vrátí se do hry {slot}";
+
+    public static string StarsiVerzeHry(int slot) => $"Starší verze hry {slot}";
+
+    public static string HraVracena(int slot) => $"Hra {slot} je vrácená.";
+
+    public static string SmazatHru(int slot) =>
+        $"Smazat hru {slot}? Přesune se i se staršími verzemi do archivu, odkud ji jde vrátit.";
+
+    public static string Minci(int coins) =>
+        coins == 1 ? "1 mince"
+        : coins is >= 2 and <= 4 ? $"{coins} mince"
+        : $"{coins} mincí";
+
+    /// <summary>When a game was saved, as a parent says it: today, yesterday, or the date.</summary>
+    public static string SavedWhen(System.DateTime saved, System.DateTime now) =>
+        saved.Date == now.Date ? $"dnes {saved:H:mm}"
+        : saved.Date == now.Date.AddDays(-1) ? $"včera {saved:H:mm}"
+        : $"{saved.Day}. {saved.Month}. {saved.Year} {saved:H:mm}";
+
     // Spoken descriptions of panels that open without a character speaking. The green check mark accepts what the
     // panel offers and the red X declines it, so the offers say so in the same words everywhere.
     public const string Potvrdit = "Potvrdit";

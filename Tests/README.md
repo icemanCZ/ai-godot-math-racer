@@ -70,6 +70,10 @@ unchanged; `save-fixture-checks` expects the game to write those kinds switched 
   `Game.ShowPanel` has a panel for every interaction state.
 - `--save-checks`: round trips, migrations from versions 1 and 2, damaged files, and the copies that the game
   keeps of a save it cannot load or one from an older version (`progress.vN.bak`, `progress.nenacteno-HASH.json`).
+- `--save-slot-checks`: the games kept in slots, in a folder of the test run: the single save of the game before the
+  slots becomes game 1, a file that does not load is broken and never an empty slot, the history and the archive, and
+  on the screens a new game that goes only into an empty slot and leaves the other games as they were. It also loads a
+  save with a lamp turned many times over, which a player's game once wrote and then could not load.
 - `--unit-checks`: about a second, no valley is generated. Every committed save of every version loads and round trips
   (a v5 file is exactly what the game writes, a v4 file loses no field), 16 damaged saves are refused, every kind of
   question has the right number of right answers and the same questions for one seed, and the actor ID ranges do not

@@ -61,6 +61,7 @@ internal static class DiagnosticSuites
         new("road-driving-checks", Seeds: new[] { 1, 16 }, Variants: Routes("2", "3", "0,1,4-")),
         new("smoke-test", (g, w, v) => new SmokeTest(g, w, v), NeedsStart: false, ContinuesGame: true),
         new("new-game-checks", (g, w, v) => new NewGameChecks(g, w, v), NeedsStart: false, Seeds: Seed42),
+        new("save-slot-checks", (g, w, v) => new SaveSlotChecks(g, w, v), NeedsStart: false, Seeds: Seed42),
         new(
             "track-checks",
             (g, w, v) => new WheelTrackChecks(v, w.Ground, w.Routes),

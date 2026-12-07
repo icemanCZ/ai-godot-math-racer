@@ -10,10 +10,79 @@ namespace MathRacer.Saves;
 
 public static class SaveStore
 {
-    public static bool Enabled => LaunchOptions.UsesPlayerSave;
-    public static string SavePath => ProjectSettings.GlobalizePath("user://progress.json");
-    private static readonly Lazy<SaveData?> initial = new(() => Enabled ? ReadInitial(SavePath) : null);
-    public static SaveData? Initial => initial.Value;
+    private static SaveSlots? slots;
+    private static bool slotsOpened;
+    private static int? activeSlot;
+    private static SaveData? initial;
+    private static bool initialRead;
+
+    /// <summary>
+    /// The player's games (<c>user://saves</c>), or none when a check, a capture or <c>--no-save</c> runs; a check of
+    /// the slots gives a folder of its own with <see cref="UseSlots"/>. The single save of the game before the slots
+    /// is moved into the first slot the first time.
+    /// </summary>
+    internal static SaveSlots? Slots
+    {
+        get
+        {
+            if (!slotsOpened)
+            {
+                slotsOpened = true;
+                if (LaunchOptions.UsesPlayerSave)
+                {
+                    slots = new SaveSlots(ProjectSettings.GlobalizePath("user://saves"));
+                    slots.AdoptSingleSave(ProjectSettings.GlobalizePath("user://"));
+                }
+            }
+            return slots;
+        }
+    }
+
+    public static bool Enabled => Slots != null;
+
+    /// <summary>The slot being played, or shown on the title screen; it outlives a reload of the scene.</summary>
+    internal static int ActiveSlot => activeSlot ??= Slots?.LastPlayed ?? 1;
+
+    public static string SavePath => Slots?.SavePath(ActiveSlot) ?? throw new InvalidOperationException("No saves.");
+
+    /// <summary>The save of the active slot as it was when the slot was chosen, before the game wrote anything.</summary>
+    public static SaveData? Initial
+    {
+        get
+        {
+            if (!initialRead)
+            {
+                initialRead = true;
+                initial = Enabled ? ReadInitial(SavePath) : null;
+            }
+            return initial;
+        }
+    }
+
+    /// <summary>Plays and shows this slot from now on, and remembers it for the next start.</summary>
+    internal static void SelectSlot(int slot)
+    {
+        activeSlot = slot;
+        if (Slots != null)
+            Slots.LastPlayed = slot;
+        Forget();
+    }
+
+    /// <summary>Reads the save of the active slot again the next time it is asked for.</summary>
+    internal static void Forget()
+    {
+        initialRead = false;
+        initial = null;
+    }
+
+    /// <summary>For a check of the slots: the games in a folder of its own instead of the player's.</summary>
+    internal static void UseSlots(SaveSlots? value)
+    {
+        slots = value;
+        slotsOpened = true;
+        activeSlot = null;
+        Forget();
+    }
 
     /// <summary>Reads the player's save at startup and sets aside whatever the game could overwrite for good.</summary>
     private static SaveData? ReadInitial(string path)

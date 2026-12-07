@@ -14,6 +14,9 @@ public static class Settings
     /// <summary>Quiz settings carried from the previous game into the world created by "New game".</summary>
     internal static (QuizType Types, bool ThreeTerms)? PendingNewGameQuizzes { get; set; }
 
+    /// <summary>Whether the world being built is that of a saved game chosen on the title screen, to be continued.</summary>
+    internal static bool PendingContinue { get; set; }
+
     internal static void SetSeed(int seed) => Seed = seed;
 
     /// <summary>A random seed that leaves room for generator stream offsets.</summary>

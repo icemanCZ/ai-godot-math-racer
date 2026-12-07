@@ -32,7 +32,7 @@ do not write a runner of your own.
 - Each case keeps its log in `artifacts/game-tests/<run>/<case>/godot.log`; a failed case prints the end of its log.
 - From a git worktree the scripts find Godot in the main checkout's `.tools`; otherwise set `GODOT_PATH`.
 - A check run never touches the player's save (`LaunchOptions.UsesPlayerSave`); do not start the game itself without
-  `--no-save` or `--seed`, because its autosave would overwrite the real `progress.json`.
+  `--no-save` or `--seed`, because its autosave would overwrite the real save (`user://saves/hra-N/progress.json`).
 - A suite is added in one place, `Scripts/Diagnostics/DiagnosticSuites.cs` (flag, how to create it, seeds). The game
   starts it from there, `test.ps1` and `build.ps1` read the list back, and `contract-checks` fails when a suite file is
   not listed.

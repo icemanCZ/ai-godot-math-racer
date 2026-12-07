@@ -92,6 +92,19 @@ Czech signs were drawn (2026-12-07), and nobody saw it in the captures from far 
 `PrismMesh` (`TrafficSigns.Triangle`); its box is centred a quarter of the corner radius above the triangle's middle.
 Look at a new sign from in front, in a capture made for it (`traffic-signs`), before calling it done.
 
+## Saves
+
+### A save the game wrote can still be refused
+
+On 29 November 2026 a player's game could not be loaded: a lamp was put down facing the car's heading, which grows
+with every turn the car has made, and the rule of the lamps refuses a turn above 100, so the save the game itself had
+written was refused. The game set the file aside (`progress.nenacteno-HASH.json`) and showed the title screen of a new
+game, which looked as if the child had started one over the old. `Validate` now names the rule in the log (`Cannot load
+…: Invalid save data: glass lamps and the lamp maker's shop.`); look there first. To find out why a player's save does
+not load, copy it out of `user://` and run `./test.ps1 -Tool load-save -Seeds SEED -Argument '--save-file=COPY'`. A
+value that the game takes from the car (a heading, a position) is kept within what the rule allows where it is made,
+and a repair in `SaveMigrations.Repair` mends the files already written.
+
 ## Frame rate
 
 ### What a frame costs and what was tried

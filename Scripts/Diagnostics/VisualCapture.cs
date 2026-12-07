@@ -825,6 +825,7 @@ public partial class VisualCapture : Node
             && view != "gameplay"
             && view is not ("night-drive" or "evening-drive" or "weather-choice" or "constellation")
             && view != "title"
+            && !view.StartsWith("slots")
             && view != "challenge"
             && view != "letters"
             && view != "reward"

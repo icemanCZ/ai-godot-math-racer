@@ -21,6 +21,40 @@ public partial class Game
             case UiIntent.Resume:
                 Resume();
                 break;
+            case UiIntent.ChooseSlot choice:
+                ChooseSlot(choice.Slot);
+                break;
+            case UiIntent.BackToTitle:
+                BackToTitle();
+                break;
+            case UiIntent.ShowTitle:
+                if (State == GameState.Title)
+                    ShowTitle();
+                break;
+            case UiIntent.AskParents:
+                AskParents();
+                break;
+            case UiIntent.AnswerParents answer:
+                AnswerParents(answer.Text);
+                break;
+            case UiIntent.ShowParents:
+                ShowParents();
+                break;
+            case UiIntent.SlotHistory history:
+                ShowSlotHistory(history.Slot);
+                break;
+            case UiIntent.SlotArchive:
+                ShowArchive();
+                break;
+            case UiIntent.RestoreCopy restore:
+                RestoreCopy(restore.Slot, restore.Path);
+                break;
+            case UiIntent.DeleteSlot delete:
+                DeleteSlot(delete.Slot);
+                break;
+            case UiIntent.ConfirmDeleteSlot delete:
+                ConfirmDeleteSlot(delete.Slot);
+                break;
             case UiIntent.CloseInteraction:
                 CloseInteraction();
                 break;

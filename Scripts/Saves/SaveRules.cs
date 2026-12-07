@@ -125,13 +125,12 @@ internal static class SaveRules
     /// <summary>Throws when the save is not one the game can restore.</summary>
     internal static void Validate(SaveData data)
     {
-        if (
-            data.Version != SaveData.CurrentVersion
-            || data.Seed <= 0
-            || data.Seed >= int.MaxValue - 4096
-            || All.Any(rule => rule.Invalid(data))
-        )
-            throw new JsonException("Invalid save data.");
+        if (data.Version != SaveData.CurrentVersion || data.Seed <= 0 || data.Seed >= int.MaxValue - 4096)
+            throw new JsonException("Invalid save data: version or seed.");
+        // The name of the rule goes into the log, so that a refused save of a player says what was wrong with it.
+        foreach (var rule in All)
+            if (rule.Invalid(data))
+                throw new JsonException($"Invalid save data: {rule.Name}.");
     }
 
     private static bool HasInvalidWorldProgress(SaveData data) =>

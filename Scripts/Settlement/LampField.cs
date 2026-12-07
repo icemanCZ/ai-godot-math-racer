@@ -92,9 +92,15 @@ public partial class LampField : Node3D
             return false;
         string kind = carried[0];
         carried.RemoveAt(0);
-        Stand(kind, x, z, yaw);
+        // The car's heading grows with every turn it has made; a lamp keeps only where it faces, or a long drive
+        // would write a turn that the save's rule refuses (it did, and a game could not be loaded).
+        Stand(kind, x, z, WrapYaw(yaw));
         return true;
     }
+
+    /// <summary>The same direction within one turn either way; a turn that is already within it stays exactly as it is.</summary>
+    internal static float WrapYaw(float yaw) =>
+        float.IsFinite(yaw) && Math.Abs(yaw) > Mathf.Pi ? Mathf.Wrap(yaw, -Mathf.Pi, Mathf.Pi) : yaw;
 
     /// <summary>The nearest lamp within <paramref name="range"/> of a point (flat distance), or -1.</summary>
     internal int NearestIndex(Vector3 point, float range)

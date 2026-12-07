@@ -125,6 +125,7 @@ internal static class SaveMigrations
     {
         MigrateEventRun(data);
         MigrateHouseTasks(data);
+        RepairLampTurns(data);
     }
 
     /// <summary>Repairs that follow validation: the postcard album grew and the roadside friends became fewer.</summary>
@@ -240,6 +241,20 @@ internal static class SaveMigrations
         data.SyllableSelection = default;
         data.Rejected = Array.Empty<int>();
         data.HandoverQuiz = false;
+    }
+
+    /// <summary>
+    /// A lamp used to face the car's heading as it was, which grows with every turn the car has made, so a lamp put
+    /// down after a long drive was saved with a turn the rule refuses and the whole game could not be loaded. The
+    /// turn is brought within one revolution; it faces the same way.
+    /// </summary>
+    private static void RepairLampTurns(SaveData data)
+    {
+        if (data.Lamps.Placed == null)
+            return;
+        foreach (var lamp in data.Lamps.Placed)
+            if (lamp != null && float.IsFinite(lamp.Yaw) && Math.Abs(lamp.Yaw) > 100)
+                lamp.Yaw = LampField.WrapYaw(lamp.Yaw);
     }
 
     /// <summary>

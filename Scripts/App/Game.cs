@@ -167,6 +167,11 @@ public partial class Game : Node3D
             Start();
             SaveProgress();
         }
+        else if (Settings.PendingContinue)
+        {
+            Settings.PendingContinue = false;
+            EnterSlotGame();
+        }
         else if (skipTitle)
             ContinueGame();
 
@@ -199,7 +204,7 @@ public partial class Game : Node3D
         AddChild(ui);
         ui.Setup();
         ui.Intended += HandleIntent;
-        ui.Title(SaveStore.Initial != null);
+        ShowTitle();
     }
 
     private void Start()
@@ -661,7 +666,7 @@ public partial class Game : Node3D
         StopSpeech();
         interaction.Pause();
         vehicle.Active = false;
-        ui.Pause();
+        ui.Pause(SaveStore.Enabled);
     }
 
     internal void FinishInteraction() => CloseInteraction();

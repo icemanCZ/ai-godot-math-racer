@@ -1078,17 +1078,43 @@ question.
 `SaveData` is the save of version 5: the seed, the state and the character met, and one section for each part of the
 game (`Vehicle`, `Economy`, `Quiz`, `Task`, `Roadside`, `Village`, `Buildings`, `Companions`, `Postcards`, `Events`,
 `Bandits`), each plain data with defaults, so a file that leaves a section out still loads. `SaveStore` reads and writes
-the file, falls back to the backup and sets aside copies of what the game could lose (`progress.vN.bak`,
-`progress.nenacteno-HASH.json`). `SaveRules.All` lists what a save must satisfy, one rule for each part, and `Validate`
-runs them. The rules of the trailer trip under way, the character asking about it, the works and the hauls are in
-`TripRules`, those of what lies beyond the old valley in `OutlandRules`; `SaveRules.All` names them all.
-`SaveMigrations` moves an older file forward: a file of versions 1 to 4 is read into the flat `SaveDataV4`, which is
-never changed, goes through the steps to version 4 (one question field, coins instead of car rewards, ten deliveries for
-each building, one `Trip`) and `ToCurrent` moves it into the sections; `Repair` and `AfterValidation` mend what any
-version left behind (a damaged ghost record, a house whose task changed, the album that grew, the ten roadside friends).
-`Game.Persistence.cs` captures and restores the sections. Saved state that is new is a new section, its rule in
-`SaveRules.All` and its capture and restore; `SaveStore` does not change. Existing numeric `GameState` values and actor
-IDs are part of the JSON format.
+the file of the slot being played (`SaveSlots` below), falls back to the backup and sets aside copies of what the game
+could lose (`progress.vN.bak`, `progress.nenacteno-HASH.json`). `SaveRules.All` lists what a save must satisfy, one rule
+for each part, and `Validate` runs them and names the rule that refused a save in its message, which the log shows. The
+rules of the trailer trip under way, the character asking about it, the works and the hauls are in `TripRules`, those of
+what lies beyond the old valley in `OutlandRules`; `SaveRules.All` names them all. `SaveMigrations` moves an older file
+forward: a file of versions 1 to 4 is read into the flat `SaveDataV4`, which is never changed, goes through the steps to
+version 4 (one question field, coins instead of car rewards, ten deliveries for each building, one `Trip`) and
+`ToCurrent` moves it into the sections; `Repair` and `AfterValidation` mend what any version left behind (a damaged
+ghost record, a house whose task changed, the album that grew, the ten roadside friends). `Game.Persistence.cs` captures
+and restores the sections. Saved state that is new is a new section, its rule in `SaveRules.All` and its capture and
+restore; `SaveStore` does not change. Existing numeric `GameState` values and actor IDs are part of the JSON format.
+
+### `SaveSlots`, `Game.Slots.cs` and `GameUi.Slots`
+
+The player's games are kept in `user://saves`: three slots `hra-1` to `hra-3`, each with its `progress.json` and
+`.bak`, a folder `historie` of up to `SaveSlots.HistoryLimit` (10) older versions, and `archiv` for deleted games and
+for the copies set aside. `posledni-hra.txt` names the slot played last, which the title screen opens with. A child
+once started a new game over the only save, so a new game now goes only into an empty slot: the title screen has a
+card for each game (its number, its car drawn by `CarLookPreview`, its coins and when it was played), an empty card
+starts a new game there, and the pause menu has "Zpět na výběr hry" instead of a new game. A slot whose file does not
+load is shown as broken, never as empty, so a new game cannot go over it. Before a game goes on, `SaveSlots.Snapshot`
+keeps its save in the history.
+
+`SaveSlots` is scene-free and works on any folder; `SaveStore.Slots` opens the player's (only when
+`LaunchOptions.UsesPlayerSave`, so a check never sees them) and `SaveStore.UseSlots` gives a check or a capture a
+folder of its own. On every start `AdoptSingleSave` moves the single `user://progress.json` of the game before the slots
+into the first slot, and copies set aside beside it into the archive; a single save that turns up later (an older game
+was started again) goes to the archive and never replaces a slot. `SaveStore.ActiveSlot` and `Initial` (the save of
+that slot as it was chosen) outlive a reload of the scene; `SelectSlot` switches them and `Forget` reads the slot again.
+
+A card of another game, a new game and the way back from the pause menu all rebuild the valley by reloading the scene
+(`Game.ReloadWorld`); `Settings.PendingContinue` or `PendingNewGameQuizzes` tell the new scene what to do first. The
+parents' panel opens only after its small button is held for three seconds and the product of two numbers from 12 to
+19 is typed in; it lists the games, brings back an older version (what it replaces goes to the history first) or a
+copy from the archive into an empty slot, and deletes a game by moving its whole folder to the archive. Without slots
+(a check, `--no-save`) the title screen and the pause menu keep the old play and new game buttons. `save-slot-checks`
+covers the files and the screens; the capture views are `slots`, `slots-parents` and `slots-history`.
 
 ### `Scripts/Diagnostics`
 

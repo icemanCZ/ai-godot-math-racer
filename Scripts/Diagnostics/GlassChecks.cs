@@ -441,13 +441,20 @@ public partial class GlassChecks : Node
                     },
                 "a lamp beyond the edge of the valley"
             );
-            Rejected(
-                data =>
-                    data.Lamps.Placed = new[]
-                    {
-                        new PlacedLampSave { Kind = "lamp", Yaw = 1000 },
-                    },
-                "a lamp that is turned round a thousand times"
+            // The game itself wrote such a turn (a lamp faced the car's heading, which grows with every turn) and then
+            // refused the save; it is now mended on loading, the lamp facing the same way.
+            var turned = game.CaptureProgress();
+            turned.Lamps.Placed = new[]
+            {
+                new PlacedLampSave { Kind = "lamp", Yaw = 1000 },
+            };
+            string turnedFile = DiagnosticArtifacts.PathFor($"glass-checks/turned-{invalidFiles++}.json");
+            Check(
+                SaveStore.Write(turned, turnedFile)
+                    && SaveStore.Read(turnedFile) is { } mended
+                    && Math.Abs(mended.Lamps.Placed[0].Yaw) <= Mathf.Pi
+                    && Math.Abs(Math.Cos(mended.Lamps.Placed[0].Yaw) - Math.Cos(1000)) < 1e-3,
+                "a lamp that is turned round a thousand times is mended, facing the same way"
             );
             Rejected(
                 data =>
