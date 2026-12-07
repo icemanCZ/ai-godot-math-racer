@@ -127,6 +127,7 @@ public partial class Game
             ReadingChallenge => Texts.PrectiSlovoAVyberObrazek,
             CompareChallenge => Texts.PorovnejCisla,
             SequenceChallenge => Texts.DoplnCiselnouRadu,
+            ClapChallenge clap => Texts.VytleskejSlovo(clap.Word),
             _ => Texts.VyresPriklad,
         };
 
@@ -152,6 +153,7 @@ public partial class Game
             LoadChallenge => Texts.SpocitalaKolikSeTohoJesteVejde,
             CompareChallenge => Texts.NejprvePorovnalaCisla,
             SequenceChallenge => Texts.NejprveDoplnilaCiselnouRadu,
+            ClapChallenge clap => Texts.NejprveVytleskalaSlovo(clap.Word),
             _ => Texts.NejprveVyresilaPriklad,
         };
         return $"{actor.DisplayName} chce, abys {instruction}.";

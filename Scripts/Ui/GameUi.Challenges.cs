@@ -44,6 +44,11 @@ public partial class GameUi
             BackButton("LeaveChallenge");
             return;
         }
+        if (question is ClapChallenge claps)
+        {
+            ClapQuestion(claps, rejected);
+            return;
+        }
         var pictures = question as IPictureChallenge;
         var signs = question as ISignChallenge;
         Text(question.Expression, pictures != null ? 78 : 54);

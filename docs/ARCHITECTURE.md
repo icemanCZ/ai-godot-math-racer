@@ -17,12 +17,13 @@ What lives in each folder (namespace `MathRacer.<folder>`):
 
 - `App`: `Game` and every `Game.*.cs`, `Texts`, `OutlandTexts`, `Interaction`, `GameControls`, `Settings`,
   `LaunchOptions`, `GameState`
-- `Ui`: `GameUi` and every `GameUi.*.cs`, `UiIntent`, `DeliveryPicture`, `TaskMarker`
+- `Ui`: `GameUi` and every `GameUi.*.cs`, `UiIntent`, `DeliveryPicture`, `TaskMarker`, `ClapPicture`, `SpeakerMark`
 - `Graphics`: `Art` (procedural meshes and icons), `Obstacles` (collision helpers), `Celebration`, `DistantDetails`
   (visibility ranges of small meshes, no shadow below half a metre), `StaticMeshes` (merges the village's plain parts
   per parent and look)
-- `Quizzes`: `IChallenge` and the generators of the six kinds of question (`Mathematics`: arithmetic, comparing
-  numbers and filling in a row of numbers; `Letters`), `QuizType`, `QuizSession`
+- `Quizzes`: `IChallenge` and the generators of the seven kinds of question (`Mathematics`: arithmetic, comparing
+  numbers and filling in a row of numbers; `Letters`: initial letters, syllables, reading and clapping a word),
+  `QuizType`, `QuizSession`
 - `Saves`: `SaveData` and its sections, `SaveDataV4`, `SaveRules`, `TripRules`, `OutlandRules`, `SaveMigrations`,
   `SaveStore`, `PostcardProgress`
 - `Valley`: `World` and every `World.*.cs`, the terrain, roads, river, vegetation, grass, weather, wildlife
@@ -981,6 +982,22 @@ starry night `Game.BeginLookout` lifts the panorama (`FollowCamera.ShowPanorama(
 
 Provide question data, seeded generation and answer validation.
 
+### `ClapChallenge`, `ClapPicture` and `GameUi.Claps`
+
+Clapping a word is the one kind of question that needs neither letters nor digits to be read: a picture of the syllable
+quiz is shown, the voice says its word and the child picks how many times it is clapped, one clap for each syllable
+(`ClapChallenge.Claps`), from four buttons that draw one to four pairs of clapping hands under their number
+(`ClapPicture`). The word must be heard, because a picture may have more names than one (a duck is "kachna" and
+"kačena"), so it is said by the character that asks (`Texts.NejprveVytleskalaSlovo`), by the voice after a bandit's
+question (`Game.BeginQuiz`) and after a wrong answer (`Texts.AjajZkusSlovo`), and again whenever the picture, a button
+with a small loudspeaker (`SpeakerMark`), is pressed or pointed at. `ClapChallengeGenerator` leaves out the apple, whose
+claps are disputed ("ja-bl-ko" or "jab-ko"), and draws one, two and three claps equally often and four once in ten,
+because most words of the list have two syllables and only the chocolate has four. A question is saved as `claps` with
+its picture and its syllables, so a later change of the word list cannot change an open question. It joins the rotation
+last, so the saved position of the rotation keeps its meaning, the garage (*Tleskání*) and the handover; the rally's
+gates skip it as they skip syllables, because a gate has three answers, and the postcards keep their own kinds of
+question.
+
 ### `SaveData`, `SaveStore`, `SaveRules`, `SaveMigrations` and `Game.Persistence.cs`
 
 `SaveData` is the save of version 5: the seed, the state and the character met, and one section for each part of the
@@ -1061,7 +1078,7 @@ waving and bobbing.
   selections restorable from disk.
 - Roadside friends have one opening quiz per world. Solving it unlocks a delivery or apple collection whose choice can
   be postponed. Cargo handover opens a counting task or, with arithmetic disabled, another enabled task (language,
-  comparing numbers or a row of numbers). Completing that task grants cosmetic choices.
+  clapping a word, comparing numbers or a row of numbers). Completing that task grants cosmetic choices.
 - Village houses draw from seeded schedules of ten tasks (two each of math, letters, fruit, planks and bricks;
   `VillageTaskKind`). A planks or bricks task is a `HaulTrip` for a `HouseTripTarget` that fetches one unit from the
   works' stock and tips it in front of the house (`Village.HouseDrop`), in state `HouseMaterialOffer`; it is saved as a

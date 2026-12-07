@@ -215,6 +215,7 @@ public partial class SaveChecks : Node
             ((Button)game.FindChild("GarageQuiz_Reading", true, false)).EmitSignal(Button.SignalName.Pressed);
             ((Button)game.FindChild("GarageQuiz_Compare", true, false)).EmitSignal(Button.SignalName.Pressed);
             ((Button)game.FindChild("GarageQuiz_Sequence", true, false)).EmitSignal(Button.SignalName.Pressed);
+            ((Button)game.FindChild("GarageQuiz_Claps", true, false)).EmitSignal(Button.SignalName.Pressed);
             RoundTrip();
             Check(
                 game.CaptureProgress() is { Quiz: { Types: QuizType.Math | QuizType.Letters, ThreeTermMath: true } },

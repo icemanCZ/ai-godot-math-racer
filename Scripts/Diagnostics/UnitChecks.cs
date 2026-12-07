@@ -397,6 +397,10 @@ internal static class UnitChecks
                 old.Quiz.EnabledTypes().HasFlag(QuizType.Sequence),
                 $"{folder}/exploring: rows of numbers, which the save did not know, are switched on when it loads"
             );
+            Check(
+                old.Quiz.EnabledTypes().HasFlag(QuizType.Claps),
+                $"{folder}/exploring: words to clap, which the save did not know, are switched on when it loads"
+            );
             old.Quiz.Offered = QuizType.All;
             old.Quiz.Types = QuizType.Math;
             Check(old.Quiz.EnabledTypes() == QuizType.Math, "a kind of quiz that the player switched off stays off");
@@ -454,6 +458,17 @@ internal static class UnitChecks
         Check(RefusedRow(2, 3, "[[5,11],[11,5],[6,12]]"), "a row of numbers with a step of three");
         Check(RefusedRow(2, 2, "[[4,8],[4,8],[5,9]]"), "a row of numbers with the right answer twice");
         Check(RefusedRow(2, 2, "[[4,8],[8,4]]"), "a row of numbers with two answers");
+        bool RefusedClaps(string picture, string segmented) =>
+            Refused(s =>
+                s["Quiz"]!["Challenge"] = JsonNode.Parse(
+                    $"{{\"$type\":\"claps\",\"PictureId\":\"{picture}\",\"Segmented\":\"{segmented}\"}}"
+                )
+            );
+        Check(!RefusedClaps("cat", "koč-ka"), "a sound word to clap is accepted");
+        Check(RefusedClaps("cat", ""), "a word to clap without a word");
+        Check(RefusedClaps("", "koč-ka"), "a word to clap without a picture");
+        Check(RefusedClaps("cat", "a-b-c-d-e"), "a word to clap with five claps");
+        Check(RefusedClaps("cat", "koč--ka"), "a word to clap with an empty syllable");
     }
 
     /// <summary>
@@ -482,6 +497,7 @@ internal static class UnitChecks
         var reading = new ReadingChallengeGenerator(53);
         var compare = new CompareChallengeGenerator(53);
         var sequence = new SequenceChallengeGenerator(53);
+        var claps = new ClapChallengeGenerator(53);
         var random = new Random(7);
         var cargo = new[]
         {
@@ -514,6 +530,17 @@ internal static class UnitChecks
                     && back.Expression == row.Expression
                     && back.Choices.Select(back.Label).SequenceEqual(row.Choices.Select(row.Label)),
                 "a row of numbers survives a save"
+            );
+            var clap = claps.Next();
+            Verify(clap, true, "word to clap");
+            Check(clap.IsValid(), $"a word to clap is sound ({clap.Segmented})");
+            var savedClap = new SaveData();
+            savedClap.Quiz.Challenge = clap;
+            Check(
+                JsonSerializer.Deserialize<SaveData>(JsonSerializer.Serialize(savedClap))!.Quiz.Challenge
+                    is ClapChallenge clapBack
+                    && clapBack == clap,
+                "a word to clap survives a save"
             );
             var load = LoadChallenge.Create(random, cargo[i % cargo.Length]);
             Verify(load, true, "loading");

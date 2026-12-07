@@ -17,5 +17,8 @@ public enum QuizType
 
     /// <summary>Filling in the missing numbers of a row that goes up or down by one or two.</summary>
     Sequence = 32,
-    All = Math | Letters | Syllables | Reading | Compare | Sequence,
+
+    /// <summary>Clapping a word that a voice says: one clap for each syllable, without reading.</summary>
+    Claps = 64,
+    All = Math | Letters | Syllables | Reading | Compare | Sequence | Claps,
 }

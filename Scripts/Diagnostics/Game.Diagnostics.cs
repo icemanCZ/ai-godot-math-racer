@@ -335,6 +335,7 @@ public partial class Game
                 or "reading"
                 or "compare"
                 or "sequence"
+                or "claps"
                 or "miss"
                 or "reward"
                 or "accessories"
@@ -358,10 +359,14 @@ public partial class Game
                     quiz.Enabled = QuizType.Compare;
                 if (view == "sequence")
                     quiz.Enabled = QuizType.Sequence;
+                if (view == "claps")
+                    quiz.Enabled = QuizType.Claps;
                 if (view is "challenge-2" or "miss")
                     quiz.ThreeTermMath = true;
                 OpenChallenge(
-                    world.Animals[view is "letters" or "syllables" or "reading" or "compare" or "sequence" ? 1 : 0]
+                    world.Animals[
+                        view is "letters" or "syllables" or "reading" or "compare" or "sequence" or "claps" ? 1 : 0
+                    ]
                 );
                 if (view == "miss" && CurrentChallenge is { } question)
                     SubmitAnswer(question.Choices.First(choice => !question.Accepts(choice)));

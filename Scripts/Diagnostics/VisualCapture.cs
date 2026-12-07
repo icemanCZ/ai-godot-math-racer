@@ -814,6 +814,7 @@ public partial class VisualCapture : Node
                     or "reading"
                     or "compare"
                     or "sequence"
+                    or "claps"
                     or "miss"
             || view.StartsWith("postcard-")
         ) { }

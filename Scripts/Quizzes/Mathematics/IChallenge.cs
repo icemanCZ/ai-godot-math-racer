@@ -14,6 +14,7 @@ namespace MathRacer.Quizzes;
 [JsonDerivedType(typeof(LoadChallenge), "load")]
 [JsonDerivedType(typeof(CompareChallenge), "compare")]
 [JsonDerivedType(typeof(SequenceChallenge), "sequence")]
+[JsonDerivedType(typeof(ClapChallenge), "claps")]
 public interface IChallenge
 {
     bool Accepts(int choice);

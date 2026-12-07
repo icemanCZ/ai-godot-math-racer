@@ -101,6 +101,7 @@ public partial class GameUi
                 (QuizType.Math, Texts.Priklady, "quiz-math"),
                 (QuizType.Compare, Texts.Porovnavani, "quiz-compare"),
                 (QuizType.Sequence, Texts.Rady, "quiz-sequence"),
+                (QuizType.Claps, Texts.Tleskani, "quiz-claps"),
             }
         )
         {

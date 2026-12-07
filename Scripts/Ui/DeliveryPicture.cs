@@ -839,6 +839,8 @@ public partial class DeliveryPicture : Control
         {
             DrawString(ThemeDB.FallbackFont, new(26, 94), "2 4 ?", fontSize: 52, modulate: Colors.White);
         }
+        else if (Icon == "quiz-claps")
+            ClapPicture.DrawClap(this, new(90, 84), 112, Colors.White);
         else if (Icon == "sad")
         {
             // A sad face after a wrong answer: a yellow circle, two eyes, a frown and a tear.

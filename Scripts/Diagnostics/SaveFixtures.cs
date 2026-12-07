@@ -837,6 +837,10 @@ public partial class SaveFixtureChecks : Node
             $"{name}: rows of numbers, which the save did not know yet, are switched on"
         );
         Check(
+            data.Quiz.Offered.HasFlag(QuizType.Claps) || game.CaptureProgress().Quiz.Types.HasFlag(QuizType.Claps),
+            $"{name}: words to clap, which the save did not know yet, are switched on"
+        );
+        Check(
             game.Coins == data.Economy.Coins && game.OwnedRewards.Count == data.Economy.Owned.Length,
             $"{name}: coins and garage items are kept"
         );

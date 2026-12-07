@@ -133,6 +133,11 @@ internal static class Texts
     public const string NejprveDoplnilaCiselnouRadu = "nejprve doplnila číselnou řadu";
     public const string AjajToNeniSpravneZkusTenhle = "Ajaj, to není správně. Zkus tenhle.";
     public const string AjajToNeniSpravneZkusToZnovu = "Ajaj, to není správně. Zkus to znovu.";
+
+    public static string NejprveVytleskalaSlovo(string word) => $"nejprve vytleskala slovo {word}";
+
+    public static string AjajZkusSlovo(string word) => $"Ajaj, to není správně. Zkus slovo {word}.";
+
     public const string PrivezSestDilkuGolema = "přivez šest dílků golema";
     public const string PrivezTriJablka = "přivez tři jablka";
     public const string JedenKusPeciva = "jeden kus pečiva";
@@ -198,6 +203,7 @@ internal static class Texts
     public const string Priklady = "Příklady";
     public const string Porovnavani = "Porovnávání";
     public const string Rady = "Řady";
+    public const string Tleskani = "Tleskání";
     public const string UrovenPrikladu = "Úroveň příkladů";
     public const string N1DveCisla = "1 · Dvě čísla";
     public const string N2TriCisla = "2 · Tři čísla";
@@ -454,6 +460,14 @@ internal static class Texts
     public const string VyresPriklad = "Vyřeš příklad.";
     public const string PorovnejCisla = "Porovnej čísla.";
     public const string DoplnCiselnouRadu = "Doplň číselnou řadu.";
+
+    public static string VytleskejSlovo(string word) => $"Vytleskej slovo {word}.";
+
+    // ClapChallenge: how the buttons of the claps are read aloud.
+    public const string JednoTlesknuti = "jedno tlesknutí";
+    public const string DveTlesknuti = "dvě tlesknutí";
+    public const string TriTlesknuti = "tři tlesknutí";
+    public const string CtyriTlesknuti = "čtyři tlesknutí";
 
     // CompareChallenge: how the signs are read aloud.
     public const string JeMensiNez = "je menší než";

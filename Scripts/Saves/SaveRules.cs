@@ -193,7 +193,13 @@ internal static class SaveRules
         || (data.Task.Sender >= data.Roadside.Animals.Length && data.Task.Sender < World.FirstResidentId);
 
     private static bool IsHandoverQuestion(IChallenge? question) =>
-        question is LetterChallenge or SyllableChallenge or ReadingChallenge or CompareChallenge or SequenceChallenge;
+        question
+            is LetterChallenge
+                or SyllableChallenge
+                or ReadingChallenge
+                or CompareChallenge
+                or SequenceChallenge
+                or ClapChallenge;
 
     private static bool HasInvalidQuizState(SaveData data) =>
         data.Quiz.Types == QuizType.None
@@ -204,6 +210,7 @@ internal static class SaveRules
         || (data.Quiz.Challenge is ReadingChallenge reading && !reading.IsValid())
         || (data.Quiz.Challenge is CompareChallenge compare && !compare.IsValid())
         || (data.Quiz.Challenge is SequenceChallenge sequence && !sequence.IsValid())
+        || (data.Quiz.Challenge is ClapChallenge clap && !clap.IsValid())
         || data.Bandits.Site is < -1 or >= Game.MaxBanditSites
         || data.Bandits.Solved is < 0 or >= Game.BanditQuestionCount
         || !float.IsFinite(data.Bandits.Cooldown)

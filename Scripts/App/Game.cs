@@ -544,7 +544,16 @@ public partial class Game : Node3D
         quiz.Rejected.Clear();
         ShowChallenge();
         ui.Miss();
-        Speak(next != null ? Texts.AjajToNeniSpravneZkusTenhle : Texts.AjajToNeniSpravneZkusToZnovu, nearby);
+        Speak(
+            next switch
+            {
+                // The new word must be heard: a picture alone may have more names than one.
+                ClapChallenge clap => Texts.AjajZkusSlovo(clap.Word),
+                null => Texts.AjajToNeniSpravneZkusToZnovu,
+                _ => Texts.AjajToNeniSpravneZkusTenhle,
+            },
+            nearby
+        );
         SaveProgress();
     }
 

@@ -56,7 +56,8 @@ when the old file does not have it. So far: `Hauls` (the loads hauled, which ear
 
 `Quiz.Offered` is one of them with a duty of its own: it holds the kinds of quiz the game knew when it wrote the save,
 and a save without it knew the first four. When such a save is loaded the game switches on every kind it did not know
-(comparing numbers, and rows of numbers for a save whose `Offered` has no `Sequence`), but the file itself is read
+(comparing numbers, rows of numbers for a save whose `Offered` has no `Sequence`, and words to clap for one without
+`Claps`), but the file itself is read
 unchanged; `save-fixture-checks` expects the game to write those kinds switched on and `Offered` with all kinds.
 
 ## Other checks that guard saves

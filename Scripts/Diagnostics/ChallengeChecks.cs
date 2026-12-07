@@ -137,6 +137,28 @@ public static class ChallengeChecks
                 + "anywhere and put the right answer on every button"
         );
 
+        var clapping = new ClapChallengeGenerator(53);
+        var repeatClapping = new ClapChallengeGenerator(53);
+        var clapCounts = new int[ClapChallenge.MostClaps + 1];
+        var clappedWords = new System.Collections.Generic.HashSet<string>();
+        for (int i = 0; i < 1000; i++)
+        {
+            var q = clapping.Next();
+            var other = repeatClapping.Next();
+            if (!q.IsValid() || q != other || q.Choices.Count(q.Accepts) != 1)
+                throw new InvalidOperationException("Invalid or nondeterministic word to clap: " + q.Segmented);
+            clapCounts[q.Claps]++;
+            clappedWords.Add(q.PictureId);
+        }
+        check(
+            clapCounts.Skip(1).Take(3).All(count => count > 250)
+                && clapCounts[4] > 50
+                && clappedWords.SetEquals(ClapChallengeGenerator.Words.Select(word => word.Id))
+                && !clappedWords.Contains("apple"),
+            "1000 deterministic words to clap want one, two and three claps equally often, four now and then, and use "
+                + "every picture but the disputed apple"
+        );
+
         var letters = new LetterChallengeGenerator(53);
         var repeatLetters = new LetterChallengeGenerator(53);
         var letterSlots = new System.Collections.Generic.HashSet<int>();
@@ -248,6 +270,7 @@ public static class ChallengeChecks
             typeof(ReadingChallenge),
             typeof(CompareChallenge),
             typeof(SequenceChallenge),
+            typeof(ClapChallenge),
         };
         var ui = game.GetChildren().OfType<GameUi>().Single();
         string? spoken = null;
@@ -265,7 +288,7 @@ public static class ChallengeChecks
             var question = game.CurrentChallenge!;
             check(
                 question.GetType() == rotation[(visits - 1) % rotation.Length],
-                "visits rotate equally through all six quiz types"
+                "visits rotate equally through all seven quiz types"
             );
             if (question is SyllableChallenge)
             {
@@ -284,6 +307,21 @@ public static class ChallengeChecks
                     AnswerIcon(game, "ConfirmSyllables") == "check" && AnswerIcon(game, "LeaveChallenge") == "cross",
                     "a question is accepted with a check mark and left with an X"
                 );
+            }
+            else if (question is ClapChallenge clap)
+            {
+                check(
+                    game.FindChildren("*", "", true, false).OfType<WordPicture>().Count() == 1
+                        && game.FindChildren("*", "", true, false)
+                            .OfType<ClapPicture>()
+                            .Select(p => p.Count)
+                            .Order()
+                            .SequenceEqual(new[] { 1, 2, 3, 4 }),
+                    "a word to clap shows one picture and the buttons of one to four claps"
+                );
+                spoken = null;
+                ((Button)game.FindChild("HearWord", true, false)).EmitSignal(Button.SignalName.Pressed);
+                check(spoken == clap.Word, "pressing the picture of a word to clap says the word again");
             }
             else if (question is IPictureChallenge)
                 check(
