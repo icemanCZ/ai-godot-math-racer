@@ -116,6 +116,19 @@ public sealed class SaveData
 
     /// <summary>The ship Albatros, its anchor and the treasures of the turtle island (<c>docs/SHIP_PLAN.md</c>).</summary>
     public ShipSave Ship { get; set; } = new();
+
+    /// <summary>The stamps of the driving licence of the traffic park (<c>docs/TRAFFIC_PARK_PLAN.md</c>).</summary>
+    public TrafficParkSave TrafficPark { get; set; } = new();
+}
+
+/// <summary>
+/// The traffic park of the stork warden: a stamp of the driving licence for each of its
+/// <see cref="Buildings.TrafficParkPlans.Lessons"/> lessons, in their order. A save from before the park has none. A
+/// lesson under way is not saved.
+/// </summary>
+public sealed class TrafficParkSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.TrafficParkPlans.Lessons];
 }
 
 /// <summary>

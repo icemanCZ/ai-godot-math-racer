@@ -137,6 +137,9 @@ internal abstract record UiIntent
     /// <summary>The voyage home from the turtle island.</summary>
     internal sealed record ShipHome : UiIntent;
 
+    /// <summary>A green check mark of the warden's licence: the lesson begins at the gate of the traffic park.</summary>
+    internal sealed record TrafficLesson(int Lesson) : UiIntent;
+
     // The ferrywoman's rally: a stage waits for the car at its start arch.
     internal sealed record RallyStart(int Stage) : UiIntent;
 

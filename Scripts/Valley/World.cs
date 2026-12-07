@@ -182,6 +182,8 @@ public partial class World : Node3D
         PlanMainLine();
         // The shipyard on the coast and the turtle island keep off everything planned before them.
         PlanShip();
+        // The traffic park keeps off everything planned before it.
+        PlanTrafficPark();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -202,6 +204,8 @@ public partial class World : Node3D
         RegisterEngineer();
         // The walrus captain of the ship came after the engine driver.
         RegisterCaptain();
+        // The stork warden of the traffic park came after the captain.
+        RegisterTrafficWarden();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

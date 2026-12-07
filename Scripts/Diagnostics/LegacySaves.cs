@@ -140,6 +140,7 @@ internal static class LegacySaves
         ("Ship", "Anchor"),
         ("Ship", "Voyage"),
         ("Ship", "Kinds"),
+        ("TrafficPark", "Stamps"),
         ("Fireflies", "Caught"),
         ("Quiz", "Offered"),
         ("Day", "Clock"),

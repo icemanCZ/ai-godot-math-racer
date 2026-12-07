@@ -235,6 +235,18 @@ internal static class CharacterCatalog
             "8c6a55"
         );
 
+    /// <summary>
+    /// The stork warden at the gate of the traffic park (<see cref="ActorIds.TrafficWarden"/>), who teaches the rules of
+    /// the road and gives out a driving licence (<c>docs/TRAFFIC_PARK_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec TrafficWarden { get; } =
+        new(
+            "Čáp strážník Kamil",
+            "Ahoj! Já jsem strážník Kamil. Tady na dopravním hřišti se naučíš jezdit podle pravidel. Až zvládneš všechno, dostaneš řidičský průkaz!",
+            2,
+            "f4f2ec"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

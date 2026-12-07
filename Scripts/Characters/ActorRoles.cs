@@ -710,6 +710,22 @@ internal sealed class CaptainRole : ActorRole
 }
 
 /// <summary>
+/// The stork warden at the gate of the traffic park (<c>docs/TRAFFIC_PARK_PLAN.md</c>). Talking to him shows the driving
+/// licence with a stamp for every lesson and a green check mark that starts it; he asks no question.
+/// </summary>
+internal sealed class TrafficWardenRole : ActorRole
+{
+    public override string Icon => "trafficlight";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.TrafficWardenHint();
+
+    public override void Open(Game game, Character actor) => game.OpenTrafficWarden(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

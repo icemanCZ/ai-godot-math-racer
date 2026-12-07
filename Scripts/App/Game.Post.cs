@@ -209,6 +209,7 @@ public partial class Game
         world.Castellan?.Guide(CastellanAwaits);
         world.Engineer?.Guide(EngineerAwaits);
         world.Captain?.Guide(CaptainAwaits);
+        world.TrafficWarden?.Guide(TrafficWardenAwaits);
     }
 
     /// <summary>The arrows of the letter move on; a delivery or a trailer trip under way shows its own instead.</summary>

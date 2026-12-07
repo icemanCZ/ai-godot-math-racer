@@ -89,6 +89,9 @@ internal enum CollectorPetKind
 
     // The engine driver's mole, Pražec: owned once the whole great line is laid.
     Mole,
+
+    // The stork warden's snail, Pomalík: owned once the driving licence of the traffic park has every stamp.
+    Snail,
 }
 
 internal sealed partial class CollectorPet : Node3D

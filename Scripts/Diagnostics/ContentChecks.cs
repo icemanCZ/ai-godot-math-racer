@@ -114,6 +114,7 @@ public partial class ContentChecks : Node
                     && world.MainLinePlace is { Arms.Length: MainLinePlans.Arms },
                 "the great railway line with its forge and its engine driver"
             );
+            Need(world.TrafficPark != null && world.TrafficWarden != null, "the traffic park and its stork warden");
             Need(
                 world.Duck != null && world.WorldPets.Count == WorldPetsExpected,
                 $"the pets of the world ({world.WorldPets.Count} of {WorldPetsExpected})"
@@ -139,8 +140,8 @@ public partial class ContentChecks : Node
     /// hidden kind, the little stationmaster of the railway, the baby panda of the zoo, the hunter's fawn, the postman's
     /// pigeon, the lighthouse keeper's gull, the dragon's little one, the balloonist's rooster, the forest keeper's
     /// squirrel, the shepherd's sheepdog puppy, the ferrywoman's otter, the owl's little owl, the crab of the beach, the heron's
-    /// kingfisher, the ghost of the castle and the mole of the great line.
+    /// kingfisher, the ghost of the castle, the mole of the great line and the snail of the traffic park.
     /// </summary>
     private static readonly int WorldPetsExpected =
-        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 12;
+        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 13;
 }

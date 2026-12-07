@@ -183,6 +183,7 @@ public partial class World
         BuildCastle();
         BuildMainLine();
         BuildShip();
+        BuildTrafficPark();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -257,6 +258,7 @@ public partial class World
             || InCastleZone(p)
             || InMainLineZone(p)
             || InShipZone(p)
+            || InTrafficParkZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

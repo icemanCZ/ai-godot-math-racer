@@ -121,6 +121,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Mole:
                 BuildMole();
                 break;
+            case CollectorPetKind.Snail:
+                BuildSnail();
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;
@@ -760,6 +763,37 @@ internal sealed partial class CollectorPet
         Art.Ball(model, new(0, .72f, .48f), new(.27f, .14f, .27f), "f2c14e");
         Art.Block(model, new(0, .68f, .62f), new(.36f, .04f, .2f), "e0b04a");
         Art.Lamp(model, new(0, .76f, .74f), new(.1f, .08f, .06f), "fff1b8");
+    }
+
+    private void BuildSnail()
+    {
+        // The slowest one on the road: a soft green-yellow body with two stalks and eyes on their tips, a brown spiral
+        // shell on its back and, as the warden's pet, a tiny white warden's cap between the stalks.
+        const string body = "c9d96a";
+        Art.Ball(model, new(0, .14f, .05f), new(.26f, .14f, .62f), body);
+        Art.Ball(model, new(0, .34f, .5f), new(.2f, .2f, .2f), body);
+        Art.Ball(model, new(0, .48f, -.1f), new(.42f, .42f, .3f), "b07a45");
+        // The spiral of the shell: rings that get smaller towards its middle.
+        for (int ring = 0; ring < 3; ring++)
+            foreach (int side in new[] { -1, 1 })
+                Art.Cylinder(
+                    model,
+                    new(side * .3f, .48f + ring * .02f, -.1f - ring * .03f),
+                    .3f - ring * .09f,
+                    .3f - ring * .09f,
+                    .02f,
+                    ring % 2 == 0 ? "7a4f2a" : "d9a46a"
+                ).RotationDegrees = new Vector3(0, 0, 90);
+        foreach (int side in new[] { -1, 1 })
+        {
+            var stalk = Art.Cylinder(model, new(side * .08f, .6f, .6f), .025f, .02f, .32f, body);
+            stalk.RotationDegrees = new Vector3(20, 0, side * -14);
+            Art.Ball(model, new(side * .12f, .76f, .66f), Vector3.One * .07f, "fffaf0");
+            Art.Ball(model, new(side * .12f, .77f, .71f), Vector3.One * .035f, "2a2522");
+        }
+        Art.Ball(model, new(0, .3f, .69f), new(.07f, .03f, .02f), "8c5a3a");
+        Art.Cylinder(model, new(0, .53f, .5f), .1f, .11f, .07f, "f4f2ec");
+        Art.Block(model, new(0, .5f, .6f), new(.16f, .02f, .08f), "23252a");
     }
 
     private void BuildCastleGhost()

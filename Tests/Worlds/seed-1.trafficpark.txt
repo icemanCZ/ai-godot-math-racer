@@ -1,0 +1,5 @@
+seed 1
+traffic park road 836.57 19.85 -38.66 inward -1.00 -0.00 0.09 slope 4.0
+corners 824.49 19.85 -67.21 770.95 19.85 -3.21
+light 797.72 19.85 -35.21 talk 830.51 19.85 -44.65
+warden 87 Čáp strážník Kamil 830.51 19.82 -44.65

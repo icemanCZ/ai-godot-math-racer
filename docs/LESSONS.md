@@ -84,6 +84,14 @@ Such a crash also happens once in a while with no static resource behind it: `ev
 and in the next full run, on a change that only moved code into new classes. Run the case again first, alone and in a
 full run; look for a static resource only when the crash comes back.
 
+### A Godot cylinder has four sides at least
+
+`CylinderMesh.RadialSegments` below 4 is taken as 4, so a cylinder of three segments laid on its side, meant as the
+triangle of a road sign, is a square turned on its corner. The traffic park's warning signs were diamonds until the
+Czech signs were drawn (2026-12-07), and nobody saw it in the captures from far away. A triangle is a thin
+`PrismMesh` (`TrafficSigns.Triangle`); its box is centred a quarter of the corner radius above the triangle's middle.
+Look at a new sign from in front, in a capture made for it (`traffic-signs`), before calling it done.
+
 ## Frame rate
 
 ### What a frame costs and what was tried

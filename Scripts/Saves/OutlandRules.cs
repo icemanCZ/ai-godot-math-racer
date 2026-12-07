@@ -14,7 +14,8 @@ namespace MathRacer.Saves;
 
 /// <summary>
 /// The rules of <see cref="SaveRules"/> about what lies beyond the old valley: the post, the lighthouse, the dragon,
-/// the balloon, the tracks, the sheep, the rally, the map, the shells, the ferry, the castle and the great railway.
+/// the balloon, the tracks, the sheep, the rally, the map, the shells, the ferry, the castle, the great railway, the ship
+/// and the traffic park.
 /// </summary>
 internal static class OutlandRules
 {
@@ -355,6 +356,23 @@ internal static class OutlandRules
                         or Game.Departure.Missing
                     )
             );
+    }
+
+    /// <summary>
+    /// The traffic park: a stamp for each lesson, each one only after the stamps of all the lessons before it, the
+    /// warden's panel only beside him, and no question of his, for he asks none.
+    /// </summary>
+    internal static bool HasInvalidTrafficPark(SaveData data)
+    {
+        var stamps = data.TrafficPark.Stamps;
+        if (
+            stamps.Length != TrafficParkPlans.Lessons
+            || stamps.SkipWhile(stamp => stamp).Any(stamp => stamp)
+            || (data.State == GameState.TrafficParkStatus && !World.IsTrafficWarden(data.Nearby))
+        )
+            return true;
+        return World.IsTrafficWarden(data.Nearby)
+            && data.State is not (GameState.Exploring or GameState.TrafficParkStatus);
     }
 
     /// <summary>

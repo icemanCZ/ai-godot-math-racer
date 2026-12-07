@@ -226,6 +226,7 @@ public partial class Game
             Castle = CaptureCastle(),
             MainLine = CaptureMainLine(),
             Ship = CaptureShip(),
+            TrafficPark = new TrafficParkSave { Stamps = TrafficStamps },
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -359,6 +360,8 @@ public partial class Game
         RestoreMainLine(data.MainLine);
         // And the ship with its anchor and its cabin, which waits at the shipyard.
         RestoreShip(data.Ship);
+        // And the stamps of the licence, so that the snail knows whether he is owned.
+        RestoreTrafficPark(data.TrafficPark.Stamps);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

@@ -96,6 +96,7 @@ internal static class OutlandTexts
 
     // GameUi.Balloon and Game.Balloon
     public const string SignBalloons = "BALÓNY";
+    public const string SignTrafficPark = "DOPRAVNÍ HŘIŠTĚ";
     public const string BalloonHint = "Balonářka Amálka";
     public const string BalloonFirst =
         "Chceš se proletět? Plynem zapneš hořák a balón stoupá, couváním pustíš vzduch a balón klesá."
@@ -474,4 +475,112 @@ internal static class OutlandTexts
 
     public static string ShipCabinFull(int coins) =>
         $"Kajuta je plná pokladů! Kocour Kormidlík teď sedí na přídi.  +{coins}";
+
+    // GameUi.TrafficPark and Game.TrafficPark
+    public const string TrafficWardenHint = "Čáp strážník Kamil";
+    public const string TrafficWanted =
+        "Tady tě naučím pravidla silnice. Za každou lekci dostaneš razítko do řidičského průkazu. Zmáčkni zelenou fajfku pod obrázkem a jedeme!";
+    public const string TrafficAgain = "Vítej zpátky na hřišti! Kterou lekci pojedeme?";
+    public const string TrafficAllStamps =
+        "Máš celý řidičský průkaz, jsem na tebe pyšný! Lekce si můžeš kdykoli zopakovat.";
+    public const string TrafficAbandoned = "Lekce skončila, auto odjelo z hřiště. Přijeď zase!";
+    public const string TrafficFinalAgain =
+        "Jsme v cíli! Jenže jsem pískal moc často. Zkus závěrečnou jízdu ještě jednou, zvládneš to.";
+    public const string TrafficRepeatedSpoken = "Výborně! Lekce je zopakovaná.";
+
+    public const string TrafficRepeated = "Lekce je zopakovaná!";
+
+    public const string TrafficTrailer =
+        "S přívěsem se na dopravní hřiště nevejdeš. Nejdřív dovez náklad a pak přijeď bez něj.";
+    public const string TrafficListen = "Poslouchej, kam odbočit.";
+
+    /// <summary>The name of a lesson, as its stamp is called.</summary>
+    public static string TrafficLessonName(int lesson) =>
+        lesson switch
+        {
+            0 => "Semafor",
+            1 => "Přechod pro chodce",
+            2 => "Vpravo a vlevo",
+            3 => "Značka STOP",
+            4 => "Pozor, děti",
+            _ => "Závěrečná jízda",
+        };
+
+    /// <summary>What the warden says when a lesson begins.</summary>
+    public static string TrafficIntro(int lesson) =>
+        lesson switch
+        {
+            0 =>
+                "Semafor. Na červenou stůj, na zelenou jeď! Jeď po zlatých šipkách. Před semaforem zastav u bílé čáry a počkej, až naskočí zelená.",
+            1 =>
+                "Přechod pro chodce. Když u přechodu čekají kachničky, zastav a pusť je přes silnici. Jeď po zlatých šipkách.",
+            2 =>
+                "Vpravo a vlevo. Dnes nejsou žádné šipky, poslouchej mě. Před každou křižovatkou ti řeknu, kam máš odbočit.",
+            3 =>
+                "Značka STOP. U červené značky STOP musí auto úplně zastavit. Až stojí, můžeš jet dál. Jeď po zlatých šipkách.",
+            4 => "Pozor, děti! U školky si hrají děti, tam jeď pomaloučku jako šnek. Jeď po zlatých šipkách.",
+            _ =>
+                "Závěrečná jízda! Šipky nejsou, poslouchej mě a dodržuj všechna pravidla: semafor, přechod, STOP a školku.",
+        };
+
+    /// <summary>The word "right", "left", "straight on" or "back", as the warden says where the car went.</summary>
+    public static string TrafficWay(int move) =>
+        move switch
+        {
+            0 => "rovně",
+            1 => "doprava",
+            2 => "doleva",
+            _ => "zpátky",
+        };
+
+    public static string TrafficInstruction(int move) =>
+        move == 0 ? "Na křižovatce jeď rovně." : $"Na křižovatce odboč {TrafficWay(move)}.";
+
+    public static string TrafficReminder(int move) => $"Teď {TrafficWay(move)}!";
+
+    /// <summary>The warden's praise for a rule kept, at the place of <paramref name="lesson"/>.</summary>
+    public static string TrafficKept(int lesson) =>
+        lesson switch
+        {
+            0 => "Výborně! Na zelenou se jede.",
+            1 => "Výborně! Kachničky děkují.",
+            2 => "Správně!",
+            3 => "Výborně, auto stálo!",
+            _ => "Výborně, pěkně pomaloučku!",
+        };
+
+    /// <summary>What the warden says after his whistle.</summary>
+    public static string TrafficMistake(int mistake) =>
+        mistake switch
+        {
+            0 => "Píííp! Na červenou se nejezdí. Zastav před bílou čárou a počkej na zelenou.",
+            1 => "Píííp! U přechodu čekají kachničky. Zastav a pusť je přes silnici.",
+            3 => "Píííp! U značky STOP musí auto úplně zastavit, i když nikdo nejede.",
+            _ => "Píííp! U školky jezdi pomaloučku jako šnek.",
+        };
+
+    /// <summary>After a wrong turn: which way the car went and how to tell the way it should have gone.</summary>
+    public static string TrafficWrongTurn(int wanted, int made) =>
+        $"Píííp! Tohle bylo {TrafficWay(made)}. "
+        + wanted switch
+        {
+            1 => "Doprava je na straně ruky, kterou podáváš na pozdrav. Zkus to znovu.",
+            2 => "Doleva je na straně srdíčka. Zkus to znovu.",
+            _ => "Rovně znamená neodbočit. Zkus to znovu.",
+        };
+
+    public static string TrafficStamp(int lesson, int coins) =>
+        $"Razítko do průkazu: {TrafficLessonName(lesson)}!  +{coins}";
+
+    public static string TrafficLicence(int coins) => $"Řidičský průkaz je tvůj!  +{coins}";
+
+    public const string TrafficLicenceSpoken =
+        "Gratuluju! Máš všech šest razítek a tady je tvůj řidičský průkaz. A šnek Pomalík s tebou pojede všude.";
+
+    public static string TrafficStampSpoken(int lesson) =>
+        $"Výborně! Lekce {TrafficLessonName(lesson)} je hotová a máš razítko do průkazu.";
+
+    /// <summary>The green check mark under a stamp, read aloud.</summary>
+    public static string TrafficLessonSpoken(int lesson, bool stamped) =>
+        stamped ? $"{TrafficLessonName(lesson)}. Razítko už máš, můžeš ji zopakovat." : $"{TrafficLessonName(lesson)}.";
 }

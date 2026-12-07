@@ -126,6 +126,9 @@ internal static class ActorIds
     /// <summary>The walrus captain at the shipyard on the coast, who builds the ship Albatros and sails it to the turtle island.</summary>
     public const int Captain = Engineer + 1;
 
+    /// <summary>The stork warden at the gate of the traffic park, who teaches the rules of the road.</summary>
+    public const int TrafficWarden = Captain + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Captain;
+    public const int Last = TrafficWarden;
 }

@@ -392,6 +392,31 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the ship (<c>docs/TRAFFIC_PARK_PLAN.md</c>): the traffic park beside a road, its corners, the
+    /// middle crossroads with the light, the stork warden and his snail.
+    /// </summary>
+    internal static string TrafficParkFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.trafficpark.txt");
+
+    internal static List<string> TrafficParkLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.TrafficParkPlace is not { } site)
+        {
+            lines.Add($"traffic park none {world.TrafficParkPlanNote}");
+            return lines;
+        }
+        lines.Add($"traffic park road {P(site.Road)} inward {P(site.Inward)} {world.TrafficParkPlanNote}");
+        lines.Add(
+            $"corners {P(site.Local(-TrafficParkPlans.FenceAcross, TrafficParkPlans.FenceNear))} "
+                + $"{P(site.Local(TrafficParkPlans.FenceAcross, TrafficParkPlans.FenceFar))}"
+        );
+        lines.Add($"light {P(site.Local(TrafficParkPlans.Node(4)))} talk {P(site.Talk)}");
+        if (world.TrafficWarden is { } warden)
+            lines.Add($"warden {world.ActorId(warden)} {warden.DisplayName} {P(warden.Position)}");
+        return lines;
+    }
+
     internal static List<string> Lines(World world)
     {
         var lines = new List<string> { $"seed {Settings.Seed}" };
@@ -526,6 +551,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.CastleFileFor(Settings.Seed), WorldFingerprint.CastleLines(world)),
                     (WorldFingerprint.Railway2FileFor(Settings.Seed), WorldFingerprint.Railway2Lines(world)),
                     (WorldFingerprint.ShipFileFor(Settings.Seed), WorldFingerprint.ShipLines(world)),
+                    (WorldFingerprint.TrafficParkFileFor(Settings.Seed), WorldFingerprint.TrafficParkLines(world)),
                 }
             )
             {
@@ -614,6 +640,11 @@ public partial class WorldFingerprintChecks : Node
             string shipPath = WorldFingerprint.ShipFileFor(Settings.Seed);
             if (!File.Exists(shipPath))
                 throw new InvalidOperationException($"No ship fingerprint for seed {Settings.Seed}: {shipPath}");
+            string trafficParkPath = WorldFingerprint.TrafficParkFileFor(Settings.Seed);
+            if (!File.Exists(trafficParkPath))
+                throw new InvalidOperationException(
+                    $"No traffic park fingerprint for seed {Settings.Seed}: {trafficParkPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -629,6 +660,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(castlePath))
                 .Concat(File.ReadAllLines(railway2Path))
                 .Concat(File.ReadAllLines(shipPath))
+                .Concat(File.ReadAllLines(trafficParkPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -646,6 +678,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.CastleLines(world))
                 .Concat(WorldFingerprint.Railway2Lines(world))
                 .Concat(WorldFingerprint.ShipLines(world))
+                .Concat(WorldFingerprint.TrafficParkLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

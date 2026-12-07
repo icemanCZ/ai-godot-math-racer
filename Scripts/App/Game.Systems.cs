@@ -47,6 +47,7 @@ public partial class Game
         Register("castle", TickCastle);
         Register("mainline", TickMainLine);
         Register("ship", TickShip);
+        Register("traffic park", TickTrafficPark);
         Register("shells", TickShells);
         Register("flutters", delta => TickFlutters((float)delta));
         Register("trampling", delta => TickTrampling((float)delta));

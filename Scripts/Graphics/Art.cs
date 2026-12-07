@@ -134,6 +134,9 @@ public static class Art
                     "M14 86 H118 L104 112 H30 Z M66 86 V14 M66 18 Q102 42 66 76 Z M60 26 L30 76 H60 Z M66 14 L82 19 L66 24",
                 "anchor" =>
                     "M56 22 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M66 32 V116 M44 50 H88 M22 84 Q30 116 66 116 Q102 116 110 84 M22 84 L14 96 M22 84 L34 90 M110 84 L118 96 M110 84 L98 90",
+                // The traffic park: a traffic light with its three lamps on a pole.
+                "trafficlight" =>
+                    "M46 10 H86 Q94 10 94 18 V82 Q94 90 86 90 H46 Q38 90 38 82 V18 Q38 10 46 10 Z M56 28 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M56 50 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M56 72 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M66 90 V122",
                 // The animal at the end of a trail of the forest keeper: a paw print, a pad and four toes.
                 "paw" =>
                     "M40 98 Q40 72 66 72 Q92 72 92 98 Q92 114 66 114 Q40 114 40 98 Z M20 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M42 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M70 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M92 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0",

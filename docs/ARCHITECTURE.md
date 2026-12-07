@@ -799,6 +799,44 @@ rule `HasInvalidShip`); a voyage and a stay on the island are not saved (the car
 `ship-checks`; `run.ps1 -Capture` shows it with the views `ship-0`, `ship-4`, `ship-8`, `ship-12`, `ship`, `ship-night`,
 `ship-far`, `ship-panel`, `ship-panel-10`, `ship-sail`, `ship-island`, `ship-turtle` and `ship-cabin` (`ShipCaptures`).
 
+### `TrafficPark`, `TrafficLesson`, `TrafficParkPlans`, `World.TrafficPark` and `Game.TrafficPark`
+
+The traffic park of the stork warden (`docs/TRAFFIC_PARK_PLAN.md`), the one task beyond the old valley without a
+question. `World.PlanTrafficPark` runs after the ship, with no random numbers: it walks the roads beyond the old valley
+every 8 m on both sides and keeps the place nearest to the middle of the village where the whole park fits
+(`TrafficParkFits`: inside the valley, off the other roads, the rivers, the sand, the bridges and every zone planned
+before it, away from the homesteads, the sights, the sheep and the rally's arches, its ground within 2.5, 4 or 6 m).
+`TrafficParkSite` is its frame: +Z (along) from the road into the park, +X (across) `Up × Inward`. `InTrafficParkZone`
+(part of `InBorderfolkZone`) keeps plants, grass and wayside things off it; the trees planned there stay in the plan, so
+nothing else moves. `Tests/Worlds/seed-N.trafficpark.txt` holds the place and the warden, and no older fingerprint
+changes.
+
+`TrafficParkPlans` is the plan in the park's frame: three streets each way that meet at nine crossroads (numbered
+`column + 3 * row`), the ways up to the traffic light, the zebra and the STOP line (`TrafficApproach`), the slow street
+by the nursery, the routes of the golden arrows, the goals, speeds and coins, and the grid's turns (`MoveOf`, `Turn`:
+driving along +Z the right hand is -X). `TrafficPark` builds the fence, the gate with its arch, the houses, the paint on
+the ground (one vertex-coloured mesh lying on the terrain), the signs (`TrafficSigns`, after the Czech P 6, IP 6, A 10,
+A 12b and IP 2; a triangle is a thin `PrismMesh`, as a Godot cylinder has four sides at least), the light
+(`TrafficLight`, a material of its own per lamp), the arrows (a `MultiMesh`), the ducks (`TrafficWalkers`), the flag of
+a full licence and the whistle (a sound made per instance).
+
+`TrafficLesson` (scene-free, in `Tasks`) is one lesson (`TrafficRule`: light, crossing, turns, STOP, slow, final). It
+is told where the car is and which way it faces in the park's frame, works its speed out from the positions (so the
+checks can move the car with `SetPose`), and returns `TrafficEvent`s: a rule kept, a rule broken with the point the car
+goes back to, the warden's word for the next crossroads and its reminder, the end, or the car leaving the park.
+`Game.TrafficPark` (system `traffic park`) turns them into the warden's words, the coins, the whistle and the car put
+back, puts the stamp in the licence and brings the snail Pomalík (`CollectorPetKind.Snail`) with the sixth.
+
+Čáp strážník Kamil (`TrafficWardenRole`, `ActorIds.TrafficWarden` 87, registered after the captain and left out of the
+postcard stops and the driving courses) opens the panel `GameState.TrafficParkStatus` 43 (`GameUi.TrafficParkPanel`,
+the licence with a picture per lesson; `UiIntent.TrafficLesson`). A lesson is open once all before it are stamped. The
+corner panel (`GameUi.TrafficParkHud`) shows the lesson's sign, a ring per place, the speedometer from the snail to the
+hare and the hand with an arrow after a wrong turn (`TrafficPicture`, `TrafficDial`, `TrafficDots`). The licence is
+saved as `SaveData.TrafficPark.Stamps` (rule `HasInvalidTrafficPark`: six stamps in order, the panel only at the
+warden); a lesson under way is not saved. Checked by `traffic-park-checks`; `run.ps1 -Capture` shows it with the views
+`traffic`, `traffic-full`, `traffic-close`, `traffic-panel`, `traffic-light`, `traffic-zebra`, `traffic-turns`,
+`traffic-stop` and `traffic-nursery` (`TrafficCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

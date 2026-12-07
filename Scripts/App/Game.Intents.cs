@@ -159,6 +159,9 @@ public partial class Game
             case UiIntent.ShipHome:
                 BeginShipHome();
                 break;
+            case UiIntent.TrafficLesson lesson:
+                BeginTrafficLesson(lesson.Lesson);
+                break;
             case UiIntent.RallyStart start:
                 BeginRallyStage(start.Stage);
                 break;

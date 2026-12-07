@@ -84,6 +84,7 @@ public partial class DrivingEvents : Node3D
                         or CastleRole
                         or EngineerRole
                         or CaptainRole
+                        or TrafficWardenRole
                     )
             )
             .ToArray();

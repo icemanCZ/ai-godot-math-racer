@@ -124,6 +124,7 @@ public partial class Game
                         or CastleRole
                         or EngineerRole
                         or CaptainRole
+                        or TrafficWardenRole
                     )
             )
             .ToArray();
