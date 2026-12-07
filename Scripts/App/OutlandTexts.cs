@@ -583,4 +583,58 @@ internal static class OutlandTexts
     /// <summary>The green check mark under a stamp, read aloud.</summary>
     public static string TrafficLessonSpoken(int lesson, bool stamped) =>
         stamped ? $"{TrafficLessonName(lesson)}. Razítko už máš, můžeš ji zopakovat." : $"{TrafficLessonName(lesson)}.";
+
+    // GameUi.Recycling and Game.Recycling
+    public const string RecyclerHint = "Mýval popelář Metoděj";
+    public const string RecyclingWanted = "Zmáčkni zelenou fajfku, zapřáhnu ti přívěs a vyrazíš pro první hromádku.";
+    public const string RecyclingAgain = "Vítej zpátky! U cest ještě leží nepořádek. Pojedeš pro něj?";
+    public const string RecyclingCleanupWanted =
+        "Všechny hromádky jsou uklizené! Mám tu ještě velký pytel, kde je všechno pomíchané. Roztřídíš ho?";
+    public const string RecyclingAllDone =
+        "Ekokartička je plná a údolí je čisté. Děkuju! Velký úklid můžeš kdykoli zopakovat.";
+    public const string RecyclingBusy = "Teď vezeš něco jiného. Až to dovezeš, přijeď za mnou.";
+    public const string RecyclingUnderWay = "Jen jeď! Hromádku přivez sem a vysyp ji do správného kontejneru.";
+    public const string RecyclingStart = "Jedeme uklízet!";
+    public const string RecyclingCleanupStart = "Velký úklid";
+    public const string RecyclingStartIntro =
+        "U cest je nepořádek. Šipky tě dovedou k nejbližší hromádce. Zastav u ní!";
+    public const string RecyclingToYard = "Přivez to do sběrného dvora a zastav na barevném poli před kontejnerem.";
+    public const string RecyclingWhichColour = "Do kterého kontejneru to patří? Zastav na poli té barvy.";
+    public const string RecyclingNextPile = "Šipky tě dovedou k další hromádce.";
+    public const string RecyclingRowOpened =
+        "Lidi u cest nechali i plechovky, krabice od mléka a staré oblečení. Teď už víš dost, otevřu ti další kontejnery!";
+    public const string RecyclingPilesDone =
+        "Všechny hromádky jsou uklizené! Přijeď za mnou, mám pro tebe ještě velký úklid.";
+    public const string RecyclingCleanupIntro =
+        "Tady je pytel, kde je všechno pomíchané. Zastav u každého kontejneru, kam něco patří. Šipky ti tentokrát nepomůžou!";
+    public const string RecyclingNothingHere = "Ale ne, do tohohle kontejneru z pytle nic nepatří.";
+    public const string RecyclingCleanupAgain =
+        "Velký úklid je hotový, ale bylo moc chyb. Zkus ho ještě jednou a pohár je tvůj!";
+    public const string RecyclingCleanupRepeated = "Velký úklid je zopakovaný!";
+    public const string RecyclingCleanupRepeatedSpoken = "Výborně! Pytel je zase roztříděný.";
+    public const string RecyclingStopped = "Úklid skončil. Hromádka leží zase u cesty, přijeď pro ni jindy.";
+
+    /// <summary>What the car carries, said when it is loaded: <c>Vezeš staré noviny.</c></summary>
+    public static string RecyclingLoaded(string item) => $"Vezeš {item}.";
+
+    /// <summary>A container where the load does not belong: the right one and its rule.</summary>
+    public static string RecyclingWrong(string rule) => $"Ale ne, tohle sem nepatří. {rule}";
+
+    /// <summary>The load is in: the praise.</summary>
+    public static string RecyclingTipped(string praise) => $"Výborně! {praise}";
+
+    /// <summary>The stamp of a pile, written for a grown-up.</summary>
+    public static string RecyclingStamp(string name, int coins) => $"Razítko na ekokartičku: {name}!  +{coins}";
+
+    /// <summary>A thing of the mixed bag went in; how many are still on the trailer.</summary>
+    public static string RecyclingThrown(string praise, int left) =>
+        left == 0 ? $"Výborně! {praise}" : $"Výborně! {praise} Ještě {left}.";
+
+    public static string RecyclingCup(int coins) => $"Pohár velkého úklidu!  +{coins}";
+
+    public const string RecyclingCupSpoken =
+        "Hurá! Všechno je roztříděné a ekokartička je plná. Tady je pohár a údolí je díky tobě čisté!";
+
+    /// <summary>The colour of a kind's container, for a grown-up reading the panel.</summary>
+    public static string RecyclingColumnSpoken(string name, int stamps) => $"{name}: {stamps} ze dvou razítek.";
 }

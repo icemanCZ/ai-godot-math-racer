@@ -130,6 +130,12 @@ internal static class WorldPetCatalog
         $"všech {Buildings.TrafficParkPlans.Lessons} razítek řidičského průkazu"
     );
 
+    public static readonly WorldPetSpec Raccoon = new(
+        CollectorPetKind.Raccoon,
+        "Mýválek Šustík",
+        $"všech {Buildings.RecyclingPlans.Piles} razítek ekokartičky a pohár velkého úklidu"
+    );
+
     public static readonly WorldPetSpec Bridge = new(CollectorPetKind.Bridge, "Mostíček", "dostavěný most");
     public static readonly WorldPetSpec Mill = new(CollectorPetKind.Mill, "Mlýnek", "dostavěný mlýn");
     public static readonly WorldPetSpec Tower = new(CollectorPetKind.Tower, "Věžička", "dostavěnou rozhlednu");

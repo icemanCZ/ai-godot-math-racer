@@ -124,6 +124,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Snail:
                 BuildSnail();
                 break;
+            case CollectorPetKind.Raccoon:
+                BuildRaccoonCub();
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;
@@ -794,6 +797,39 @@ internal sealed partial class CollectorPet
         Art.Ball(model, new(0, .3f, .69f), new(.07f, .03f, .02f), "8c5a3a");
         Art.Cylinder(model, new(0, .53f, .5f), .1f, .11f, .07f, "f4f2ec");
         Art.Block(model, new(0, .5f, .6f), new(.16f, .02f, .08f), "23252a");
+    }
+
+    private void BuildRaccoonCub()
+    {
+        // The dustman's cub: a small grey raccoon with the black mask over its eyes, white cheeks, a ringed tail held up
+        // and, as the dustman's helper, a tiny orange vest.
+        const string fur = "8f9196",
+            black = "2a2c30",
+            white = "f4f2ec";
+        Art.Ball(model, new(0, .32f, 0), new(.5f, .46f, .62f), fur);
+        Art.Ball(model, new(0, .32f, .02f), new(.53f, .3f, .5f), "f08a2c");
+        Art.Ball(model, new(0, .72f, .22f), new(.48f, .42f, .42f), fur);
+        Art.Ball(model, new(0, .75f, .4f), new(.5f, .12f, .12f), black);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Art.Ball(model, new(side * .2f, .95f, .18f), new(.14f, .16f, .08f), fur);
+            Art.Ball(model, new(side * .1f, .76f, .45f), Vector3.One * .07f, "fffaf0");
+            Art.Ball(model, new(side * .1f, .76f, .48f), Vector3.One * .035f, black);
+            Art.Ball(model, new(side * .14f, .62f, .38f), new(.14f, .08f, .08f), white);
+            Art.Ball(model, new(side * .16f, .08f, .2f), new(.12f, .12f, .16f), black);
+            Art.Ball(model, new(side * .16f, .08f, -.2f), new(.12f, .12f, .16f), black);
+        }
+        Art.Ball(model, new(0, .64f, .45f), new(.07f, .05f, .05f), black);
+        for (int i = 0; i < 4; i++)
+        {
+            var ring = Art.Ball(
+                model,
+                new(0, .4f + i * .12f, -.38f - i * .06f),
+                new(.18f, .16f, .16f),
+                i % 2 == 0 ? fur : black
+            );
+            ring.RotationDegrees = new(-35, 0, 0);
+        }
     }
 
     private void BuildCastleGhost()

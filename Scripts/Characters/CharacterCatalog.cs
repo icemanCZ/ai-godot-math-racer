@@ -247,6 +247,18 @@ internal static class CharacterCatalog
             "f4f2ec"
         );
 
+    /// <summary>
+    /// The raccoon dustman at the gate of the collection yard (<see cref="ActorIds.Recycler"/>), who teaches which
+    /// container each waste goes in and gives out an eco card (<c>docs/RECYCLING_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Recycler { get; } =
+        new(
+            "Mýval popelář Metoděj",
+            "Ahoj! Já jsem popelář Metoděj. U cest se válí nepořádek. Pomůžeš mi ho uklidit a roztřídit do barevných kontejnerů?",
+            1,
+            "8f9196"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

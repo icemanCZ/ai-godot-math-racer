@@ -162,6 +162,12 @@ public partial class Game
             case UiIntent.TrafficLesson lesson:
                 BeginTrafficLesson(lesson.Lesson);
                 break;
+            case UiIntent.RecyclingStart:
+                BeginRecycling();
+                break;
+            case UiIntent.RecyclingCleanup:
+                BeginRecyclingCleanup();
+                break;
             case UiIntent.RallyStart start:
                 BeginRallyStage(start.Stage);
                 break;

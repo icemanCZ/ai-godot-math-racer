@@ -43,7 +43,7 @@ public partial class Game
     private bool TrafficLessonOpen(int lesson) => lesson >= 0 && trafficStamps.Take(lesson).All(stamp => stamp);
 
     /// <summary>The car cannot drive the streets of the park with a trailer.</summary>
-    private bool TrafficParkFree => Haul == null && Delivery == null;
+    private bool TrafficParkFree => Haul == null && Delivery == null && recyclingRun == null;
 
     /// <summary>The warden shows his mark while the licence is not full and no lesson is under way.</summary>
     private bool TrafficWardenAwaits =>

@@ -119,6 +119,21 @@ public sealed class SaveData
 
     /// <summary>The stamps of the driving licence of the traffic park (<c>docs/TRAFFIC_PARK_PLAN.md</c>).</summary>
     public TrafficParkSave TrafficPark { get; set; } = new();
+
+    /// <summary>The eco card of the collection yard (<c>docs/RECYCLING_PLAN.md</c>).</summary>
+    public RecyclingSave Recycling { get; set; } = new();
+}
+
+/// <summary>
+/// The collection yard of the raccoon dustman: which of the <see cref="Buildings.RecyclingPlans.Piles"/> piles by the
+/// roads went into their containers, which of them at the first try, and the cup of the big clean-up. A save from before
+/// the yard has none. A run under way is not saved.
+/// </summary>
+public sealed class RecyclingSave
+{
+    public bool[] Cleared { get; set; } = new bool[Buildings.RecyclingPlans.Piles];
+    public bool[] FirstTry { get; set; } = new bool[Buildings.RecyclingPlans.Piles];
+    public bool Cup { get; set; }
 }
 
 /// <summary>

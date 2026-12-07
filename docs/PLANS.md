@@ -30,6 +30,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`MAINLINE_PLAN.md`](MAINLINE_PLAN.md) – velká trať přes údolí: hotovo.
 - [`SHIP_PLAN.md`](SHIP_PLAN.md) – loď Albatros a Želví ostrov: hotovo.
 - [`TRAFFIC_PARK_PLAN.md`](TRAFFIC_PARK_PLAN.md) – dopravní hřiště čápa strážníka Kamila: hotovo.
+- [`RECYCLING_PLAN.md`](RECYCLING_PLAN.md) – sběrný dvůr mývala popeláře Metoděje: hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

@@ -92,6 +92,9 @@ internal enum CollectorPetKind
 
     // The stork warden's snail, Pomalík: owned once the driving licence of the traffic park has every stamp.
     Snail,
+
+    // The raccoon dustman's cub, Šustík: owned once the eco card of the collection yard has every stamp and the cup.
+    Raccoon,
 }
 
 internal sealed partial class CollectorPet : Node3D

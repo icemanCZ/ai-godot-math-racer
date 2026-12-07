@@ -363,6 +363,39 @@ public partial class Trailer : Node3D
         parts.Piles[(int)HaulLoad.Guest].AddChild(figure);
     }
 
+    private Node3D? cargo;
+
+    /// <summary>
+    /// Something on the bed that is not a load of the trailer trips (<see cref="HaulLoad"/>): the waste of the collection
+    /// yard (<c>docs/RECYCLING_PLAN.md</c>), which is never saved. Null when there is none.
+    /// </summary>
+    internal Node3D? Cargo => cargo;
+
+    /// <summary>Puts <paramref name="node"/> on the empty bed, growing as a load does, or empties the bed with null.</summary>
+    internal void SetCargo(Node3D? node)
+    {
+        if (cargo == node)
+            return;
+        SetLoad(null);
+        cargo = node;
+        if (node != null)
+        {
+            if (parts != null)
+                parts.Load.AddChild(node);
+            fill = 0;
+        }
+        UpdateLoadFactor();
+    }
+
+    private void DropCargo()
+    {
+        if (cargo == null)
+            return;
+        cargo.GetParent()?.RemoveChild(cargo);
+        cargo.QueueFree();
+        cargo = null;
+    }
+
     internal bool Attached => Visible;
     internal bool Dumping => dumpTime >= 0;
     internal string PaintId => paint;
@@ -411,6 +444,8 @@ public partial class Trailer : Node3D
         };
         AddChild(dust);
         car.PoseReset += Snap;
+        if (cargo != null)
+            parts.Load.AddChild(cargo);
         ShowLoad();
     }
 
@@ -436,6 +471,7 @@ public partial class Trailer : Node3D
     /// <summary>Changes the load at once, as when restoring a save.</summary>
     internal void SetLoad(HaulLoad? load)
     {
+        DropCargo();
         Load = load;
         fill = 1;
         dumpTime = -1;
@@ -460,7 +496,7 @@ public partial class Trailer : Node3D
     /// <summary>Tips the bed and calls <paramref name="onDumped"/> once the load has poured out.</summary>
     internal void Dump(Action onDumped)
     {
-        if (Load == null || Dumping)
+        if (Load == null && cargo == null || Dumping)
             return;
         dumpTime = 0;
         dumped = onDumped;
@@ -544,9 +580,10 @@ public partial class Trailer : Node3D
             float pour = Mathf.Clamp((dumpTime - RaiseTime * .6f) / PourTime, 0, 1);
             parts.Load.Position = new Vector3(0, .1f, -1.05f + pour * 1.6f);
             parts.Load.Scale = new Vector3(1, Mathf.Max(.05f, 1 - pour), 1);
-            if (pour >= 1 && Load != null)
+            if (pour >= 1 && (Load != null || cargo != null))
             {
                 Load = null;
+                DropCargo();
                 ShowLoad();
                 UpdateLoadFactor();
                 var callback = dumped;
@@ -574,7 +611,8 @@ public partial class Trailer : Node3D
             parts.Piles[i].Visible = Load == (HaulLoad)i;
     }
 
-    private void UpdateLoadFactor() => car.LoadFactor = Visible && Load != null ? Settings.LoadedTrailerFactor : 1;
+    private void UpdateLoadFactor() =>
+        car.LoadFactor = Visible && (Load != null || cargo != null) ? Settings.LoadedTrailerFactor : 1;
 
     private static Vector3 Flat(Vector3 v) => new(v.X, 0, v.Z);
 }

@@ -1,0 +1,18 @@
+seed 42
+recycling yard road -774.77 22.87 -120.85 inward -1.00 0.00 -0.07 slope 2.5
+slots 2 3 1 0 5 6 4 talk -778.52 22.87 -133.63
+pile 0 Plastic 0 -774.91 22.06 -40.67
+pile 1 Paper 0 -836.52 18.61 -13.64
+pile 2 Glass 0 -773.27 33.94 -244.89
+pile 3 Bio 0 -778.80 24.54 19.15
+pile 4 Plastic 1 -920.16 19.73 -0.01
+pile 5 Paper 1 -770.20 35.51 -316.83
+pile 6 Glass 1 -793.09 24.36 90.55
+pile 7 Bio 1 -1015.55 30.30 -15.58
+pile 8 Metal 0 -794.81 20.59 162.67
+pile 9 Carton 0 -764.15 26.30 -412.90
+pile 10 Clothes 0 -752.59 17.08 -496.60
+pile 11 Metal 1 -793.59 20.02 270.89
+pile 12 Carton 1 -723.73 14.42 -563.30
+pile 13 Clothes 1 -779.79 26.59 330.26
+recycler 88 Mýval popelář Metoděj -778.52 23.61 -133.63

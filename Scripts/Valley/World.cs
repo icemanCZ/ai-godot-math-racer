@@ -184,6 +184,8 @@ public partial class World : Node3D
         PlanShip();
         // The traffic park keeps off everything planned before it.
         PlanTrafficPark();
+        // The collection yard and its piles keep off everything planned before them.
+        PlanRecyclingYard();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -206,6 +208,8 @@ public partial class World : Node3D
         RegisterCaptain();
         // The stork warden of the traffic park came after the captain.
         RegisterTrafficWarden();
+        // The raccoon dustman of the collection yard came after the stork warden.
+        RegisterRecycler();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

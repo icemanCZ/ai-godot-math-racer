@@ -726,6 +726,23 @@ internal sealed class TrafficWardenRole : ActorRole
 }
 
 /// <summary>
+/// The raccoon dustman at the gate of the collection yard (<c>docs/RECYCLING_PLAN.md</c>). Talking to him shows the eco
+/// card with a stamp for every pile taken to its container and a green check mark that sends the car for the waste; he
+/// asks no question.
+/// </summary>
+internal sealed class RecyclerRole : ActorRole
+{
+    public override string Icon => "recycle";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.RecyclerHint();
+
+    public override void Open(Game game, Character actor) => game.OpenRecycler(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

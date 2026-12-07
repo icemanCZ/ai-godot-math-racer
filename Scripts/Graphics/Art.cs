@@ -137,6 +137,9 @@ public static class Art
                 // The traffic park: a traffic light with its three lamps on a pole.
                 "trafficlight" =>
                     "M46 10 H86 Q94 10 94 18 V82 Q94 90 86 90 H46 Q38 90 38 82 V18 Q38 10 46 10 Z M56 28 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M56 50 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M56 72 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M66 90 V122",
+                // The collection yard: a container with its lid, two bands and two wheels.
+                "recycle" =>
+                    "M24 34 H108 M30 34 L36 104 H96 L102 34 M30 22 H102 V34 H30 Z M34 58 H98 M35 80 H97 M48 112 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M70 112 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
                 // The animal at the end of a trail of the forest keeper: a paw print, a pad and four toes.
                 "paw" =>
                     "M40 98 Q40 72 66 72 Q92 72 92 98 Q92 114 66 114 Q40 114 40 98 Z M20 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M42 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M70 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M92 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0",

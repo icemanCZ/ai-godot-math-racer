@@ -14,8 +14,8 @@ namespace MathRacer.Saves;
 
 /// <summary>
 /// The rules of <see cref="SaveRules"/> about what lies beyond the old valley: the post, the lighthouse, the dragon,
-/// the balloon, the tracks, the sheep, the rally, the map, the shells, the ferry, the castle, the great railway, the ship
-/// and the traffic park.
+/// the balloon, the tracks, the sheep, the rally, the map, the shells, the ferry, the castle, the great railway, the ship,
+/// the traffic park and the collection yard.
 /// </summary>
 internal static class OutlandRules
 {
@@ -373,6 +373,28 @@ internal static class OutlandRules
             return true;
         return World.IsTrafficWarden(data.Nearby)
             && data.State is not (GameState.Exploring or GameState.TrafficParkStatus);
+    }
+
+    /// <summary>
+    /// The collection yard: a value for each pile, the first try only of a pile that went in, a pile of the second row
+    /// only once the first row's piles are all in, the cup only with every pile in, the raccoon's panel only beside him,
+    /// and no question of his, for he asks none.
+    /// </summary>
+    internal static bool HasInvalidRecycling(SaveData data)
+    {
+        var save = data.Recycling;
+        var cleared = save.Cleared;
+        if (
+            cleared.Length != RecyclingPlans.Piles
+            || save.FirstTry.Length != RecyclingPlans.Piles
+            || Enumerable.Range(0, RecyclingPlans.Piles).Any(pile => save.FirstTry[pile] && !cleared[pile])
+            || cleared.Skip(RecyclingPlans.RowOnePiles).Any(pile => pile)
+                && !cleared.Take(RecyclingPlans.RowOnePiles).All(pile => pile)
+            || save.Cup && !cleared.All(pile => pile)
+            || (data.State == GameState.RecyclingStatus && !World.IsRecycler(data.Nearby))
+        )
+            return true;
+        return World.IsRecycler(data.Nearby) && data.State is not (GameState.Exploring or GameState.RecyclingStatus);
     }
 
     /// <summary>

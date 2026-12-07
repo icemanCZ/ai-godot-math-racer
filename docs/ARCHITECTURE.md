@@ -837,6 +837,43 @@ warden); a lesson under way is not saved. Checked by `traffic-park-checks`; `run
 `traffic`, `traffic-full`, `traffic-close`, `traffic-panel`, `traffic-light`, `traffic-zebra`, `traffic-turns`,
 `traffic-stop` and `traffic-nursery` (`TrafficCaptures`).
 
+### `RecyclingYard`, `RecyclingRun`, `RecyclingPlans`, `World.Recycling` and `Game.Recycling`
+
+The collection yard of the raccoon dustman (`docs/RECYCLING_PLAN.md`), a second task beyond the old valley without a
+question: the child learns which coloured container each kind of waste goes in, by colour and by picture, with nothing
+to read. `World.PlanRecyclingYard` runs after the traffic park with a random generator of its own (`RecyclingSeed`): it
+tries places every 8 m on both sides of the roads beyond the old valley, nearest the village first, with ever looser
+slopes, and takes the first where the yard fits (`RecyclingYardFits`, the traffic park's tests and 70 m from its gate)
+and fourteen piles can lie on the verges round it (`PlanLitter`, 80 to 500 m away and apart, the eight nearest for the
+first row). `RecyclingSite` is the frame: +Z (along) from the road into the yard, +X (across) `Up × Inward`; a driver
+going in has the right hand on -X, so the lane in and the first row are on -X. The yard and the piles take no tree out
+of the plan; `InRecyclingZone` leaves the trees of the yard unbuilt. `Tests/Worlds/seed-N.recycling.txt` holds the
+place, the order of the containers and the piles, and no older fingerprint changed.
+
+`RecyclingPlans` holds the seven kinds (`WasteKind`, `WasteSpec`: colour, three things, the raccoon's words and what
+is made of it), the piles (two of each kind, the first row's four kinds first), the layout and the coins.
+`RecyclingYard` builds the fence, the gate with a board of the seven colours, the paint, the containers with their
+lids, glows and the tarps of the second row, the golden arrow over a pad, the things made of a kind
+(`RecyclingProducts`) and the clink and buzz, made per instance. `LitterPiles` are the piles by the roads
+(`WasteModels`) and the flowers with a butterfly that grow where one was taken away. `RecyclingRun` (scene-free, in
+`Tasks`) is one run of piles or the big clean-up: it loads a pile where the car stands still by it, answers once per
+stop on a pad and returns `RecyclingEvent`s. `Game.Recycling` (system `recycling`) turns them into the raccoon's
+words, the coins, the stamps, the golden arrow for a kind carried for the first time and the blinking of the right
+container after a mistake; the trailer carries a load of its own (`Trailer.SetCargo`, not saved) and tips it out.
+`RecyclingTrip` leads the road arrows to the nearest pile and back to the gate.
+
+Mýval popelář Metoděj (`RecyclerRole`, `ActorIds.Recycler` 88, left out of the postcard stops and the driving courses)
+opens the panel `GameState.RecyclingStatus` 44 (`GameUi.RecyclingPanel`: the eco card, a container and two stamps per
+kind with a star for the first try, the cup; `UiIntent.RecyclingStart` and `UiIntent.RecyclingCleanup`). The corner
+panel (`GameUi.RecyclingHud`, `WastePicture`) shows what the trailer carries and, after a mistake, the container where
+it belongs. The eighth pile opens the second row, the second load of a kind makes its thing, and the big clean-up with
+at most one mistake brings the cup and the cub Šustík (`CollectorPetKind.Raccoon`). Saved as `SaveData.Recycling`
+(`Cleared`, `FirstTry`, `Cup`; rule `HasInvalidRecycling`: fourteen piles, a star only on a cleared pile, the second
+row only after the first, the cup only with every pile, the panel only at the raccoon); a run under way is not saved.
+Checked by `recycling-checks`; `run.ps1 -Capture` shows it with the views `recycling`, `recycling-full`,
+`recycling-close`, `recycling-panel`, `recycling-pile`, `recycling-tip`, `recycling-wrong` and `recycling-mixed`
+(`RecyclingCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

@@ -140,6 +140,12 @@ internal abstract record UiIntent
     /// <summary>A green check mark of the warden's licence: the lesson begins at the gate of the traffic park.</summary>
     internal sealed record TrafficLesson(int Lesson) : UiIntent;
 
+    /// <summary>The green check mark of the raccoon's eco card: the trailer is hitched and the run for the piles begins.</summary>
+    internal sealed record RecyclingStart : UiIntent;
+
+    /// <summary>The check mark of the big clean-up: the mixed bag goes onto the trailer.</summary>
+    internal sealed record RecyclingCleanup : UiIntent;
+
     // The ferrywoman's rally: a stage waits for the car at its start arch.
     internal sealed record RallyStart(int Stage) : UiIntent;
 

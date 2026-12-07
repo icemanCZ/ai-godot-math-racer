@@ -417,6 +417,29 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the traffic park (<c>docs/RECYCLING_PLAN.md</c>): the collection yard beside a road, the order of
+    /// its containers, its fourteen piles by the roads and the raccoon dustman.
+    /// </summary>
+    internal static string RecyclingFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.recycling.txt");
+
+    internal static List<string> RecyclingLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.RecyclingPlace is not { } site)
+        {
+            lines.Add($"recycling yard none {world.RecyclingPlanNote}");
+            return lines;
+        }
+        lines.Add($"recycling yard road {P(site.Road)} inward {P(site.Inward)} {world.RecyclingPlanNote}");
+        lines.Add($"slots {string.Join(" ", site.Slots)} talk {P(site.Talk)}");
+        for (int i = 0; i < site.Piles.Length; i++)
+            lines.Add($"pile {i} {RecyclingPlans.PileKind(i)} {RecyclingPlans.PileItem(i)} {P(site.Piles[i])}");
+        if (world.Recycler is { } raccoon)
+            lines.Add($"recycler {world.ActorId(raccoon)} {raccoon.DisplayName} {P(raccoon.Position)}");
+        return lines;
+    }
+
     internal static List<string> Lines(World world)
     {
         var lines = new List<string> { $"seed {Settings.Seed}" };
@@ -552,6 +575,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.Railway2FileFor(Settings.Seed), WorldFingerprint.Railway2Lines(world)),
                     (WorldFingerprint.ShipFileFor(Settings.Seed), WorldFingerprint.ShipLines(world)),
                     (WorldFingerprint.TrafficParkFileFor(Settings.Seed), WorldFingerprint.TrafficParkLines(world)),
+                    (WorldFingerprint.RecyclingFileFor(Settings.Seed), WorldFingerprint.RecyclingLines(world)),
                 }
             )
             {
@@ -645,6 +669,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No traffic park fingerprint for seed {Settings.Seed}: {trafficParkPath}"
                 );
+            string recyclingPath = WorldFingerprint.RecyclingFileFor(Settings.Seed);
+            if (!File.Exists(recyclingPath))
+                throw new InvalidOperationException(
+                    $"No collection yard fingerprint for seed {Settings.Seed}: {recyclingPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -661,6 +690,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(railway2Path))
                 .Concat(File.ReadAllLines(shipPath))
                 .Concat(File.ReadAllLines(trafficParkPath))
+                .Concat(File.ReadAllLines(recyclingPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -679,6 +709,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.Railway2Lines(world))
                 .Concat(WorldFingerprint.ShipLines(world))
                 .Concat(WorldFingerprint.TrafficParkLines(world))
+                .Concat(WorldFingerprint.RecyclingLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

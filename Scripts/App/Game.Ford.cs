@@ -110,7 +110,7 @@ public partial class Game
     /// <summary>Only a trailer trip needs the trailer: once it is over (and the bed has settled) it is unhitched.</summary>
     private void UnhitchIdleTrailer()
     {
-        if (Haul == null && !trailerParade && trailer.Attached && !trailer.Dumping)
+        if (Haul == null && recyclingRun == null && !trailerParade && trailer.Attached && !trailer.Dumping)
             trailer.Attach(false);
     }
 

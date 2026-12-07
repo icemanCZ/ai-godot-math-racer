@@ -129,6 +129,9 @@ internal static class ActorIds
     /// <summary>The stork warden at the gate of the traffic park, who teaches the rules of the road.</summary>
     public const int TrafficWarden = Captain + 1;
 
+    /// <summary>The raccoon dustman at the gate of the collection yard, who teaches which container each waste goes in.</summary>
+    public const int Recycler = TrafficWarden + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = TrafficWarden;
+    public const int Last = Recycler;
 }

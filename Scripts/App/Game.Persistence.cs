@@ -227,6 +227,7 @@ public partial class Game
             MainLine = CaptureMainLine(),
             Ship = CaptureShip(),
             TrafficPark = new TrafficParkSave { Stamps = TrafficStamps },
+            Recycling = CaptureRecycling(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -362,6 +363,8 @@ public partial class Game
         RestoreShip(data.Ship);
         // And the stamps of the licence, so that the snail knows whether he is owned.
         RestoreTrafficPark(data.TrafficPark.Stamps);
+        // And the eco card of the collection yard, so that the raccoon cub knows whether he is owned.
+        RestoreRecycling(data.Recycling);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

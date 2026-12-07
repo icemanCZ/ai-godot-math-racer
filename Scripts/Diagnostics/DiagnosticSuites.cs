@@ -105,6 +105,7 @@ internal static class DiagnosticSuites
         new("mainline-checks", (g, w, v) => new MainLineChecks(g, w, v), Seeds: ThreeSeeds),
         new("ship-checks", (g, w, v) => new ShipChecks(g, w, v), Seeds: ThreeSeeds),
         new("traffic-park-checks", (g, w, v) => new TrafficParkChecks(g, w, v), Seeds: ThreeSeeds),
+        new("recycling-checks", (g, w, v) => new RecyclingChecks(g, w, v), Seeds: ThreeSeeds),
         new(
             "weather-checks",
             (g, w, v) => new WeatherChecks(g, w, v),
