@@ -25,7 +25,7 @@ public partial class Game
         GolemActive = owned && active;
         companionWanders[GolemWanderIndex] = default;
         golem.Visible = GolemActive;
-        golem.Position = vehicle.Position + vehicle.Transform.Basis.Z * 5;
+        golem.Position = firstCar.Position + firstCar.Transform.Basis.Z * 5;
     }
 
     internal void ToggleGolem()
@@ -36,7 +36,7 @@ public partial class Game
         golem.Visible = GolemActive;
         companionWanders[GolemWanderIndex] = default;
         if (GolemActive)
-            golem.Position = vehicle.Position + vehicle.Transform.Basis.Z * 5;
+            golem.Position = firstCar.Position + firstCar.Transform.Basis.Z * 5;
         ShowGarage();
         SaveProgress();
     }

@@ -18,6 +18,8 @@ internal static class Texts
 
     // Game.SplitScreen and GameUi.SplitScreen
     public const string HrajemeVeDvou = "Hrajeme ve dvou!";
+    public const string DruheAutickoMaUkol = "Počkej, druhé autíčko ještě plní úkol.";
+    public const string NejdrivDojedVylet = "Nejdřív dojeď výlet, pak budeme hrát zase sami.";
     public const string HraProDva = "Hra pro dva";
     public const string HraProJednoho = "Hra pro jednoho";
     public const string ProhoditOvladani = "Prohodit ovládání";

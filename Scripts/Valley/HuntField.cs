@@ -107,6 +107,16 @@ internal sealed partial class HuntField : Node3D
         beacon = Art.Beacon(this, "f2c14e");
     }
 
+    /// <summary>Moves the net and the caught animal to <paramref name="vehicle"/>, the car that took the lead.</summary>
+    internal void Follow(Vehicle vehicle)
+    {
+        if (car == vehicle || bundle == null || carried == null)
+            return;
+        car = vehicle;
+        bundle.Reparent(vehicle, false);
+        carried.Reparent(vehicle, false);
+    }
+
     /// <summary>Puts the rolled net and the place for a caught animal on the car's roof (called once the car exists).</summary>
     internal void Setup(Vehicle vehicle)
     {

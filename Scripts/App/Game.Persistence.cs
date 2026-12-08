@@ -99,13 +99,13 @@ public partial class Game
             Nearby = ActorId(nearby),
             Vehicle = new VehicleSave
             {
-                Position = new[] { CarPoseToSave().Position.X, CarPoseToSave().Position.Y, CarPoseToSave().Position.Z },
-                Heading = CarPoseToSave().Heading,
-                Look = vehicle.Appearance.CurrentLookId,
-                Model = vehicle.Appearance.CurrentModelId,
-                Trail = vehicle.Appearance.CurrentTrailId,
+                Position = new[] { FirstCarPose().Position.X, FirstCarPose().Position.Y, FirstCarPose().Position.Z },
+                Heading = FirstCarPose().Heading,
+                Look = firstCar.Appearance.CurrentLookId,
+                Model = firstCar.Appearance.CurrentModelId,
+                Trail = firstCar.Appearance.CurrentTrailId,
                 Accessories = CarAccessory
-                    .Catalogue.Where(a => vehicle.Appearance.HasAccessory(a.Id))
+                    .Catalogue.Where(a => firstCar.Appearance.HasAccessory(a.Id))
                     .Select(a => a.Id)
                     .ToArray(),
             },
@@ -440,17 +440,17 @@ public partial class Game
         float surface = world.Ground.Height(position.X, position.Z);
         if (world.Village.TerrainArea.HasPoint(new(position.X, position.Z)) && position.Y < surface - .2f)
             position.Y = surface + .15f;
-        vehicle.SetPose(position, data.Vehicle.Heading);
+        firstCar.SetPose(position, data.Vehicle.Heading);
     }
 
     private void RestoreCarLook(SaveData data)
     {
-        vehicle.Appearance.ApplyModel(data.Vehicle.Model);
-        vehicle.Appearance.ApplyTrail(data.Vehicle.Trail);
-        vehicle.Appearance.Apply(CarLook.Catalogue.FirstOrDefault(l => l.Id == data.Vehicle.Look) ?? CarLook.All[0]);
+        firstCar.Appearance.ApplyModel(data.Vehicle.Model);
+        firstCar.Appearance.ApplyTrail(data.Vehicle.Trail);
+        firstCar.Appearance.Apply(CarLook.Catalogue.FirstOrDefault(l => l.Id == data.Vehicle.Look) ?? CarLook.All[0]);
         foreach (var accessory in CarAccessory.Catalogue)
-            if (vehicle.Appearance.HasAccessory(accessory.Id) != data.Vehicle.Accessories.Contains(accessory.Id))
-                vehicle.Appearance.ToggleAccessory(accessory.Id);
+            if (firstCar.Appearance.HasAccessory(accessory.Id) != data.Vehicle.Accessories.Contains(accessory.Id))
+                firstCar.Appearance.ToggleAccessory(accessory.Id);
     }
 
     private void RestoreVillage(SaveData data)

@@ -28,6 +28,9 @@ internal sealed partial class ExplorerTrip : Node3D
 
     public override void _Ready() => guide.CreateArrows();
 
+    /// <summary>The arrows lead the other car of the game for two from now on, which took the lead.</summary>
+    internal void Follow(Vehicle car) => guide.Follow(car);
+
     /// <summary>Moves the arrows on; with <paramref name="visible"/> false they are hidden.</summary>
     internal void Tick(double delta, bool visible)
     {

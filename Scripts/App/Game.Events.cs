@@ -11,7 +11,7 @@ public partial class Game
     internal bool CelebrationShowing => celebrationTime > 0;
     internal readonly DrivingEvents Events = new();
     private Celebration? celebrationFx;
-    private FollowCamera followCamera = null!;
+    private FollowCamera firstCamera = null!;
     private double celebrationTime;
     private GameState? celebrationPanel;
     private Node3D? highlightedPart;

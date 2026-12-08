@@ -20,9 +20,12 @@ public partial class GameUi
     /// <summary>The controls of the first car while the screen is divided, which the hints of the keys follow.</summary>
     private bool? splitController;
 
-    /// <summary>The controls of the first and the second car while the screen is divided, or null.</summary>
-    private DriveDevice? splitFirst,
-        splitSecond;
+    /// <summary>
+    /// The controls of the leading car, which answers the panels, and of the other one while the screen is divided, or
+    /// null.
+    /// </summary>
+    private DriveDevice? splitLead,
+        splitOther;
 
     /// <summary>The keys and buttons that move round a panel and press its buttons.</summary>
     private static readonly string[] PanelActions = { "ui_accept", "ui_up", "ui_down", "ui_left", "ui_right", "back" };
@@ -40,12 +43,12 @@ public partial class GameUi
     };
 
     /// <summary>
-    /// A panel belongs to the first car: while the screen is divided, the second player cannot move round it or press
-    /// its buttons (the space bar that brakes the second car would otherwise press the button in focus).
+    /// A panel belongs to the leading car: while the screen is divided, the other player cannot move round it or press
+    /// its buttons (the space bar that brakes a car on W A S D would otherwise press the button in focus).
     /// </summary>
     private bool BlockSecondPlayer(InputEvent e)
     {
-        if (splitSecond is not { } second || !modal.Visible || !PanelActions.Any(action => e.IsAction(action)))
+        if (splitOther is not { } second || !modal.Visible || !PanelActions.Any(action => e.IsAction(action)))
             return false;
         bool fromSecond = second switch
         {
@@ -53,7 +56,7 @@ public partial class GameUi
             DriveDevice.Keyboard => e is InputEventKey,
             _ => e is InputEventKey
                 && DrivingActions.Any(action => e.IsAction(DriveControls.Name(second, action)))
-                && !DrivingActions.Any(action => e.IsAction(DriveControls.Name(splitFirst!.Value, action))),
+                && !DrivingActions.Any(action => e.IsAction(DriveControls.Name(splitLead!.Value, action))),
         };
         if (fromSecond)
             GetViewport().SetInputAsHandled();
@@ -139,17 +142,29 @@ public partial class GameUi
         splitControlsButton.TooltipText = splitControlsButton.AccessibilityName = controls is { } shown
             ? $"{Texts.ProhoditOvladani}: {Texts.SplitControls(DeviceName(shown.First), DeviceName(shown.Second))}"
             : Texts.ProhoditOvladani;
+        if (controls == null)
+            SplitLead(null, null);
+        TickSplitButtons();
+    }
+
+    /// <summary>
+    /// The controls of the leading car (<paramref name="lead"/>), which the panels and the hints of the keys follow,
+    /// and of the other car; both null while the screen is whole.
+    /// </summary>
+    internal void SplitLead(DriveDevice? lead, DriveDevice? other)
+    {
+        splitLead = lead;
+        splitOther = other;
         splitController =
-            controls?.First == DriveDevice.Pad ? true
-            : controls == null ? null
+            lead == DriveDevice.Pad ? true
+            : lead == null ? null
             : false;
-        splitFirst = controls?.First;
-        splitSecond = controls?.Second;
         if (splitController is { } pad)
             controller = pad;
         UpdateControls();
-        TickSplitButtons();
     }
+
+    internal DriveDevice? SplitLeadControls => splitLead;
 
     private static string DeviceName(DriveDevice device) =>
         device switch
@@ -165,8 +180,8 @@ public partial class GameUi
     {
         splitButton.Visible = !modal.Visible;
         splitControlsButton.Visible = !modal.Visible && splitControlsPicture.Controls != null;
-        // The first car on the arrows talks with Enter; the hints of the game name E.
-        if (splitFirst == DriveDevice.Arrows && talkButton.Visible)
+        // The leading car on the arrows talks with Enter; the hints of the game name E.
+        if (splitLead == DriveDevice.Arrows && talkButton.Visible)
             talkButton.Text = ArrowsHint(talkButton.Text);
     }
 

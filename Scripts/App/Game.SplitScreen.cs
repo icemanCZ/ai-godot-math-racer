@@ -11,9 +11,9 @@ namespace MathRacer.App;
 /// The game for two: a button in the top right corner divides the screen, the first car (the one of the save) on the
 /// left and a second car on the right, each driven by its own controls; another button there changes who drives with
 /// what (<see cref="SplitLayouts"/>). The second car shares the valley, the progress and the coins of the first: it
-/// picks up coins for both, while the characters, the trips and the panels stay the first car's. It always starts
-/// off, the button takes it away again, and the first car never changes for it. Where it stood and its paint are
-/// saved as <c>SaveData.SecondCar</c>, which can never stop a save from loading.
+/// picks up coins for both, and it talks to the characters and leads tasks as the first car does (the leading car,
+/// <c>Game.Lead</c>). It always starts off, the button takes it away again, and the first car never changes for it.
+/// Where it stood and its look are saved as <c>SaveData.SecondCar</c>, which can never stop a save from loading.
 /// </summary>
 public partial class Game
 {
@@ -56,7 +56,15 @@ public partial class Game
         if (State == GameState.Title || reloading)
             return;
         if (SplitActive)
+        {
+            // A ride of the second car is not handed over: the first car is not aboard.
+            if (SecondLeads && LeadRiding)
+            {
+                Speak(Texts.NejdrivDojedVylet);
+                return;
+            }
             EndSplitScreen();
+        }
         else
             BeginSplitScreen();
     }
@@ -85,9 +93,15 @@ public partial class Game
         car.SeaDepth = world.SeaDepth;
         car.ResetPlace = BesideFirstCar;
         car.Appearance.Apply(SecondLook(secondCarSaved.Look));
+        car.Appearance.ApplyModel(secondCarSaved.Model);
+        car.Appearance.ApplyTrail(secondCarSaved.Trail);
+        foreach (var accessory in CarAccessory.Catalogue)
+            if (car.Appearance.HasAccessory(accessory.Id) != secondCarSaved.Accessories.Contains(accessory.Id))
+                car.Appearance.ToggleAccessory(accessory.Id);
         var (position, heading) = SavedSecondPose() ?? BesideFirstCar();
         car.SetPose(position, heading);
         secondCar = car;
+        secondLeads = false;
         var camera = new FollowCamera
         {
             Name = "SecondCamera",
@@ -102,7 +116,7 @@ public partial class Game
         secondCamera = camera;
         world.Plants.BuildOutlandAround(position);
         ApplySplitControls();
-        splitScreen.Open(followCamera, camera);
+        splitScreen.Open(firstCamera, camera);
         TickSplitScreen();
         Speak(Texts.HrajemeVeDvou);
         SaveProgress();
@@ -114,6 +128,8 @@ public partial class Game
         if (secondCar == null)
             return;
         secondCarSaved = CaptureSecondCar();
+        // What rides on the second car goes over to the first, which stays where it is.
+        HandLeadTo(firstCar);
         splitScreen.Close();
         RemoveChild(secondCamera);
         secondCamera!.QueueFree();
@@ -121,8 +137,9 @@ public partial class Game
         RemoveChild(secondCar);
         secondCar.QueueFree();
         secondCar = null;
-        vehicle.Device = DriveDevice.Any;
-        followCamera.Current = true;
+        secondLeads = false;
+        firstCar.Device = DriveDevice.Any;
+        firstCamera.Current = true;
         world.Grass.SecondFocus = null;
         ui.SplitScreen(null);
         if (save)
@@ -132,20 +149,28 @@ public partial class Game
     private void ApplySplitControls()
     {
         var (first, second) = SplitControls;
-        vehicle.Device = first;
+        firstCar.Device = first;
         if (secondCar != null)
             secondCar.Device = second;
         ui.SplitScreen((first, second));
+        ApplySplitLead();
     }
 
-    /// <summary>The second car drives while the first could; the ground, the plants and the grass grow round it too.</summary>
+    /// <summary>
+    /// The car that does not lead drives while the leading one could, and comes to lead at a character; the ground, the
+    /// plants and the grass grow round the second car too.
+    /// </summary>
     private void TickSplitScreen()
     {
         if (secondCar == null || secondCamera == null)
             return;
-        secondCar.Active = State == GameState.Exploring;
-        world.Grass.SecondFocus = secondCamera.GlobalPosition;
-        world.Plants.StreamOutland(secondCamera.GlobalPosition, second: true);
+        OtherCar!.Active = State == GameState.Exploring;
+        if (State == GameState.Exploring)
+            PassLeadToCharacter();
+        // The window's camera is the leading car's; the other car's view grows its own.
+        var otherView = (secondLeads ? firstCamera : secondCamera).GlobalPosition;
+        world.Grass.SecondFocus = otherView;
+        world.Plants.StreamOutland(otherView, second: true);
     }
 
     /// <summary>The reset key of the second car's controls puts it back beside the first.</summary>
@@ -163,8 +188,8 @@ public partial class Game
     /// </summary>
     private (Vector3 Position, float Heading) BesideFirstCar()
     {
-        var basis = vehicle.Transform.Basis;
-        var origin = vehicle.Position;
+        var basis = firstCar.Transform.Basis;
+        var origin = firstCar.Position;
         var side = new Vector3(basis.X.X, 0, basis.X.Z).Normalized();
         var back = new Vector3(basis.Z.X, 0, basis.Z.Z).Normalized();
         var spots = new[] { side * 3.6f, -side * 3.6f, back * 9 };
@@ -173,7 +198,7 @@ public partial class Game
             .Where(p => ValleyBounds.Contains(p.X, p.Z, -2) && River.Distance(p.X, p.Z) > River.HalfWidth(p.Z) + 1.5f)
             .FirstOrDefault(p => Mathf.Abs(world.Ground.Height(p.X, p.Z) - origin.Y) < 1.2f, origin + spots[0]);
         spot.Y = Mathf.Max(world.Ground.Height(spot.X, spot.Z) + .15f, origin.Y + .2f);
-        return (spot, vehicle.Heading);
+        return (spot, firstCar.Heading);
     }
 
     /// <summary>Where the save left the second car, if it ever drove and it is still in the valley.</summary>
@@ -192,27 +217,26 @@ public partial class Game
     /// <summary>The paint of the second car: the saved one, or one that is not the first car's.</summary>
     private CarLook SecondLook(string saved) =>
         CarLook.Catalogue.FirstOrDefault(look => look.Id == saved && saved.Length > 0)
-        ?? CarLook.All.First(look => look.Id != vehicle.Appearance.CurrentLookId && look.Id != CarLook.All[0].Id);
+        ?? CarLook.All.First(look => look.Id != firstCar.Appearance.CurrentLookId && look.Id != CarLook.All[0].Id);
 
     /// <summary>The second car as it is now, or as the save had it while the game is for one.</summary>
     private SecondCarSave CaptureSecondCar()
     {
         if (secondCar == null)
-            return new SecondCarSave
-            {
-                Placed = secondCarSaved.Placed,
-                Position = (float[])secondCarSaved.Position.Clone(),
-                Heading = secondCarSaved.Heading,
-                Look = secondCarSaved.Look,
-            };
-        var position = secondCar.Position;
+            return secondCarSaved.Copy();
+        // While it leads, a ride is saved as the place the ride set out from, as for the first car.
+        var (position, heading) = SecondLeads ? CarPoseToSave() : (secondCar.Position, secondCar.Heading);
+        var look = secondCar.Appearance;
         return new SecondCarSave
         {
             Placed = true,
             Position = new[] { position.X, position.Y, position.Z },
             // The heading grows with every turn; the save keeps it within one (docs/LESSONS.md, a lamp's turn).
-            Heading = Mathf.Wrap(secondCar.Heading, -Mathf.Pi, Mathf.Pi),
-            Look = secondCar.Appearance.CurrentLookId,
+            Heading = Mathf.Wrap(heading, -Mathf.Pi, Mathf.Pi),
+            Look = look.CurrentLookId,
+            Model = look.CurrentModelId,
+            Trail = look.CurrentTrailId,
+            Accessories = CarAccessory.Catalogue.Where(a => look.HasAccessory(a.Id)).Select(a => a.Id).ToArray(),
         };
     }
 
@@ -221,13 +245,6 @@ public partial class Game
     {
         if (SplitActive)
             EndSplitScreen(save: false);
-        var saved = data.SecondCar ?? new SecondCarSave();
-        secondCarSaved = new SecondCarSave
-        {
-            Placed = saved.Placed,
-            Position = (float[])saved.Position.Clone(),
-            Heading = saved.Heading,
-            Look = saved.Look,
-        };
+        secondCarSaved = (data.SecondCar ?? new SecondCarSave()).Copy();
     }
 }

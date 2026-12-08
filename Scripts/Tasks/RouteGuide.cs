@@ -16,7 +16,7 @@ namespace MathRacer.Tasks;
 internal sealed class RouteGuide
 {
     private readonly World world;
-    private readonly Vehicle car;
+    private Vehicle car;
     private readonly Node3D owner;
     private readonly Func<Vector3> destination;
     private readonly List<int>[] edges;
@@ -55,6 +55,9 @@ internal sealed class RouteGuide
 
     /// <summary>The road samples from the car to the end of the road route, then the target itself.</summary>
     internal IReadOnlyList<Vector3> RoutePoints { get; private set; } = Array.Empty<Vector3>();
+
+    /// <summary>The arrows lead <paramref name="car"/> from now on (the other car of the game for two).</summary>
+    internal void Follow(Vehicle car) => this.car = car;
 
     public RouteGuide(World world, Vehicle car, Node3D owner, Func<Vector3> destination)
     {

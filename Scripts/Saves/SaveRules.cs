@@ -83,7 +83,11 @@ internal static class SaveRules
         || !float.IsFinite(car.Heading)
         || Math.Abs(car.Heading) > 100
         || car.Look == null
-        || (car.Look.Length > 0 && !CarLook.Catalogue.Any(look => look.Id == car.Look));
+        || (car.Look.Length > 0 && !CarLook.Catalogue.Any(look => look.Id == car.Look))
+        || car.Model == null
+        || car.Trail == null
+        || car.Accessories == null
+        || car.Accessories.Any(id => id == null);
 
     /// <summary>A file can leave a section out or set it to null; the rules and the repairs need all of them.</summary>
     internal static bool MissesSection(SaveData data) =>

@@ -378,6 +378,8 @@ public partial class SplitScreenChecks : Node
             "driven with the keyboard just before and no controller connected, the first car keeps the arrows"
         );
 
+        await LeadChecks();
+
         // A loaded game is for one, and the second car waits in the save.
         string path = Scratch();
         Check(SaveStore.Write(shared, path), "the save is written");
@@ -418,8 +420,29 @@ public partial class SplitScreenChecks : Node
         Loads("no position", json => json["SecondCar"]!["Position"] = null);
         Loads("a position far away", json => json["SecondCar"]!["Position"] = new JsonArray(1e9f, 0f, 0f));
         Loads("a heading of many turns", json => json["SecondCar"]!["Heading"] = 1e6f);
+        Loads("a model of null", json => json["SecondCar"]!["Model"] = null);
+        Loads("accessories of null", json => json["SecondCar"]!["Accessories"] = null);
+        Loads("an accessory of null", json => json["SecondCar"]!["Accessories"] = new JsonArray((JsonNode?)null));
         Loads("an unknown paint", json => json["SecondCar"]!["Look"] = "nonsense");
         Loads("no paint", json => json["SecondCar"]!["Look"] = null);
         Loads("a second car of the wrong kind", json => json["SecondCar"] = "car");
+
+        // A second car saved before the garage could dress it keeps its place and its paint.
+        var older = JsonNode.Parse(JsonSerializer.Serialize(shared))!.AsObject();
+        foreach (string key in new[] { "Model", "Trail", "Accessories" })
+            older["SecondCar"]!.AsObject().Remove(key);
+        string olderPath = Scratch();
+        File.WriteAllText(olderPath, older.ToJsonString());
+        var olderRead = SaveStore.Read(olderPath);
+        Check(
+            olderRead != null
+                && WithoutSecondCar(olderRead) == expected
+                && olderRead.SecondCar.Placed == shared.SecondCar.Placed
+                && olderRead.SecondCar.Position.SequenceEqual(shared.SecondCar.Position)
+                && olderRead.SecondCar.Look == shared.SecondCar.Look
+                && olderRead.SecondCar.Model == ""
+                && olderRead.SecondCar.Accessories.Length == 0,
+            "a second car saved before its model and accessories keeps its place and its paint"
+        );
     }
 }

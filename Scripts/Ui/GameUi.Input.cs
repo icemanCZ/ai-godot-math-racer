@@ -136,6 +136,6 @@ public partial class GameUi
     private void UpdateControls() =>
         controls.Text =
             controller ? "RT / LT   ◀ ▶    A · ?    B · ✕    Menu · Ⅱ"
-            : splitFirst == DriveDevice.Arrows ? Texts.SipkyEnterBackspaceEscIi
+            : splitLead == DriveDevice.Arrows ? Texts.SipkyEnterBackspaceEscIi
             : Texts.WasdEMezernikREscIi;
 }

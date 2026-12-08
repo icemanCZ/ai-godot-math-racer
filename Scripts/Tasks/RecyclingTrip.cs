@@ -28,6 +28,9 @@ internal sealed partial class RecyclingTrip : Node3D
 
     public override void _Ready() => guide.CreateArrows();
 
+    /// <summary>The arrows lead the other car of the game for two from now on, which took the lead.</summary>
+    internal void Follow(Vehicle car) => guide.Follow(car);
+
     /// <summary>Leads the arrows somewhere else.</summary>
     internal void Lead(Vector3 to)
     {

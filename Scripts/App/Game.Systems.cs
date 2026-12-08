@@ -60,7 +60,7 @@ public partial class Game
         Register("distant details", _ => DistantDetails.Tick());
         Register("split screen", _ => TickSplitScreen());
         Register("outland colliders", _ =>
-            world.Ground.StreamColliders(vehicle.GlobalPosition, secondCar?.GlobalPosition)
+            world.Ground.StreamColliders(firstCar.GlobalPosition, secondCar?.GlobalPosition)
         );
         // Round the camera, from which the plants are drawn in full or simply: the car's, or a view of its own.
         Register("outland plants", _ =>

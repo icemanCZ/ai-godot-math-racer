@@ -120,6 +120,15 @@ internal sealed partial class FireflyField : Node3D
         }
     }
 
+    /// <summary>Hangs the lantern on <paramref name="vehicle"/>, the other car of the game for two, which took the lead.</summary>
+    internal void Follow(Vehicle vehicle)
+    {
+        if (car == vehicle || lantern == null)
+            return;
+        car = vehicle;
+        lantern.Reparent(vehicle, false);
+    }
+
     /// <summary>Hangs the lantern on the car.</summary>
     internal void Setup(Vehicle vehicle)
     {

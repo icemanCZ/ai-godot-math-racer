@@ -13,7 +13,7 @@ namespace MathRacer.Vehicles;
 /// </summary>
 internal sealed partial class RescueLivery : Node3D
 {
-    private readonly Node3D car;
+    private Node3D car;
     private readonly Node3D bar = new() { Name = "Bar" };
     private readonly MeshInstance3D @base;
     private readonly MeshInstance3D[] lamps = new MeshInstance3D[2];
@@ -121,6 +121,16 @@ internal sealed partial class RescueLivery : Node3D
             fit = 1;
             Fit();
         }
+    }
+
+    /// <summary>The bar goes over to <paramref name="other"/>, the car of the game for two that took the lead.</summary>
+    internal void Follow(Node3D other)
+    {
+        if (car == other)
+            return;
+        car = other;
+        Reparent(other, false);
+        Fit();
     }
 
     /// <summary>Sets the bar on top of the highest visible part of the car, over its middle.</summary>

@@ -58,6 +58,10 @@ Each line is a place an earlier feature had to touch. Grep for the last feature'
   load, where the trailer carries something new, is the next number of `HaulLoad` (`BuildPlans.cs`, saved, never
   renumbered) with its pile on the trailer in `Trailer.cs`.
 - **Per frame.** One `Register("x", TickX)` in `Game.Systems.cs`.
+- **The game for two.** The feature talks to `vehicle`, the leading car (`Game.Lead.cs`), never to `firstCar`, which is
+  only the car of the save. A lesson, a run or a ride of its own is added to `LeadBusy` (a ride to `LeadRiding` too),
+  so that the other car cannot take the lead in the middle of it; a trip whose arrows lead the car gets a `Follow`,
+  and something hung on the car is moved over in `HandLeadTo`.
 - **The reward.** Coins from the plans, and a pet as a new value of `CollectorPetKind` (`CollectorPet.cs`) with its
   entry in `WorldPetCatalog.cs`; `ContentChecks` counts the pets and needs the new place.
 

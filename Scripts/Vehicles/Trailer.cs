@@ -325,7 +325,7 @@ public partial class Trailer : Node3D
     private const float PourTime = .7f;
     private const float LowerTime = .7f;
     private readonly World world;
-    private readonly Vehicle car;
+    private Vehicle car;
     private TrailerModel.Parts parts = null!;
     private CpuParticles3D dust = null!;
     private float fill = 1;
@@ -450,6 +450,16 @@ public partial class Trailer : Node3D
     }
 
     public override void _ExitTree() => car.PoseReset -= Snap;
+
+    /// <summary>The trailer goes with <paramref name="car"/> from now on, hitched behind it if it is hitched.</summary>
+    internal void Follow(Vehicle car)
+    {
+        if (this.car == car)
+            return;
+        this.car = car;
+        if (Visible)
+            Snap();
+    }
 
     internal void Attach(bool attached)
     {

@@ -198,18 +198,31 @@ car through `DriveControls`; `DriveDevice.Any` reads the actions themselves, so 
 read. The second button goes through `Game.SplitLayouts`: the arrows and W A S D, the keyboard and the controller, the
 controller and the keyboard. When the screen is divided, the first car keeps what it was driven with just before
 (`GameUi.DrivenWithController`, from the keys and the controllers, never the mouse that presses the button): the
-controller, the keyboard against a connected controller, or the arrows against W A S D when none is connected. The
-first car on the arrows talks and confirms with Enter, and its hints say so (`Texts.SipkyEnterBackspaceEscIi`). A
-panel is the first player's: `GameUi.BlockSecondPlayer` keeps the keys of the second (the space bar that brakes W A S
-D) from moving round it or pressing its buttons.
+controller, the keyboard against a connected controller, or the arrows against W A S D when none is connected. A car
+on the arrows talks and confirms with Enter, and the hints say so while it leads (`Texts.SipkyEnterBackspaceEscIi`).
 
 The second car shares the valley, the progress and the coins: it picks coins up for both, and the outland's ground
 collision, its plants and the grass are made round it as well (`Terrain.StreamColliders`, `Vegetation.StreamOutland`
-with `second`, `Grass.SecondFocus`). The characters, the trips and the panels stay the first car's; the second car
-stops while a panel is open, and its reset puts it beside the first. It always starts off, a loaded game is for one,
-and the button takes it away again. Its place and paint are `SaveData.SecondCar`; `TolerantSection` reads a section
-that is not one as null and `SaveMigrations.Repair` mends a missing or broken one to the defaults, so it can never stop
-a save from loading. `split-screen-checks` covers it; the capture view is `split`.
+with `second`, `Grass.SecondFocus`). Its reset puts it beside the first. It always starts off, a loaded game is for
+one, and the button takes it away again. Its place and its look (paint, model, trail, accessories) are
+`SaveData.SecondCar`; `TolerantSection` reads a section that is not one as null and `SaveMigrations.Repair` mends a
+missing or broken one to the defaults, so it can never stop a save from loading. `split-screen-checks` covers it; the
+capture view is `split`.
+
+### The leading car (`Game.Lead`)
+
+Either car of the game for two talks to the characters and leads tasks. `vehicle` in `Game` is the leading car, the
+one the valley answers to: the characters, the trips, the trailer, the arrows, the garage and the rewards. `firstCar`
+is the car of the save, whose place and look `SaveData.Vehicle` always keeps; the pets and the golem follow it. The
+lead passes to the other car when it comes to a character while the leading car is at none, or when it presses its
+talk key, but only while the leading car is on nothing of its own (`LeadBusy`: a panel, a task, a trip, a lesson, a
+run, a ride): whoever starts a task leads it to its end, and only one task runs at a time, as for one player.
+`HandLeadTo` moves the trailer, the cargo, the arrows of the trip (`Follow` of each trip and of `RouteGuide`), the
+lantern, the net and the light bar over to the new leader and makes its camera the window's, so that the sounds and
+the direction arrows of the panels are its own. A panel covers the whole screen, both cars wait, and
+`GameUi.BlockSecondPlayer` keeps the other player's keys from it (`GameUi.SplitLead`). When the screen is made whole
+while the second car leads, what rides on it goes over to the first car, which stays where it is; during a ride of the
+second car (`LeadRiding`) the button says to finish the ride first.
 
 ### `Expedition` and `DrivingEvents`
 

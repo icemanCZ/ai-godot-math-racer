@@ -57,7 +57,7 @@ public partial class Expedition : Node3D
     public Vector3 Destination => CanDeliver ? Recipient.Position : PickupPositions[Array.FindIndex(picked, p => !p)];
     public bool Arrived { get; set; }
     private readonly World world;
-    private readonly Vehicle car;
+    private Vehicle car;
     private Node3D? load;
     private bool cargoDetached;
     private WildAnimal? transportedAnimal;
@@ -304,6 +304,15 @@ public partial class Expedition : Node3D
         load!.AddChild(animal);
         animal.Animate(0, false);
         transportedAnimal = animal;
+    }
+
+    /// <summary>The other car of the game for two took the lead: the cargo and the arrows go over to it.</summary>
+    internal void Follow(Vehicle car)
+    {
+        this.car = car;
+        guide.Follow(car);
+        if (load != null && GodotObject.IsInstanceValid(load) && load.GetParent() != car)
+            load.Reparent(car, false);
     }
 
     internal Node3D? DetachCargo()

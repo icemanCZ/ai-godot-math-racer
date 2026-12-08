@@ -80,7 +80,9 @@ public partial class Game : Node3D
     }
 
     private readonly World world = new();
-    private readonly Vehicle vehicle = new();
+
+    /// <summary>The car of the save, the only one while the game is for one (<see cref="vehicle"/>).</summary>
+    private readonly Vehicle firstCar = new();
     private readonly GameUi ui = new();
     private Character? nearby
     {
@@ -119,11 +121,11 @@ public partial class Game : Node3D
         // test builds them as the game does, a slice a frame.
         if (DisplayServer.GetName() == "headless" && !LaunchOptions.Has("--smoke-test"))
             world.FarParts.Drop();
-        AddChild(vehicle);
-        vehicle.Setup(world.Ground, world.Routes, world.Ford);
-        vehicle.SeaDepth = world.SeaDepth;
+        AddChild(firstCar);
+        firstCar.Setup(world.Ground, world.Routes, world.Ford);
+        firstCar.SeaDepth = world.SeaDepth;
         // A car that is put somewhere new leaves no way behind it for the companions to follow.
-        vehicle.PoseReset += companionPath.Clear;
+        firstCar.PoseReset += companionPath.Clear;
         RunDiagnosticsWithVehicle(ref diagnosticOnly);
         if (diagnosticOnly)
             return;
@@ -134,25 +136,25 @@ public partial class Game : Node3D
         SetupBandits();
         SetupCoins();
         world.AddChild(world.Wildlife);
-        world.Wildlife.Generate(world, vehicle);
+        world.Wildlife.Generate(world, firstCar);
         var camera = new FollowCamera
         {
-            Target = vehicle,
+            Target = firstCar,
             Ground = world.Ground,
             Fov = 62,
             Far = 3000,
             Current = true,
         };
         AddChild(camera);
-        followCamera = camera;
+        firstCamera = camera;
         camera.Snap();
         world.AddChild(Weather);
-        Weather.Setup(world, vehicle, camera);
+        Weather.Setup(world, firstCar, camera);
         SetupFlutters();
-        world.Sparks.Setup(vehicle);
-        world.HuntGrounds.Setup(vehicle);
+        world.Sparks.Setup(firstCar);
+        world.HuntGrounds.Setup(firstCar);
         world.AddChild(world.Grass);
-        world.Grass.Setup(world, vehicle);
+        world.Grass.Setup(world, firstCar);
         SetupSplitScreen();
         SetupUi();
         ui.CoinCount(Coins, 0);
@@ -290,18 +292,20 @@ public partial class Game : Node3D
             return;
         if (State != GameState.Exploring)
             return;
-        // In the game for two each car has its own reset; only the first car talks.
+        // In the game for two each car has its own reset, and the car that does not lead may take the lead to talk.
         if (ResetSecondCar(e))
             return;
-        if (DriveControls.IsPressed(e, vehicle.Device, "reset"))
+        if (DriveControls.IsPressed(e, firstCar.Device, "reset"))
         {
-            vehicle.Reset();
+            firstCar.Reset();
             foreach (var pet in world.AllPets)
                 if (pet.IsActive)
                     PlaceCollectorPet(pet);
         }
         if (DriveControls.IsPressed(e, vehicle.Device, "talk"))
             Interact();
+        else
+            TalkFromOtherCar(e);
     }
 
     internal void Interact()
@@ -708,17 +712,7 @@ public partial class Game : Node3D
     {
         Weather.Tick((float)delta);
         // Prefer a character with a pending task, then the closest one.
-        nearby = world
-            .InteractionActors.Where(a =>
-                !a.Away
-                && !FerryHolds(a)
-                && !LineHolds(a)
-                && !ShipHolds(a)
-                && a.Position.DistanceTo(vehicle.Position) < Settings.InteractionRange
-            )
-            .OrderByDescending(a => a.RewardAvailable || CanChooseExpedition(a))
-            .ThenBy(a => a.Position.DistanceSquaredTo(vehicle.Position))
-            .FirstOrDefault();
+        nearby = NearestActor(vehicle);
         if (Delivery != null)
         {
             Delivery.Tick(delta);

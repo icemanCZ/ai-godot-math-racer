@@ -118,6 +118,9 @@ public sealed partial class HaulTrip : Node3D
 
     internal void Tick(double delta) => guide.Tick(delta);
 
+    /// <summary>The arrows lead the other car of the game for two from now on, which took the lead.</summary>
+    internal void Follow(Vehicle car) => guide.Follow(car);
+
     internal bool Reached(Vector3 car) => Loaded ? Near(car, Destination, 4.5f) : AnySource(car);
 
     private static bool Near(Vector3 car, Vector3 point, float range) =>

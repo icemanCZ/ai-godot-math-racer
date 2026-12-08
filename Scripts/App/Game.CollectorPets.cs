@@ -108,7 +108,7 @@ public partial class Game
         float behind =
             column
             + .3f * Mathf.Sin(companionClock * (.45f + .4f * CompanionTrait(index, 1)) + 6 * CompanionTrait(index, 2));
-        var spot = companionPath.Sample(vehicle.Position, vehicle.Basis.Z, Mathf.Max(behind, 2.5f), out forward);
+        var spot = companionPath.Sample(firstCar.Position, firstCar.Basis.Z, Mathf.Max(behind, 2.5f), out forward);
         side +=
             .22f * Mathf.Sin(companionClock * (.6f + .5f * CompanionTrait(index, 3)) + 6 * CompanionTrait(index, 4));
         if (River.OnBridge(spot.X, spot.Z) || world.OnCrossing(spot.X, spot.Z))
@@ -194,7 +194,7 @@ public partial class Game
         float pace = .88f + .24f * CompanionTrait(index, 5);
         bool parked = CompanionsParked;
         float cap = parked ? Mathf.Lerp(walk, run, Mathf.Clamp((distance - 8) / 14, 0, 1)) : run;
-        float follow = parked ? 0 : Mathf.Abs(vehicle.Speed) * .85f;
+        float follow = parked ? 0 : Mathf.Abs(firstCar.Speed) * .85f;
         var desired =
             distance < .3f ? Vector3.Zero : offset / distance * Mathf.Min(follow + (distance - .3f) * gain, cap) * pace;
         bool braking = desired.LengthSquared() < state.Velocity.LengthSquared();
@@ -206,7 +206,7 @@ public partial class Game
             ) * pace;
         state.Velocity = state.Velocity.MoveToward(desired, rate * delta);
         var next = position + state.Velocity * delta;
-        var fromCar = next - vehicle.Position;
+        var fromCar = next - firstCar.Position;
         fromCar.Y = 0;
         float near = fromCar.Length();
         if (near < CarKeepOut && near > .001f)
@@ -237,7 +237,7 @@ public partial class Game
         }
         else if (CompanionsParked)
         {
-            toward = (state.Look ?? vehicle.Position) - position;
+            toward = (state.Look ?? firstCar.Position) - position;
             rate = 2.2f;
         }
         else
@@ -249,11 +249,11 @@ public partial class Game
 
     private void TickCompanionStop(float delta)
     {
-        companionPath.Record(vehicle.Position, vehicle.Basis.Z);
+        companionPath.Record(firstCar.Position, firstCar.Basis.Z);
         if (State != GameState.Exploring)
             return;
         companionClock += delta;
-        if (Mathf.Abs(vehicle.Speed) < .55f)
+        if (Mathf.Abs(firstCar.Speed) < .55f)
             companionStopTime = Mathf.Min(ParkDelay, companionStopTime + delta);
         else if (companionStopTime > 0)
         {
@@ -276,7 +276,7 @@ public partial class Game
         ref var wander = ref companionWanders[index];
         float inner = Mathf.Max(3.4f, column * .5f - 1);
         float outer = inner + 2.6f;
-        var radial = current - vehicle.Position;
+        var radial = current - firstCar.Position;
         radial.Y = 0;
         float distance = radial.Length();
         if (!wander.Started)
@@ -288,13 +288,13 @@ public partial class Game
         if (distance > outer + 1.5f)
         {
             wander.Goal = null;
-            return vehicle.Position + radial / distance * (inner + outer) / 2;
+            return firstCar.Position + radial / distance * (inner + outer) / 2;
         }
         if (wander.Goal is Vector3 goal)
         {
             if (
                 FlatDistanceSquared(current, goal) > .32f
-                && FlatDistanceSquared(vehicle.Position, goal) < (outer + 1.5f) * (outer + 1.5f)
+                && FlatDistanceSquared(firstCar.Position, goal) < (outer + 1.5f) * (outer + 1.5f)
             )
                 return goal;
             wander.Goal = null;
@@ -313,10 +313,10 @@ public partial class Game
             float radius = companionRandom.RandfRange(inner, outer);
             float spread = Mathf.Min(1.45f, 4.5f / radius);
             float angle = heading + companionRandom.RandfRange(-spread, spread);
-            var target = vehicle.Position + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * radius;
-            if (River.OnBridge(vehicle.Position.X, vehicle.Position.Z))
+            var target = firstCar.Position + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * radius;
+            if (River.OnBridge(firstCar.Position.X, firstCar.Position.Z))
                 target.Z = Mathf.Clamp(target.Z, River.BridgeZ - 2.1f, River.BridgeZ + 2.1f);
-            else if (world.OnCrossing(vehicle.Position.X, vehicle.Position.Z) && world.Ford is { } ford)
+            else if (world.OnCrossing(firstCar.Position.X, firstCar.Position.Z) && world.Ford is { } ford)
                 target.Z = Mathf.Clamp(target.Z, ford.Site.Z - 2.1f, ford.Site.Z + 2.1f);
             if (FlatDistanceSquared(current, target) < 2 || !ClearCompanionPath(current, target))
                 continue;
@@ -333,7 +333,7 @@ public partial class Game
         for (int step = 1; step <= 8; step++)
         {
             var p = from.Lerp(to, step / 8f);
-            if (FlatDistanceSquared(p, vehicle.Position) < 5.3f || world.Plants.NearTrunk(p, .95f))
+            if (FlatDistanceSquared(p, firstCar.Position) < 5.3f || world.Plants.NearTrunk(p, .95f))
                 return false;
             if (!world.OnCrossing(p.X, p.Z) && River.Distance(p.X, p.Z) < River.HalfWidth(p.Z) + .55f)
                 return false;

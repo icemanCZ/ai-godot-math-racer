@@ -158,6 +158,27 @@ public sealed class SecondCarSave
 
     /// <summary>Its paint (<see cref="CarLook"/>); empty for one other than the first car's.</summary>
     public string Look { get; set; } = "";
+
+    /// <summary>
+    /// What the garage gave it while it led: its model, the trail of its wheels and its accessories; empty for the
+    /// plain car. An id the game does not know is left out when the car comes.
+    /// </summary>
+    public string Model { get; set; } = "";
+
+    public string Trail { get; set; } = "";
+    public string[] Accessories { get; set; } = Array.Empty<string>();
+
+    internal SecondCarSave Copy() =>
+        new()
+        {
+            Placed = Placed,
+            Position = (float[])Position.Clone(),
+            Heading = Heading,
+            Look = Look,
+            Model = Model,
+            Trail = Trail,
+            Accessories = (string[])Accessories.Clone(),
+        };
 }
 
 /// <summary>
