@@ -19,7 +19,10 @@ public enum DriveDevice
     /// <summary>The left hand of the keyboard: W A S D, the space bar to brake, E to talk and R to reset.</summary>
     Wasd,
 
-    /// <summary>The right hand of the keyboard: the arrows, the right Ctrl (or 0 of the number pad) to brake and Backspace to reset.</summary>
+    /// <summary>
+    /// The right hand of the keyboard: the arrows, Enter to talk, the right Ctrl (or 0 of the number pad) to brake and
+    /// Backspace to reset.
+    /// </summary>
     Arrows,
 }
 

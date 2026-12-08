@@ -89,6 +89,33 @@ public partial class SplitScreenChecks : Node
         Input.FlushBufferedEvents();
     }
 
+    private async Task Tap(Key key)
+    {
+        Key(key, true);
+        await Frames(2);
+        Key(key, false);
+        await Frames(2);
+    }
+
+    /// <summary>A click of the left mouse button at the left edge of the window, where nothing is.</summary>
+    private async Task MouseClick()
+    {
+        foreach (bool pressed in new[] { true, false })
+        {
+            Input.ParseInputEvent(
+                new InputEventMouseButton
+                {
+                    ButtonIndex = MouseButton.Left,
+                    Pressed = pressed,
+                    Position = new Vector2(4, 360),
+                    GlobalPosition = new Vector2(4, 360),
+                }
+            );
+            Input.FlushBufferedEvents();
+            await Frames(2);
+        }
+    }
+
     private static void Trigger(float value)
     {
         Input.ParseInputEvent(
@@ -207,19 +234,19 @@ public partial class SplitScreenChecks : Node
             "the second car has a paint other than the first's"
         );
         Check(
-            (car.Device, second.Device) == (DriveDevice.Wasd, DriveDevice.Arrows),
-            "without a controller the first car drives with W A S D and the second with the arrows"
+            (car.Device, second.Device) == (DriveDevice.Arrows, DriveDevice.Wasd),
+            "without a controller the first car drives with the arrows and the second with W A S D"
         );
         Check(CornerButton("SplitControlsButton").Visible, "the button of the controls is shown");
         Check(world.Grass.SecondFocus != null, "the grass grows round the second car too");
 
         PlaceOnRoad();
         var (first, other) = await Drive(() => Key(Godot.Key.Up, true), () => Key(Godot.Key.Up, false));
-        Check(other > 3 && first < .2f, $"the arrow drives only the second car ({first:F2} m, {other:F2} m)");
+        Check(first > 3 && other < .2f, $"the arrow drives only the first car ({first:F2} m, {other:F2} m)");
         (first, other) = await Drive(() => Key(Godot.Key.W, true), () => Key(Godot.Key.W, false));
         Check(
-            first > 3 && other < .2f,
-            $"W drives only the first car ({first:F2} m, {other:F2} m; {game.State}, {car.Active}, {car.Position})"
+            other > 3 && first < .2f,
+            $"W drives only the second car ({first:F2} m, {other:F2} m; {game.State}, {car.Active}, {car.Position})"
         );
 
         await Click("SplitControlsButton");
@@ -242,7 +269,7 @@ public partial class SplitScreenChecks : Node
         (first, other) = await Drive(() => Trigger(1), () => Trigger(0));
         Check(first > 3 && other < .2f, $"the trigger drives only the first car now ({first:F2} m, {other:F2} m)");
         await Click("SplitControlsButton");
-        Check(car.Device == DriveDevice.Wasd, "the button goes round to the first layout");
+        Check(car.Device == DriveDevice.Arrows, "the button goes round to the first layout");
 
         // The second car picks a coin up for both.
         game.WorldCoins.PickupEnabled = true;
@@ -256,9 +283,9 @@ public partial class SplitScreenChecks : Node
 
         // The reset of the second car's controls puts it back beside the first, and the first stays.
         var firstPlace = car.Position;
-        Key(Godot.Key.Backspace, true);
+        Key(Godot.Key.R, true);
         await Frames(2);
-        Key(Godot.Key.Backspace, false);
+        Key(Godot.Key.R, false);
         await Frames(2);
         Check(Flat(second.Position - car.Position) < 12, "the second car's reset puts it beside the first");
         Check(Flat(car.Position - firstPlace) < .3f, "the second car's reset leaves the first car where it is");
@@ -268,7 +295,13 @@ public partial class SplitScreenChecks : Node
         await Frames(2);
         Check(!second.Active && !car.Active, "both cars wait while the game is paused");
         Check(!CornerButton("SplitButton").Visible, "the buttons hide under a panel");
-        game.TogglePause();
+        // The panel is the first player's: the space bar that brakes the second car does not press its button.
+        await Tap(Godot.Key.Space);
+        Check(!car.Active, "the second player's space bar does not press the button of the panel");
+        await Tap(Godot.Key.Enter);
+        Check(car.Active, "Enter of the first player presses the button of the panel");
+        if (!car.Active)
+            game.TogglePause();
         await Frames(2);
         Check(second.Active && car.Active, "both cars drive again");
 
@@ -319,6 +352,30 @@ public partial class SplitScreenChecks : Node
                 && Flat(game.SecondCar.Position - secondAt) < .5f
                 && game.SecondCar.Appearance.CurrentLookId == secondLook,
             "the second car comes back where it was left, in its paint"
+        );
+
+        // The first car keeps the controls it was driven with just before the screen was divided; the click of the
+        // mouse on the button does not count.
+        await Click("SplitButton");
+        await Frames(2);
+        Trigger(.6f);
+        await Frames(10);
+        Trigger(0);
+        await MouseClick();
+        await Click("SplitButton");
+        Check(
+            (car.Device, game.SecondCar!.Device) == (DriveDevice.Pad, DriveDevice.Keyboard),
+            "driven with the controller just before, the first car keeps the controller"
+        );
+        await Click("SplitButton");
+        Key(Godot.Key.W, true);
+        await Frames(10);
+        Key(Godot.Key.W, false);
+        await MouseClick();
+        await Click("SplitButton");
+        Check(
+            (car.Device, game.SecondCar!.Device) == (DriveDevice.Arrows, DriveDevice.Wasd),
+            "driven with the keyboard just before and no controller connected, the first car keeps the arrows"
         );
 
         // A loaded game is for one, and the second car waits in the save.

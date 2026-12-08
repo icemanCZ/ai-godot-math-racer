@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MathRacer.App;
+using MathRacer.Vehicles;
 
 namespace MathRacer.Ui;
 
@@ -10,6 +11,9 @@ public partial class GameUi
 {
     public override void _Input(InputEvent e)
     {
+        RememberDriving(e);
+        if (BlockSecondPlayer(e))
+            return;
         // While the screen is divided the hints of the keys are those of the first car's controls.
         bool? next =
             splitController.HasValue ? splitController
@@ -130,5 +134,8 @@ public partial class GameUi
     }
 
     private void UpdateControls() =>
-        controls.Text = controller ? "RT / LT   ◀ ▶    A · ?    B · ✕    Menu · Ⅱ" : Texts.WasdEMezernikREscIi;
+        controls.Text =
+            controller ? "RT / LT   ◀ ▶    A · ?    B · ✕    Menu · Ⅱ"
+            : splitFirst == DriveDevice.Arrows ? Texts.SipkyEnterBackspaceEscIi
+            : Texts.WasdEMezernikREscIi;
 }

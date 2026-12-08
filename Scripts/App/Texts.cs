@@ -29,6 +29,8 @@ internal static class Texts
     public const string Ovladac = "ovladač";
     public const string Wasd = "W A S D";
     public const string Sipky = "šipky";
+    public const string SipkyEnterBackspaceEscIi = "↑↓←→    Enter · ?    Backspace · ↶    Esc · Ⅱ";
+    public const string Enter = "Enter";
 
     // Game.Events
     public const string UkoncitJizdu = "Ukončit jízdu";

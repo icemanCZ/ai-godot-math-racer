@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using MathRacer.App;
 using MathRacer.Vehicles;
@@ -19,8 +20,63 @@ public partial class GameUi
     /// <summary>The controls of the first car while the screen is divided, which the hints of the keys follow.</summary>
     private bool? splitController;
 
-    /// <summary>Whether the player last used a controller, for the game to choose who drives with what.</summary>
-    internal bool UsesController => controller;
+    /// <summary>The controls of the first and the second car while the screen is divided, or null.</summary>
+    private DriveDevice? splitFirst,
+        splitSecond;
+
+    /// <summary>The keys and buttons that move round a panel and press its buttons.</summary>
+    private static readonly string[] PanelActions = { "ui_accept", "ui_up", "ui_down", "ui_left", "ui_right", "back" };
+
+    /// <summary>The driving actions of a car, whose keys tell which hand of the keyboard a key belongs to.</summary>
+    private static readonly string[] DrivingActions =
+    {
+        "accelerate",
+        "reverse",
+        "left",
+        "right",
+        "brake",
+        "reset",
+        "talk",
+    };
+
+    /// <summary>
+    /// A panel belongs to the first car: while the screen is divided, the second player cannot move round it or press
+    /// its buttons (the space bar that brakes the second car would otherwise press the button in focus).
+    /// </summary>
+    private bool BlockSecondPlayer(InputEvent e)
+    {
+        if (splitSecond is not { } second || !modal.Visible || !PanelActions.Any(action => e.IsAction(action)))
+            return false;
+        bool fromSecond = second switch
+        {
+            DriveDevice.Pad => e is InputEventJoypadButton or InputEventJoypadMotion,
+            DriveDevice.Keyboard => e is InputEventKey,
+            _ => e is InputEventKey
+                && DrivingActions.Any(action => e.IsAction(DriveControls.Name(second, action)))
+                && !DrivingActions.Any(action => e.IsAction(DriveControls.Name(splitFirst!.Value, action))),
+        };
+        if (fromSecond)
+            GetViewport().SetInputAsHandled();
+        return fromSecond;
+    }
+
+    /// <summary>
+    /// Whether the car was last driven with a controller (true) or the keyboard (false), or null before either was
+    /// touched. The mouse does not count: it presses the button of the game for two, and the player who drives on with
+    /// the first car is the one who drove it just before (<c>Game.BeginSplitScreen</c>).
+    /// </summary>
+    internal bool? DrivenWithController { get; private set; }
+
+    private void RememberDriving(InputEvent e)
+    {
+        if (
+            e is InputEventJoypadButton { Pressed: true }
+            || e is InputEventJoypadMotion motion && Mathf.Abs(motion.AxisValue) > .25f
+        )
+            DrivenWithController = true;
+        else if (e is InputEventKey { Pressed: true })
+            DrivenWithController = false;
+    }
 
     internal bool SplitButtonShown => splitButton.Visible;
     internal bool SplitControlsShown => splitControlsButton.Visible;
@@ -87,11 +143,11 @@ public partial class GameUi
             controls?.First == DriveDevice.Pad ? true
             : controls == null ? null
             : false;
-        if (splitController is { } pad && controller != pad)
-        {
+        splitFirst = controls?.First;
+        splitSecond = controls?.Second;
+        if (splitController is { } pad)
             controller = pad;
-            UpdateControls();
-        }
+        UpdateControls();
         TickSplitButtons();
     }
 
@@ -109,5 +165,16 @@ public partial class GameUi
     {
         splitButton.Visible = !modal.Visible;
         splitControlsButton.Visible = !modal.Visible && splitControlsPicture.Controls != null;
+        // The first car on the arrows talks with Enter; the hints of the game name E.
+        if (splitFirst == DriveDevice.Arrows && talkButton.Visible)
+            talkButton.Text = ArrowsHint(talkButton.Text);
+    }
+
+    private static string ArrowsHint(string text)
+    {
+        foreach (string key in new[] { Texts.EMezernik + " · ", "E · " })
+            if (text.StartsWith(key))
+                return $"{Texts.Enter} · {text[key.Length..]}";
+        return text;
     }
 }

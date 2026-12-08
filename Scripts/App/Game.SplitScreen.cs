@@ -22,10 +22,16 @@ public partial class Game
     {
         (DriveDevice.Keyboard, DriveDevice.Pad),
         (DriveDevice.Pad, DriveDevice.Keyboard),
-        (DriveDevice.Wasd, DriveDevice.Arrows),
+        (DriveDevice.Arrows, DriveDevice.Wasd),
     };
 
-    /// <summary>The layout of two players at one keyboard, the first when no controller is connected.</summary>
+    /// <summary>The layouts of <see cref="SplitLayouts"/>: the keyboard for the first car and the controller for the second.</summary>
+    private const int KeyboardPadSplit = 0;
+
+    /// <summary>The controller for the first car and the keyboard for the second.</summary>
+    private const int PadSplit = 1;
+
+    /// <summary>Two players at one keyboard.</summary>
     private const int KeyboardSplit = 2;
 
     private readonly SplitScreen splitScreen = new();
@@ -67,11 +73,12 @@ public partial class Game
 
     private void BeginSplitScreen()
     {
-        // Two at one keyboard without a controller; otherwise the first car keeps what it was driven with.
+        // The first car keeps the controls it was driven with just before: a controller, or the keyboard, which two
+        // share (the arrows for the first car, W A S D for the second) when no controller is connected.
         splitLayout =
-            Input.GetConnectedJoypads().Count == 0 ? KeyboardSplit
-            : ui.UsesController ? 1
-            : 0;
+            ui.DrivenWithController == true ? PadSplit
+            : Input.GetConnectedJoypads().Count > 0 ? KeyboardPadSplit
+            : KeyboardSplit;
         var car = new Vehicle { Name = "SecondCar" };
         AddChild(car);
         car.Setup(world.Ground, world.Routes, world.Ford);

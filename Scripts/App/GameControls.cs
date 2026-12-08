@@ -47,7 +47,8 @@ internal static class GameControls
         Hand(DriveDevice.Arrows, "reverse", Key.Down);
         Hand(DriveDevice.Arrows, "left", Key.Left);
         Hand(DriveDevice.Arrows, "right", Key.Right);
-        // Not Enter, which confirms a panel: the right Ctrl and the 0 of the number pad, under the arrows.
+        // Enter talks and confirms a panel, so the brake is the right Ctrl or the 0 of the number pad, under the arrows.
+        Hand(DriveDevice.Arrows, "talk", Key.Enter, Key.KpEnter);
         Hand(DriveDevice.Arrows, "brake", Key.Kp0);
         InputMap.ActionAddEvent(
             DriveControls.Name(DriveDevice.Arrows, "brake"),

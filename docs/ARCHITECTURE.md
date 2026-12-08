@@ -192,11 +192,16 @@ the outland plants) still gets the first car's. While it is divided the window i
 (`Disable3D`).
 
 Every action of `GameControls` has a copy for each `DriveDevice`: every key, every controller, the left hand of the
-keyboard (W A S D, the space bar, E, R) and the right hand (the arrows, the right Ctrl or 0 of the number pad,
+keyboard (W A S D, the space bar, E, R) and the right hand (the arrows, Enter, the right Ctrl or 0 of the number pad,
 Backspace). A car, its follow camera, the balloon, the punt's telescope and the ship's helm read the device of their
 car through `DriveControls`; `DriveDevice.Any` reads the actions themselves, so the game for one reads what it always
-read. The second button goes through `Game.SplitLayouts`: W A S D and the arrows (the first without a controller),
-the keyboard and the controller, the controller and the keyboard.
+read. The second button goes through `Game.SplitLayouts`: the arrows and W A S D, the keyboard and the controller, the
+controller and the keyboard. When the screen is divided, the first car keeps what it was driven with just before
+(`GameUi.DrivenWithController`, from the keys and the controllers, never the mouse that presses the button): the
+controller, the keyboard against a connected controller, or the arrows against W A S D when none is connected. The
+first car on the arrows talks and confirms with Enter, and its hints say so (`Texts.SipkyEnterBackspaceEscIi`). A
+panel is the first player's: `GameUi.BlockSecondPlayer` keeps the keys of the second (the space bar that brakes W A S
+D) from moving round it or pressing its buttons.
 
 The second car shares the valley, the progress and the coins: it picks coins up for both, and the outland's ground
 collision, its plants and the grass are made round it as well (`Terrain.StreamColliders`, `Vegetation.StreamOutland`
