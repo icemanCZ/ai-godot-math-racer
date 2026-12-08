@@ -211,6 +211,7 @@ public partial class Game
         world.Captain?.Guide(CaptainAwaits);
         world.TrafficWarden?.Guide(TrafficWardenAwaits);
         world.Recycler?.Guide(RecyclerAwaits);
+        world.Clockmaker?.Guide(ClockmakerAwaits);
     }
 
     /// <summary>The arrows of the letter move on; a delivery or a trailer trip under way shows its own instead.</summary>

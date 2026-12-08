@@ -257,6 +257,7 @@ public partial class Game
             Ship = CaptureShip(),
             TrafficPark = new TrafficParkSave { Stamps = TrafficStamps },
             Recycling = CaptureRecycling(),
+            ClockTower = CaptureClockTower(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -394,6 +395,8 @@ public partial class Game
         RestoreTrafficPark(data.TrafficPark.Stamps);
         // And the eco card of the collection yard, so that the raccoon cub knows whether he is owned.
         RestoreRecycling(data.Recycling);
+        // And the clockmaker's card, so that the cuckoo knows whether she is owned.
+        RestoreClockTower(data.ClockTower);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

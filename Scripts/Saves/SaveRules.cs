@@ -52,6 +52,7 @@ internal static class SaveRules
         ("ship and the turtle island", OutlandRules.HasInvalidShip),
         ("traffic park and its licence", OutlandRules.HasInvalidTrafficPark),
         ("collection yard and its eco card", OutlandRules.HasInvalidRecycling),
+        ("clock plaza and its card", OutlandRules.HasInvalidClockTower),
         ("time of day", HasInvalidDay),
         ("decorations and the mayor's shop", HasInvalidDecorations),
         ("glass lamps and the lamp maker's shop", HasInvalidLamps),
@@ -120,6 +121,9 @@ internal static class SaveRules
         || data.Recycling is null
         || data.Recycling.Cleared is null
         || data.Recycling.FirstTry is null
+        || data.ClockTower is null
+        || data.ClockTower.Stamps is null
+        || data.ClockTower.Fixed is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>

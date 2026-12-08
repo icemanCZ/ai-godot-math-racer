@@ -743,6 +743,22 @@ internal sealed class RecyclerRole : ActorRole
 }
 
 /// <summary>
+/// The cat clockmaker beside the way in of the clock plaza (<c>docs/CLOCK_TOWER_PLAN.md</c>). Talking to him shows the
+/// clockmaker's card with a stamp for every lesson and a green check mark that starts it; he asks no question.
+/// </summary>
+internal sealed class ClockmakerRole : ActorRole
+{
+    public override string Icon => "clock";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.ClockmakerHint();
+
+    public override void Open(Game game, Character actor) => game.OpenClockmaker(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

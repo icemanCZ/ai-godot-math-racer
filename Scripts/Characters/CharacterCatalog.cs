@@ -259,6 +259,18 @@ internal static class CharacterCatalog
             "8f9196"
         );
 
+    /// <summary>
+    /// The cat clockmaker beside the way in of the clock plaza (<see cref="ActorIds.Clockmaker"/>), who teaches the hours
+    /// of the clock and gives out a clockmaker's card (<c>docs/CLOCK_TOWER_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Clockmaker { get; } =
+        new(
+            "Kocour hodinář Tobiáš",
+            "Ahoj! Já jsem hodinář Tobiáš. Hodiny na mé věži stojí a kukačka se bojí vykouknout. Naučíš se se mnou hodiny, aby zase šly?",
+            1,
+            "e0a05a"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

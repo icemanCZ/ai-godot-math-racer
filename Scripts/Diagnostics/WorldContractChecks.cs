@@ -440,6 +440,29 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the collection yard (<c>docs/CLOCK_TOWER_PLAN.md</c>): the clock plaza beside a road, its four
+    /// stopped clocks by the roads with the hours they show, and the cat clockmaker.
+    /// </summary>
+    internal static string ClockFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.clock.txt");
+
+    internal static List<string> ClockLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.ClockPlace is not { } site)
+        {
+            lines.Add($"clock plaza none {world.ClockPlanNote}");
+            return lines;
+        }
+        lines.Add($"clock plaza road {P(site.Road)} inward {P(site.Inward)} {world.ClockPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        for (int i = 0; i < site.Clocks.Length; i++)
+            lines.Add($"stopped clock {i} hour {site.Hours[i]} {P(site.Clocks[i])} face {P(site.Faces[i])}");
+        if (world.Clockmaker is { } cat)
+            lines.Add($"clockmaker {world.ActorId(cat)} {cat.DisplayName} {P(cat.Position)}");
+        return lines;
+    }
+
     internal static List<string> Lines(World world)
     {
         var lines = new List<string> { $"seed {Settings.Seed}" };
@@ -576,6 +599,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.ShipFileFor(Settings.Seed), WorldFingerprint.ShipLines(world)),
                     (WorldFingerprint.TrafficParkFileFor(Settings.Seed), WorldFingerprint.TrafficParkLines(world)),
                     (WorldFingerprint.RecyclingFileFor(Settings.Seed), WorldFingerprint.RecyclingLines(world)),
+                    (WorldFingerprint.ClockFileFor(Settings.Seed), WorldFingerprint.ClockLines(world)),
                 }
             )
             {
@@ -674,6 +698,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No collection yard fingerprint for seed {Settings.Seed}: {recyclingPath}"
                 );
+            string clockPath = WorldFingerprint.ClockFileFor(Settings.Seed);
+            if (!File.Exists(clockPath))
+                throw new InvalidOperationException(
+                    $"No clock plaza fingerprint for seed {Settings.Seed}: {clockPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -691,6 +720,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(shipPath))
                 .Concat(File.ReadAllLines(trafficParkPath))
                 .Concat(File.ReadAllLines(recyclingPath))
+                .Concat(File.ReadAllLines(clockPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -710,6 +740,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.ShipLines(world))
                 .Concat(WorldFingerprint.TrafficParkLines(world))
                 .Concat(WorldFingerprint.RecyclingLines(world))
+                .Concat(WorldFingerprint.ClockLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

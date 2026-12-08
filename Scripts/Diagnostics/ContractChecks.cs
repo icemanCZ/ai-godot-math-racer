@@ -83,6 +83,7 @@ public partial class ContractChecks : Node
         ("ShipStatus", 42),
         ("TrafficParkStatus", 43),
         ("RecyclingStatus", 44),
+        ("ClockStatus", 45),
     };
 
     public override void _Ready()
@@ -159,7 +160,8 @@ public partial class ContractChecks : Node
                 && ActorIds.Engineer == 85
                 && ActorIds.Captain == 86
                 && ActorIds.TrafficWarden == 87
-                && ActorIds.Recycler == 88,
+                && ActorIds.Recycler == 88
+                && ActorIds.Clockmaker == 89,
             "the actor ID ranges are the ones saved games use"
         );
 
@@ -206,6 +208,7 @@ public partial class ContractChecks : Node
                 : World.IsCaptain(id) ? nameof(CaptainRole)
                 : World.IsTrafficWarden(id) ? nameof(TrafficWardenRole)
                 : World.IsRecycler(id) ? nameof(RecyclerRole)
+                : World.IsClockmaker(id) ? nameof(ClockmakerRole)
                 : "(no actor may have this ID)";
             Check(actor.Role.GetType().Name == expected, $"ID {id} ({actor.DisplayName}) is a {expected}");
             if (actor.Role is HouseResidentRole house)
@@ -359,6 +362,7 @@ public partial class ContractChecks : Node
             "Valley/World.Ship.cs",
             "Valley/World.TrafficPark.cs",
             "Valley/World.Recycling.cs",
+            "Valley/World.ClockTower.cs",
             "Valley/World.Fireflies.cs",
             "Valley/World.Hunter.cs",
             "Valley/World.Outland.cs",

@@ -153,6 +153,7 @@ public partial class GameUi : CanvasLayer
         SetupRally();
         SetupTrafficPark();
         SetupRecycling();
+        SetupClockTower();
         SetupFireflies();
         SetupHunt();
         SetupPost();

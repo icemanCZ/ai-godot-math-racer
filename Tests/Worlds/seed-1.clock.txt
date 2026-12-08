@@ -1,0 +1,8 @@
+seed 1
+clock plaza road -719.29 17.34 -671.03 inward -0.84 0.00 -0.55 slope 2.5
+middle -747.69 17.34 -689.73 talk -720.01 17.34 -680.48
+stopped clock 0 hour 11 -801.83 25.52 -255.66 face 1.00 -0.00 0.05
+stopped clock 1 hour 2 -794.52 27.68 -411.60 face 1.00 -0.00 0.07
+stopped clock 2 hour 1 -558.93 23.97 -800.25 face 0.34 -0.00 0.94
+stopped clock 3 hour 5 -441.13 30.17 -827.64 face 0.13 -0.00 0.99
+clockmaker 89 Kocour hodinář Tobiáš -720.01 17.60 -680.48

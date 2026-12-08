@@ -881,6 +881,52 @@ Checked by `recycling-checks`; `run.ps1 -Capture` shows it with the views `recyc
 `recycling-close`, `recycling-panel`, `recycling-pile`, `recycling-tip`, `recycling-wrong` and `recycling-mixed`
 (`RecyclingCaptures`).
 
+### `ClockTower`, `ClockLesson`, `ClockPlans`, `World.ClockTower` and `Game.ClockTower`
+
+The clock plaza of the cat clockmaker (`docs/CLOCK_TOWER_PLAN.md`), a third task beyond the old valley without a
+question: the child learns the clock, the hours and the parts of a day, with nothing to read. The car is the hour
+hand: a round plaza has a one-way ring driven clockwise with a pad before each of twelve stones with the numbers and
+their dots (the six is the arch over the way in), and a golden hand on the lawn points from the tower at the car.
+`World.PlanClockTower` runs after the collection yard with a random generator of its own (`ClockSeed`): it tries places
+every 8 m along the roads beyond the old valley, nearest the village first, and takes the first where the plaza fits
+(`ClockTowerFits`, 70 m from the traffic park and the yard), with passes of ever steeper ground that run only when the
+strict one found nothing; `PlanStoppedClocks` puts four stopped clocks on posts by the roads, 100 to 600 m away and
+apart, with a looser pass. `ClockSite` is the frame, mirrored as seen from above like the other sites
+(`docs/LESSONS.md`): the three lies on -X, so `ClockPlans.OnCircle` takes `(-sin a, cos a)` and `ClockPlans.Yaw` turns
+the models. `InClockZone` leaves the plants of the plaza unbuilt; `Tests/Worlds/seed-N.clock.txt` holds the place, the
+stopped clocks with their hours and the cat, and no older fingerprint changed.
+
+`ClockPlans` holds the plan (radii, pads, the angle of an hour, which way is clockwise), the seven lessons
+(`ClockLessonKind`), the six scenes of the kitten's day (`DayScene`, `DayActivity`), the hours each lesson draws, the
+coins and the mapping between an hour of the whole day and `Weather.Clock` (`ValleyClock`, `HourOfValley`, `Hour24`).
+`ClockTower` builds the paint of the dial, the gold pads, the hedge (a `MultiMesh`), the stones with their lamps, the
+arch, the tower with four dials, a sky window over each (a disc with the sun and the moon turned to an hour of the
+whole day) and the cuckoo's door, the workshop with the clocks set going, the hands on the lawn and the flag; the
+cuckoo, the knock and the tick are generated per instance (`ClockModels`). `StoppedClocks` are the posts by the roads.
+`ClockLesson` (scene-free, in `Tasks`) is one lesson or the setting of the valley's time: it is told where the car is
+in the plaza's frame and which way it faces, counts the numbers of the round, decides a stop on a pad (at most once
+per drive), takes a stopped clock when the car stands by its post and returns `ClockEvent`s. `Game.ClockTower` (system
+`clock tower`) turns them into the cat's words, the cuckoo's calls (again after a wrong stop or 16 s of nothing in the
+lesson of listening), the knocks, the coins and the stamps; it points the hands of the tower at the car's hour, or at
+the hour to read, or at the valley's time once the card is full; turns the sky window to a scene's hour; and in the
+big day sets `Weather.SetClock` to each scene's hour, and to seven in the morning at the end. The stopped clocks ride
+on the trailer as a load of their own (`Trailer.SetCargo`, not saved), led by a `RecyclingTrip` named `ClockTrip`;
+`ClockUsesTrailer` keeps the raccoon, the stork and the idle trailer away meanwhile, and a lesson ends when a trailer
+trip, a delivery, a run of the raccoon or a lesson of the stork begins.
+
+Kocour hodinář Tobiáš (`ClockmakerRole`, `ActorIds.Clockmaker` 89, left out of the postcard stops and the driving
+courses) opens the panel `GameState.ClockStatus` 45 (`GameUi.ClockPanel`: the card of seven pictures with their
+stamps, a green check mark under each open lesson, `UiIntent.ClockLesson`; with a full card the sun and the moon,
+`UiIntent.ClockSetTime`, set the valley's hour: the sun from six in the morning to five in the afternoon, the moon from
+six in the evening to five in the morning). The corner panel (`GameUi.ClockHud`, `ClockPicture`) shows the lesson's
+picture, what is wanted now (a number with its dots, a dial, the cuckoo, a scene of the day, the clock on the
+trailer), a ring per hour and a note. The seventh stamp brings the cuckoo Kukulka (`CollectorPetKind.Cuckoo`). Saved as
+`SaveData.ClockTower` (`Stamps`, `Fixed`; rule `HasInvalidClockTower`: seven stamps in order, a clock going only after
+the first five stamps, the stamp of the stopped clocks exactly when all four go, the panel only at the cat); a lesson
+under way is not saved. Checked by `clock-checks`; `run.ps1 -Capture` shows it with the views `clock`, `clock-full`,
+`clock-night`, `clock-close`, `clock-panel`, `clock-round`, `clock-hand`, `clock-day` and `clock-stopped`
+(`ClockCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

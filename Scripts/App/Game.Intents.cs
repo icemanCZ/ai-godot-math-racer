@@ -202,6 +202,12 @@ public partial class Game
             case UiIntent.RecyclingCleanup:
                 BeginRecyclingCleanup();
                 break;
+            case UiIntent.ClockLesson lesson:
+                BeginClockLesson(lesson.Lesson);
+                break;
+            case UiIntent.ClockSetTime setTime:
+                BeginClockSetTime(setTime.Night);
+                break;
             case UiIntent.RallyStart start:
                 BeginRallyStage(start.Stage);
                 break;

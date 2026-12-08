@@ -902,6 +902,8 @@ public partial class Game
             TrafficCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("recycling"))
             RecyclingCaptures.Stage(this, world, vehicle, view);
+        if (view.StartsWith("clock"))
+            ClockCaptures.Stage(this, world, vehicle, view);
         if (view == "log-yard" && world.LogYard is { } logYard)
             vehicle.SetPose(world.Ground.At(logYard.Position.X, logYard.Position.Z, .15f), 0);
         if (view is "beaver" or "load-question" && world.Beaver != null)

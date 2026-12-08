@@ -169,6 +169,12 @@ internal abstract record UiIntent
     /// <summary>The check mark of the big clean-up: the mixed bag goes onto the trailer.</summary>
     internal sealed record RecyclingCleanup : UiIntent;
 
+    /// <summary>A green check mark of the clockmaker's card: the lesson begins in the way in of the clock plaza.</summary>
+    internal sealed record ClockLesson(int Lesson) : UiIntent;
+
+    /// <summary>The sun or the moon under a full card: the car sets the valley's time at the ring.</summary>
+    internal sealed record ClockSetTime(bool Night) : UiIntent;
+
     // The ferrywoman's rally: a stage waits for the car at its start arch.
     internal sealed record RallyStart(int Stage) : UiIntent;
 

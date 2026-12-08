@@ -97,6 +97,7 @@ internal static class OutlandTexts
     // GameUi.Balloon and Game.Balloon
     public const string SignBalloons = "BALÓNY";
     public const string SignTrafficPark = "DOPRAVNÍ HŘIŠTĚ";
+    public const string SignClockTower = "HODINOVÉ NÁMĚSTÍ";
     public const string BalloonHint = "Balonářka Amálka";
     public const string BalloonFirst =
         "Chceš se proletět? Plynem zapneš hořák a balón stoupá, couváním pustíš vzduch a balón klesá."
@@ -637,4 +638,193 @@ internal static class OutlandTexts
 
     /// <summary>The colour of a kind's container, for a grown-up reading the panel.</summary>
     public static string RecyclingColumnSpoken(string name, int stamps) => $"{name}: {stamps} ze dvou razítek.";
+
+    // GameUi.ClockTower and Game.ClockTower
+    public const string ClockmakerHint = "Kocour hodinář Tobiáš";
+    public const string ClockWanted = "Zmáčkni zelenou fajfku a pojedeme na první lekci.";
+    public const string ClockAgain = "Vítej zpátky na náměstí! Kterou lekci pojedeme?";
+    public const string ClockAllStamps =
+        "Hodinářský list je plný a hodiny na věži zase jdou! Lekce můžeš kdykoli zopakovat. A dole si můžeš nastavit čas celého údolí: sluníčkem den, měsícem večer a noc.";
+    public const string ClockBusy = "Teď vezeš něco jiného. Až to dovezeš, přijeď za mnou.";
+    public const string ClockUnderWay = "Lekce běží! Jen jeď.";
+    public const string ClockRoundDone =
+        "Takhle jdou hodiny, pořád dokola od jedničky do dvanáctky. Tomu se říká ve směru hodinových ručiček.";
+    public const string ClockWrongWay = "Pozor, hodiny jdou jen jedním směrem! Otoč se a jeď po bílých šipkách.";
+    public const string ClockAskRead =
+        "Kolik je hodin? Podívej se na věž, kam ukazuje malá ručička, a ukaž mi to autem.";
+    public const string ClockAskListen = "Poslouchej kukačku a počítej. Kolikrát zakuká, tolik je hodin!";
+    public const string ClockAgainListen = "Poslouchej ještě jednou.";
+    public const string ClockLoaded = "Tyhle hodiny se zastavily. Naložím ti je. Odvez je ke mně na náměstí!";
+    public const string ClockCarry =
+        "Podívej se, kam ukazuje malá ručička na hodinách na přívěsu, a zastav u toho čísla.";
+    public const string ClockNextClock = "Šipky tě dovedou k dalším zastaveným hodinám.";
+    public const string ClockAbandoned = "Lekce skončila, protože jsi odjel z náměstí. Přijeď zase!";
+    public const string ClockStopped = "Lekce skončila. Hodiny na přívěsu jsou zase u cesty, přijeď pro ně jindy.";
+    public const string ClockRepeated = "Lekce je zopakovaná!";
+    public const string ClockRepeatedSpoken = "Výborně, zase o kousek líp!";
+    public const string ClockBigDayAgain = "Velký den je za námi, ale bylo moc chyb. Zkus ho ještě jednou!";
+    public const string ClockMorningAgain = "A ráno je zase den.";
+    public const string ClockCardSpoken =
+        "Hurá! Hodiny na věži zase jdou a ukazují, kolik je v údolí hodin. A kukačka Kukulka s tebou poletí všude!";
+    public const string ClockSetTimeIntro = "Zastav u hodiny, na kterou chceš údolí nastavit.";
+    public const string ClockSetDaySpoken = "Den se sluníčkem.";
+    public const string ClockSetNightSpoken = "Večer a noc s měsícem.";
+    public const string ClockNoteRound = "Jeď dokola po bílých šipkách.";
+    public const string ClockNoteListen = "Poslouchej kukačku.";
+    public const string ClockNoteFetch = "Šipky vedou k zastaveným hodinám.";
+    public const string ClockNoteRead = "Kam ukazuje malá ručička?";
+
+    /// <summary>The names of the seven lessons, in the order of <c>ClockLessonKind</c>.</summary>
+    public static string ClockLessonName(int lesson) =>
+        lesson switch
+        {
+            0 => "Dokola",
+            1 => "Malá ručička",
+            2 => "Kolik je hodin",
+            3 => "Poslouchej kukačku",
+            4 => "Můj den",
+            5 => "Zastavené hodiny",
+            _ => "Velký den",
+        };
+
+    /// <summary>What the cat says when a lesson begins.</summary>
+    public static string ClockIntro(int lesson) =>
+        lesson switch
+        {
+            0 =>
+                "Jeď po okruhu dokola, jako jdou ručičky hodin. Každé číslo, kolem kterého projedeš, se rozsvítí a já ho řeknu nahlas.",
+            1 =>
+                "Teď jsi malá ručička ty! Zlatá ručička na trávě jede s tvým autem. Malá ručička ukazuje, kolik je hodin. Zastav u čísla, které řeknu.",
+            2 => "Teď budou hodiny na věži ukazovat samy a ty je přečteš.",
+            3 => "Kukačka ti řekne, kolik je hodin.",
+            4 => "Ukážu ti den koťátka Tomíka. Na věži uvidíš, jestli svítí sluníčko, nebo měsíc.",
+            5 =>
+                "Po údolí stojí čtvery hodiny, které se zastavily. Šipky tě dovedou k nejbližším. Zastav u nich a já ti je naložím na přívěs.",
+            _ =>
+                "Velký den! Tentokrát ti nebudu pomáhat a obloha nad celým údolím půjde s námi. Poslouchej, co Tomík dělá, a nastav hodiny.",
+        };
+
+    private static readonly string[] Cardinals =
+    {
+        "dvanáct",
+        "jedna",
+        "dvě",
+        "tři",
+        "čtyři",
+        "pět",
+        "šest",
+        "sedm",
+        "osm",
+        "devět",
+        "deset",
+        "jedenáct",
+        "dvanáct",
+    };
+
+    private static readonly string[] NumberNames =
+    {
+        "dvanáctka",
+        "jednička",
+        "dvojka",
+        "trojka",
+        "čtyřka",
+        "pětka",
+        "šestka",
+        "sedmička",
+        "osmička",
+        "devítka",
+        "desítka",
+        "jedenáctka",
+        "dvanáctka",
+    };
+
+    /// <summary>A number counted aloud in the round: "sedm".</summary>
+    public static string ClockCount(int hour) => Cardinals[hour % 12];
+
+    /// <summary>The hours as they are set: "jednu hodinu", "tři hodiny", "sedm hodin".</summary>
+    private static string HoursToSet(int hour) =>
+        hour switch
+        {
+            1 => "jednu hodinu",
+            >= 2 and <= 4 => $"{Cardinals[hour]} hodiny",
+            _ => $"{Cardinals[hour % 12]} hodin",
+        };
+
+    /// <summary>The hours as they are: "je jedna hodina", "jsou tři hodiny", "je sedm hodin".</summary>
+    private static string HoursAre(int hour) =>
+        hour switch
+        {
+            1 => "je jedna hodina",
+            >= 2 and <= 4 => $"jsou {Cardinals[hour]} hodiny",
+            _ => $"je {Cardinals[hour % 12]} hodin",
+        };
+
+    /// <summary>The cat asks for an hour: "Nastav tři hodiny."</summary>
+    public static string ClockAsk(int hour) => $"Nastav {HoursToSet(hour)}.";
+
+    /// <summary>The cuckoo called the hour that was wanted.</summary>
+    public static string ClockRight(int hour) => $"Výborně, {HoursAre(hour)}!";
+
+    /// <summary>The car stopped at another hour; what the lesson says to look at.</summary>
+    public static string ClockWrong(int lesson, int hour, int wanted) =>
+        $"Tady je {NumberNames[hour % 12]}. "
+        + lesson switch
+        {
+            1 or 4 => $"My hledáme {Accusative(wanted)}. Jeď dál dokola.",
+            2 => "Podívej se na věž, kam ukazuje malá ručička.",
+            3 => "Poslouchej ještě jednou a počítej.",
+            5 => "Podívej se, kam ukazuje malá ručička na hodinách na přívěsu.",
+            _ => "To není ono, zkus to znovu.",
+        };
+
+    private static string Accusative(int hour) =>
+        NumberNames[hour % 12] is var name && name.EndsWith("a") ? name[..^1] + "u" : NumberNames[hour % 12];
+
+    /// <summary>A scene of the day of Tomík, said with its hour (the order of <c>DayActivity</c>).</summary>
+    public static string ClockScene(int activity) =>
+        activity switch
+        {
+            0 => "Ráno v sedm se Tomík probudí a vstává.",
+            1 => "V osm ráno začíná škola.",
+            2 => "Ve dvanáct je poledne, sluníčko je nejvýš a je oběd.",
+            3 => "Ve tři odpoledne si Tomík hraje venku s míčem.",
+            4 => "V šest večer je večeře.",
+            _ => "V osm večer jde Tomík spát. Dobrou noc!",
+        };
+
+    /// <summary>A stopped clock goes again; how many are still by the roads.</summary>
+    public static string ClockFixed(int left) =>
+        left == 0 ? "Tik ťak! Hodiny zase jdou." : $"Tik ťak! Hodiny zase jdou. {ClockNextClock}";
+
+    public static string ClockFixedFlash(int coins) => coins > 0 ? $"Hodiny zase jdou!  +{coins}" : "Hodiny zase jdou!";
+
+    public static string ClockStamp(int lesson, int coins) =>
+        $"Razítko do hodinářského listu: {ClockLessonName(lesson)}!  +{coins}";
+
+    public static string ClockStampSpoken(int lesson) =>
+        $"Výborně! Lekce {ClockLessonName(lesson)} je hotová a máš razítko.";
+
+    public static string ClockCard(int coins) => $"Hodinářský list je plný!  +{coins}";
+
+    /// <summary>The green check mark under a stamp, read aloud.</summary>
+    public static string ClockLessonSpoken(int lesson, bool stamped) =>
+        stamped ? $"{ClockLessonName(lesson)}. Razítko už máš, můžeš ji zopakovat." : $"{ClockLessonName(lesson)}.";
+
+    /// <summary>The valley's day is set to an hour of the whole day: "V údolí je teď sedm hodin večer."</summary>
+    public static string ClockTimeSet(int hour24)
+    {
+        int hour = hour24 % 12 == 0 ? 12 : hour24 % 12;
+        string part = hour24 switch
+        {
+            0 => "o půlnoci",
+            12 => "v poledne",
+            >= 5 and <= 9 => "ráno",
+            10 or 11 => "dopoledne",
+            >= 13 and <= 17 => "odpoledne",
+            >= 18 and <= 21 => "večer",
+            _ => "v noci",
+        };
+        string are = HoursAre(hour);
+        return $"V údolí {are} {part}.";
+    }
 }

@@ -31,6 +31,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`SHIP_PLAN.md`](SHIP_PLAN.md) – loď Albatros a Želví ostrov: hotovo.
 - [`TRAFFIC_PARK_PLAN.md`](TRAFFIC_PARK_PLAN.md) – dopravní hřiště čápa strážníka Kamila: hotovo.
 - [`RECYCLING_PLAN.md`](RECYCLING_PLAN.md) – sběrný dvůr mývala popeláře Metoděje: hotovo.
+- [`CLOCK_TOWER_PLAN.md`](CLOCK_TOWER_PLAN.md) – hodinové náměstí kocoura hodináře Tobiáše: hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

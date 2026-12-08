@@ -398,6 +398,29 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The clock plaza: a stamp for each lesson, each only after the one before it, a stopped clock going again only
+    /// once the five lessons before the stopped clocks have their stamps, the stamp of the stopped clocks exactly when
+    /// all four go, the cat's panel only beside him, and no question of his, for he asks none.
+    /// </summary>
+    internal static bool HasInvalidClockTower(SaveData data)
+    {
+        var save = data.ClockTower;
+        var stamps = save.Stamps;
+        var going = save.Fixed;
+        int stopped = (int)ClockLessonKind.Stopped;
+        if (
+            stamps.Length != ClockPlans.Lessons
+            || going.Length != ClockPlans.Clocks
+            || Enumerable.Range(1, ClockPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || going.Any(clock => clock) && !stamps.Take(stopped).All(stamp => stamp)
+            || stamps[stopped] != going.All(clock => clock)
+            || (data.State == GameState.ClockStatus && !World.IsClockmaker(data.Nearby))
+        )
+            return true;
+        return World.IsClockmaker(data.Nearby) && data.State is not (GameState.Exploring or GameState.ClockStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

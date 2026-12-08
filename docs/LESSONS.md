@@ -102,6 +102,16 @@ Czech signs were drawn (2026-12-07), and nobody saw it in the captures from far 
 `PrismMesh` (`TrafficSigns.Triangle`); its box is centred a quarter of the corner radius above the triangle's middle.
 Look at a new sign from in front, in a capture made for it (`traffic-signs`), before calling it done.
 
+### The frame of a site is mirrored as seen from above
+
+The frames of `TrafficParkSite`, `RecyclingSite` and `ClockSite` have +Y (along) from the road into the place and +X
+(across) `Up × Inward`. Drawn on paper with X to the right and Y up they are mirrored: driving along +Y, the right
+hand is towards -X. The clock plaza's dial was first laid out with `(sin a, cos a)`, which put the three on +X, and
+the numbers ran anticlockwise as seen from above (2026-12-08); it was found only by asking which hand the three is on
+when one drives in. A ring, a dial or anything with a handedness takes the angle with `(-sin a, cos a)`
+(`ClockPlans.OnCircle`) and turns models by `ClockPlans.Yaw`; `clock-checks` tests that the three is on the right hand
+of a car coming in at the six.
+
 ## Saves
 
 ### A save the game wrote can still be refused

@@ -122,6 +122,20 @@ public sealed class SaveData
 
     /// <summary>The eco card of the collection yard (<c>docs/RECYCLING_PLAN.md</c>).</summary>
     public RecyclingSave Recycling { get; set; } = new();
+
+    /// <summary>The clockmaker's card of the clock plaza and the clocks set going (<c>docs/CLOCK_TOWER_PLAN.md</c>).</summary>
+    public ClockTowerSave ClockTower { get; set; } = new();
+}
+
+/// <summary>
+/// The clock plaza of the cat clockmaker: a stamp of the card for each of its <see cref="Buildings.ClockPlans.Lessons"/>
+/// lessons, in their order, and which of the <see cref="Buildings.ClockPlans.Clocks"/> stopped clocks by the roads go
+/// again. A save from before the plaza has none. A lesson under way is not saved.
+/// </summary>
+public sealed class ClockTowerSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.ClockPlans.Lessons];
+    public bool[] Fixed { get; set; } = new bool[Buildings.ClockPlans.Clocks];
 }
 
 /// <summary>

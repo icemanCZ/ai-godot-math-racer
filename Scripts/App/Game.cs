@@ -64,6 +64,7 @@ public enum GameState
     ShipStatus = 42,
     TrafficParkStatus = 43,
     RecyclingStatus = 44,
+    ClockStatus = 45,
 }
 
 public partial class Game : Node3D

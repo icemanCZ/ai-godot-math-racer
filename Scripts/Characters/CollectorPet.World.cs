@@ -127,6 +127,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Raccoon:
                 BuildRaccoonCub();
                 break;
+            case CollectorPetKind.Cuckoo:
+                BuildCuckoo();
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;
@@ -830,6 +833,31 @@ internal sealed partial class CollectorPet
             );
             ring.RotationDegrees = new(-35, 0, 0);
         }
+    }
+
+    private void BuildCuckoo()
+    {
+        // The cuckoo of the clock tower: a small grey bird with a barred white breast, yellow eyes and beak, a long tail
+        // and, as the clockmaker's pet, a tiny golden pocket watch on its breast; it sits on a little perch.
+        const string grey = "7d8088";
+        Art.Ball(model, new(0, .55f, 0), new(.24f, .24f, .32f), grey);
+        Art.Ball(model, new(0, .5f, .1f), new(.19f, .19f, .24f), "f2efe6");
+        for (int i = 0; i < 3; i++)
+            Art.Block(model, new(0, .42f + i * .06f, .32f), new(.18f, .015f, .03f), "5a5d66");
+        Art.Ball(model, new(0, .82f, .14f), new(.17f, .17f, .17f), grey);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Art.Ball(model, new(side * .09f, .86f, .27f), Vector3.One * .045f, "f2c23a");
+            Art.Ball(model, new(side * .095f, .86f, .3f), Vector3.One * .022f, "1f1d1a");
+            Ball(new(side * .2f, .56f, -.04f), new(.1f, .3f, .46f), "5a5d66");
+            Foot(new(side * .07f, .2f, .06f), .1f, .08f, "e8b83a", side);
+        }
+        Art.Block(model, new(0, .81f, .36f), new(.05f, .045f, .14f), "e8b83a");
+        var tail = Art.Block(model, new(0, .5f, -.42f), new(.11f, .04f, .4f), "4a4d55");
+        tail.RotationDegrees = new Vector3(-15, 0, 0);
+        var watch = Art.Cylinder(model, new(0, .55f, .34f), .07f, .07f, .02f, "e6b43c");
+        watch.RotationDegrees = new Vector3(80, 0, 0);
+        Art.Log(model, new(0, .14f, 0), Vector3.Right, .05f, .7f, "7a5536");
     }
 
     private void BuildCastleGhost()

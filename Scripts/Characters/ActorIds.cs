@@ -132,6 +132,9 @@ internal static class ActorIds
     /// <summary>The raccoon dustman at the gate of the collection yard, who teaches which container each waste goes in.</summary>
     public const int Recycler = TrafficWarden + 1;
 
+    /// <summary>The cat clockmaker beside the way in of the clock plaza, who teaches the hours of the clock.</summary>
+    public const int Clockmaker = Recycler + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Recycler;
+    public const int Last = Clockmaker;
 }

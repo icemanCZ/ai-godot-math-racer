@@ -95,6 +95,9 @@ internal enum CollectorPetKind
 
     // The raccoon dustman's cub, Šustík: owned once the eco card of the collection yard has every stamp and the cup.
     Raccoon,
+
+    // The cat clockmaker's cuckoo, Kukulka: owned once the clockmaker's card of the clock plaza has every stamp.
+    Cuckoo,
 }
 
 internal sealed partial class CollectorPet : Node3D
