@@ -135,6 +135,9 @@ internal static class ActorIds
     /// <summary>The cat clockmaker beside the way in of the clock plaza, who teaches the hours of the clock.</summary>
     public const int Clockmaker = Recycler + 1;
 
+    /// <summary>The St. Bernard rescuer beside the gate of the rescue station, who teaches how to call for help.</summary>
+    public const int Rescuer = Clockmaker + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Clockmaker;
+    public const int Last = Rescuer;
 }

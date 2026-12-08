@@ -46,7 +46,8 @@ public partial class Game
     private bool ClockUsesTrailer => clockLesson?.Kind == ClockLessonKind.Stopped;
 
     /// <summary>The cat's lessons are free: no trailer trip, delivery, run of the raccoon or lesson of the stork is on.</summary>
-    private bool ClockFree => Haul == null && Delivery == null && recyclingRun == null && trafficLesson == null;
+    private bool ClockFree =>
+        Haul == null && Delivery == null && recyclingRun == null && trafficLesson == null && !RescueUsesTrailer;
 
     /// <summary>The cat shows his mark while the card is not full and no lesson is under way.</summary>
     private bool ClockmakerAwaits => ClockWanted && clockLesson == null && ClockFree && !ClockCardFull;

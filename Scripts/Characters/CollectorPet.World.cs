@@ -130,6 +130,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Cuckoo:
                 BuildCuckoo();
                 break;
+            case CollectorPetKind.Dalmatian:
+                BuildDalmatian();
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;
@@ -858,6 +861,42 @@ internal sealed partial class CollectorPet
         var watch = Art.Cylinder(model, new(0, .55f, .34f), .07f, .07f, .02f, "e6b43c");
         watch.RotationDegrees = new Vector3(80, 0, 0);
         Art.Log(model, new(0, .14f, 0), Vector3.Right, .05f, .7f, "7a5536");
+    }
+
+    private void BuildDalmatian()
+    {
+        // A white dalmatian puppy with black spots sitting up, as the dogs that once ran before the fire carts: black
+        // floppy ears, a pink tongue, a little red collar with a golden tag and a thin tail.
+        const string white = "fbfbf7",
+            spot = "1d1a1a";
+        Ball(new(0, .44f, -.06f), new(.42f, .5f, .5f), white);
+        Ball(new(0, .96f, .06f), new(.4f, .38f, .38f), white);
+        Ball(new(0, .86f, .3f), new(.2f, .15f, .16f), white);
+        Ball(new(0, .9f, .39f), new(.08f, .06f, .05f), spot);
+        Ball(new(0, .78f, .36f), new(.06f, .07f, .03f), "f08a8a");
+        foreach (
+            var (x, y, z, r) in new[]
+            {
+                (.2f, .5f, .1f, .07f),
+                (-.18f, .36f, .02f, .08f),
+                (.1f, .3f, -.28f, .07f),
+                (-.12f, 1.08f, .12f, .06f),
+                (.16f, .6f, -.2f, .06f),
+                (-.22f, .62f, -.1f, .05f),
+            }
+        )
+            Ball(new(x, y, z), new(r, r, r * .6f), spot);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Ball(new(side * .2f, 1, .02f), new(.11f, .24f, .08f), spot).RotationDegrees = new(0, 0, side * 24);
+            Foot(new(side * .14f, .22f, .12f), .22f, .11f, white, side);
+            Ball(new(side * .2f, .18f, -.12f), new(.16f, .14f, .26f), white);
+        }
+        Ball(new(0, .68f, .2f), new(.22f, .06f, .2f), "d8352a");
+        Ball(new(0, .63f, .3f), new(.05f, .05f, .03f), "f2c23a");
+        var tail = Ball(new(.06f, .22f, -.42f), new(.05f, .05f, .26f), white);
+        tail.RotationDegrees = new(-30, 20, 0);
+        Eyes(.1f, .98f, .25f);
     }
 
     private void BuildCastleGhost()

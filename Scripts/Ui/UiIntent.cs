@@ -175,6 +175,21 @@ internal abstract record UiIntent
     /// <summary>The sun or the moon under a full card: the car sets the valley's time at the ring.</summary>
     internal sealed record ClockSetTime(bool Night) : UiIntent;
 
+    /// <summary>A green check mark of the little rescuer's card: the lesson begins at the station.</summary>
+    internal sealed record RescueLesson(int Lesson) : UiIntent;
+
+    /// <summary>A key of the rescue station's phone.</summary>
+    internal sealed record RescueKey(int Digit) : UiIntent;
+
+    /// <summary>The green handset of the phone: the number dialled is called.</summary>
+    internal sealed record RescueDial : UiIntent;
+
+    /// <summary>The red handset of the phone: the number dialled is wiped, or with none the phone is put down.</summary>
+    internal sealed record RescueClear : UiIntent;
+
+    /// <summary>The beacon of a full card goes onto the car or comes off it.</summary>
+    internal sealed record RescueBeacon : UiIntent;
+
     // The ferrywoman's rally: a stage waits for the car at its start arch.
     internal sealed record RallyStart(int Stage) : UiIntent;
 

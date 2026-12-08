@@ -927,6 +927,66 @@ under way is not saved. Checked by `clock-checks`; `run.ps1 -Capture` shows it w
 `clock-night`, `clock-close`, `clock-panel`, `clock-round`, `clock-hand`, `clock-day` and `clock-stopped`
 (`ClockCaptures`).
 
+### `RescueStation`, `RescueLesson`, `RescuePlans`, `World.Rescue` and `Game.Rescue`
+
+The rescue station of the St. Bernard (`docs/RESCUE_PLAN.md`), a fourth task beyond the old valley without a question:
+the child learns the emergency numbers (150 the fire brigade, 155 the ambulance, 158 the police, 112 for everything),
+which service helps when, to tell where a place is by what is seen there and to drive carefully with someone hurt, with
+nothing to read but the numbers. `World.PlanRescueStation` runs after the clock plaza with a random generator of its
+own (`RescueSeed`): it tries places beside the roads beyond the old valley, nearest the village first, and takes the
+first where the yard fits (`RescueStationFits`, 70 m from the traffic park, the collection yard and the clock plaza),
+with passes of steeper ground that run only when the strict one found nothing; `PlanRescueSpots` puts eight places on
+the verges, 100 to 700 m away and apart (looser passes after the first), each with a hydrant 12 m along its road.
+`RescueSite` is the frame (X across, Y inward from the road), mirrored as seen from above like the other sites; the
+fire brigade's garage is on +X. `World.RescueLandmarkPoint` is a point on the verge of the road a wonder of the valley
+is seen from, where a caller by a wonder waits and where a lost young one's mother waits at home. `InRescueZone` leaves
+the plants of the yard unbuilt; `Tests/Worlds/seed-N.rescue.txt` holds the place, the eight places with their hydrants
+and the St. Bernard, and no older fingerprint changed.
+
+`RescuePlans` holds the services (`RescueService`, their numbers, colours, `Reaches` and `ServiceOf`), the plan of the
+yard (the fence, the gate, three garages with their pads, the infirmary, the hydrant, the tower of 112), the driving
+(a stop, the reach, the water, what a rough drive is, when the arrows come), the seven lessons (`RescueLessonKind`),
+their calls drawn from a seed (`Calls`, `RescueCall`: a service, a place by a road or a wonder, the animal, the
+strength of a fire, the home of a lost young one, a call for 112 alone) and the coins. `RescueStation` builds the
+paint, the gold pads, the fence, the building with three garages whose doors roll up over their parked cars, the tower
+with its blue lamp, the infirmary, the hydrant and the phone post; `RescueScenes` keeps the hydrants by the roads and
+shows what a call needs (a burning haystack with its flames and smoke, the spray of the hose, a hurt little animal, a
+lost young one and its mother); `RescueModels` makes the models. No sound of the station is recorded or generated:
+the station, the scenes and the livery raise a `RescueSound` (the three sirens, the ring, the busy tone, a shut door,
+the water, the crying and a cry of pain) and the game's voice says it as a child would (`RescueTexts.Sound`: a siren
+"Húúú, húúú", the phone "Crrr", the crying "Bú hú hú"), higher or lower (`Game.SayRescueSound`, `Game.SpeakSound`).
+The ring, the water and the crying are left out while anyone speaks, the crying as loud as the car is near; the words
+said right after any other sound wait for it.
+
+`RescueLesson` (scene-free, in `Tasks`) is one lesson: it is told where the car is, in the yard's frame and on the
+flat, and which way it heads; it works out how fast the car goes and how hard it brakes and turns (a jump of the game
+is no drive, `RescuePlans.Jump`), and leads each call through its phases (`RescuePhase`: the number dialled, the
+garage, the water, out, carried to the infirmary or home, back) returning `RescueEvent`s; the lessons of the garages
+and of the phone end when the car leaves the yard. `Game.Rescue` (system `rescue`) turns them into the St. Bernard's
+words, the busy tone, the doors, the sirens, the glowing pads, the scenes and their cries (louder as the car comes
+nearer), the coins and the stamps; while a call waits in the yard the phone rings, and once the car stands it is
+answered. The car becomes a rescue car (`RescueLivery`, a child of the vehicle: a light bar with two blue lamps on top
+of the highest visible part of whatever model the car is, its base in the service's colour, the number on plates and
+the siren). The tank, the stretcher and the little cage ride on the trailer (`Trailer.SetCargo`, not saved), led by a
+`RecyclingTrip` named `RescueTrip`; `RescueUsesTrailer` keeps the raccoon, the stork, the cat and the idle trailer away
+meanwhile, and a lesson ends when a trailer trip, a delivery, a run or another lesson begins.
+
+Bernardýn záchranář Barry (`RescuerRole`, `ActorIds.Rescuer` 90, left out of the postcard stops and the driving
+courses) opens the panel `GameState.RescueStatus` 46. It is the card (`GameUi.RescuePanel`: seven pictures with their
+stamps, a green check mark under each open lesson, `UiIntent.RescueLesson`; with a full card the beacon,
+`UiIntent.RescueBeacon`), or while a call waits the phone (`GameUi.RescuePhone`: a picture of what happened, with the
+wonder the caller sees, the digits dialled, the keys from 0 to 9, `UiIntent.RescueKey`, those of the number lit gold in
+the first two calls of the lesson of the phone, the green handset `UiIntent.RescueDial` and the red one
+`UiIntent.RescueClear`, which wipes the digits or puts the phone down and so ends the lesson). The corner panel
+(`GameUi.RescueHud`, `RescuePicture`) shows the lesson's picture, what is wanted now (the phone, the door, the tank and
+its water, what happened, an ear that hears the cry, three hearts of a careful drive, the wonder of a home, the
+station), a ring per call and a note. The seventh stamp brings the dalmatian puppy Flíček
+(`CollectorPetKind.Dalmatian`). Saved as `SaveData.Rescue` (`Stamps`, `Beacon`; rule `HasInvalidRescue`: seven stamps
+in order, the beacon only with all of them, the panel only at the St. Bernard); a lesson under way is not saved.
+Checked by `rescue-checks`; `run.ps1 -Capture` shows it with the views `rescue`, `rescue-full`, `rescue-close`,
+`rescue-panel`, `rescue-phone`, `rescue-garage`, `rescue-fire`, `rescue-ambulance` and `rescue-police`
+(`RescueCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

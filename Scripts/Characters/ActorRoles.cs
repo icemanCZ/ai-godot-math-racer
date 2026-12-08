@@ -759,6 +759,22 @@ internal sealed class ClockmakerRole : ActorRole
 }
 
 /// <summary>
+/// The St. Bernard rescuer beside the gate of the rescue station (<c>docs/RESCUE_PLAN.md</c>). Talking to him shows the
+/// rescue card with a stamp for every lesson and a green check mark that starts it; he asks no question.
+/// </summary>
+internal sealed class RescuerRole : ActorRole
+{
+    public override string Icon => "rescue";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.RescuerHint();
+
+    public override void Open(Game game, Character actor) => game.OpenRescuer(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

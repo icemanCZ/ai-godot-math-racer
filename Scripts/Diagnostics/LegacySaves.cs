@@ -146,6 +146,8 @@ internal static class LegacySaves
         ("Recycling", "Cup"),
         ("ClockTower", "Stamps"),
         ("ClockTower", "Fixed"),
+        ("Rescue", "Stamps"),
+        ("Rescue", "Beacon"),
         ("Fireflies", "Caught"),
         ("Quiz", "Offered"),
         ("Day", "Clock"),

@@ -80,6 +80,7 @@ public partial class Game
         );
         Panel(GameState.RecyclingStatus, _ => nearby?.Role is RecyclerRole && RecyclingWanted && Shown(ShowRecycling));
         Panel(GameState.ClockStatus, _ => nearby?.Role is ClockmakerRole && ClockWanted && Shown(ShowClock));
+        Panel(GameState.RescueStatus, _ => nearby?.Role is RescuerRole && RescueWanted && Shown(ShowRescue));
         Panel(GameState.CastleStatus, _ => nearby?.Role is CastleRole && CastleWanted && Shown(ShowCastle));
         Panel(GameState.MayorShop, _ => nearby?.Role is MayorRole && Shown(ShowMayor));
         Panel(GameState.GlassmakerShop, _ => nearby?.Role is GlassmakerRole && Shown(ShowGlassmaker));

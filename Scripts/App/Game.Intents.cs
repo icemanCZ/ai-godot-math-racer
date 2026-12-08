@@ -208,6 +208,21 @@ public partial class Game
             case UiIntent.ClockSetTime setTime:
                 BeginClockSetTime(setTime.Night);
                 break;
+            case UiIntent.RescueLesson lesson:
+                BeginRescueLesson(lesson.Lesson);
+                break;
+            case UiIntent.RescueKey key:
+                RescueKey(key.Digit);
+                break;
+            case UiIntent.RescueDial:
+                RescueDial();
+                break;
+            case UiIntent.RescueClear:
+                RescueClear();
+                break;
+            case UiIntent.RescueBeacon:
+                ToggleRescueBeacon();
+                break;
             case UiIntent.RallyStart start:
                 BeginRallyStage(start.Stage);
                 break;

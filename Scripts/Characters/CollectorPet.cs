@@ -98,6 +98,9 @@ internal enum CollectorPetKind
 
     // The cat clockmaker's cuckoo, Kukulka: owned once the clockmaker's card of the clock plaza has every stamp.
     Cuckoo,
+
+    // The St. Bernard rescuer's dalmatian puppy, Flíček: owned once the rescue card of the rescue station has every stamp.
+    Dalmatian,
 }
 
 internal sealed partial class CollectorPet : Node3D

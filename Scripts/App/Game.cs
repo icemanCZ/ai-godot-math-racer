@@ -65,6 +65,7 @@ public enum GameState
     TrafficParkStatus = 43,
     RecyclingStatus = 44,
     ClockStatus = 45,
+    RescueStatus = 46,
 }
 
 public partial class Game : Node3D
@@ -244,7 +245,10 @@ public partial class Game : Node3D
         economy.RewardCoins = 0;
         quiz.Handover = false;
         ClearChallenge();
+        bool hangUp = State == GameState.RescueStatus && RescuePhoneOpen;
         Start();
+        if (hangUp)
+            EndRescueLesson(RescueTexts.HungUp);
     }
 
     private void Resume()

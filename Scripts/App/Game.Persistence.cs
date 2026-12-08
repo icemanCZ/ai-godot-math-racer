@@ -258,6 +258,7 @@ public partial class Game
             TrafficPark = new TrafficParkSave { Stamps = TrafficStamps },
             Recycling = CaptureRecycling(),
             ClockTower = CaptureClockTower(),
+            Rescue = CaptureRescue(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -397,6 +398,8 @@ public partial class Game
         RestoreRecycling(data.Recycling);
         // And the clockmaker's card, so that the cuckoo knows whether she is owned.
         RestoreClockTower(data.ClockTower);
+        // And the little rescuer's card, so that the puppy knows whether he is owned, and the beacon.
+        RestoreRescue(data.Rescue);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

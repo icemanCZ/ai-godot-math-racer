@@ -127,6 +127,7 @@ public partial class Game
                         or TrafficWardenRole
                         or RecyclerRole
                         or ClockmakerRole
+                        or RescuerRole
                     )
             )
             .ToArray();

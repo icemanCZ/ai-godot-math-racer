@@ -1,0 +1,12 @@
+seed 1
+rescue station road -609.97 19.41 -82.82 inward -0.16 0.00 -0.99 slope 4.0
+middle -614.52 19.41 -111.47 talk -598.38 19.41 -89.52
+rescue place 0 -833.54 29.47 346.55 face 1.00 -0.00 -0.07 hydrant -832.46 29.30 334.39
+rescue place 1 -752.21 23.28 -38.95 face 0.36 -0.00 0.93 hydrant -762.48 23.69 -33.49
+rescue place 2 -1070.27 23.79 -8.42 face -0.11 0.00 -0.99 hydrant -1082.47 23.37 -9.04
+rescue place 3 -814.01 21.53 23.13 face -1.00 0.00 -0.09 hydrant -814.77 22.67 11.02
+rescue place 4 -797.79 26.31 -372.61 face 1.00 -0.00 0.05 hydrant -795.25 26.76 -384.51
+rescue place 5 -676.40 19.31 -713.86 face -0.71 0.00 -0.70 hydrant -669.32 19.84 -723.40
+rescue place 6 -822.04 16.04 130.55 face -1.00 0.00 -0.05 hydrant -823.28 15.98 118.50
+rescue place 7 -811.00 25.15 501.81 face 0.97 -0.00 -0.23 hydrant -811.83 24.11 489.57
+rescuer 90 Bernardýn záchranář Barry -598.38 19.65 -89.52

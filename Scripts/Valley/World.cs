@@ -188,6 +188,8 @@ public partial class World : Node3D
         PlanRecyclingYard();
         // The clock plaza and its stopped clocks keep off everything planned before them.
         PlanClockTower();
+        // The rescue station and its places by the roads keep off everything planned before them.
+        PlanRescueStation();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -214,6 +216,8 @@ public partial class World : Node3D
         RegisterRecycler();
         // The cat clockmaker of the clock plaza came after the raccoon dustman.
         RegisterClockmaker();
+        // The St. Bernard rescuer of the rescue station came after the cat clockmaker.
+        RegisterRescuer();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

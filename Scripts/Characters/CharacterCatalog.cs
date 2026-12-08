@@ -271,6 +271,18 @@ internal static class CharacterCatalog
             "e0a05a"
         );
 
+    /// <summary>
+    /// The St. Bernard rescuer beside the gate of the rescue station (<see cref="ActorIds.Rescuer"/>), who teaches the
+    /// numbers to call for help and gives out a rescue card (<c>docs/RESCUE_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Rescuer { get; } =
+        new(
+            "Bernardýn záchranář Barry",
+            "Ahoj! Já jsem záchranář Barry. Když se někomu něco stane, my pomůžeme. Naučíš se se mnou zavolat pomoc a vyjet s hasiči, sanitkou i policií?",
+            2,
+            "b8743a"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

@@ -28,6 +28,8 @@ public partial class Game
         if (czechVoices.Length == 0)
             return;
         text = Spoken(text);
+        // Words right after a sound wait for it, rather than cutting it off before it is heard.
+        interrupt &= !soundJustSaid;
 
         if (speaker == null)
         {
@@ -50,7 +52,7 @@ public partial class Game
     // This narrows the window a great deal but cannot close it: the true length of a sentence is not known.
 
     /// <summary>A sentence to be read, with the voice and how it is read.</summary>
-    private readonly record struct Utterance(string Text, string Voice, float Pitch, float Rate);
+    private readonly record struct Utterance(string Text, string Voice, float Pitch, float Rate, int Volume = 50);
 
     /// <summary>Characters per second of a fast reading: a length worked out from it is never longer than the real one.</summary>
     private const double FastCharactersPerSecond = 20;
@@ -89,6 +91,7 @@ public partial class Game
         DisplayServer.TtsSpeak(
             utterance.Text,
             utterance.Voice,
+            volume: utterance.Volume,
             pitch: utterance.Pitch,
             rate: utterance.Rate,
             interrupt: cut
@@ -100,12 +103,37 @@ public partial class Game
     /// <summary>Reads the next waiting sentence once the one before has finished.</summary>
     private void TickSpeech()
     {
+        soundJustSaid = false;
         if (waitingSpeech.Count == 0 || Speaking)
             return;
         var next = waitingSpeech[0];
         waitingSpeech.RemoveAt(0);
         Begin(next, cut: false);
     }
+
+    /// <summary>Whether a sound was said in this frame, so that the words after it wait for it.</summary>
+    private bool soundJustSaid;
+
+    /// <summary>
+    /// A sound said by the game's voice instead of a recording, as a child says it: a siren "húúú húúú", a phone
+    /// "crrr", a cry "au", higher or lower by <paramref name="pitch"/> and as loud as <paramref name="loudness"/> (0 to
+    /// 1). A sound around (<paramref name="ambient"/>: a ring, a cry from afar) is left out while anyone speaks; any
+    /// other is said at once, and the words said right after it wait for it.
+    /// </summary>
+    private void SpeakSound(string text, float pitch, float rate, float loudness, bool ambient)
+    {
+        if (!DisplayServer.HasFeature(DisplayServer.Feature.TextToSpeech))
+            return;
+        czechVoices ??= DisplayServer.TtsGetVoicesForLanguage("cs");
+        if (czechVoices.Length == 0 || ambient && Speaking)
+            return;
+        int volume = Mathf.Clamp(Mathf.RoundToInt(SoundVolume * loudness), 10, 100);
+        Say(new Utterance(Spoken(text), czechVoices[0], pitch, rate, volume), interrupt: !ambient);
+        soundJustSaid |= !ambient;
+    }
+
+    /// <summary>How loud a sound at its loudest is said; the words of a character are said at 50.</summary>
+    private const int SoundVolume = 70;
 
     /// <summary>
     /// The text of a panel or a celebration as it is read: the signs that are only drawn (<c>+3</c>, <c>2 / 6</c>,

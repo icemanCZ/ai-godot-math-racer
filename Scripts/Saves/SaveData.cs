@@ -125,6 +125,20 @@ public sealed class SaveData
 
     /// <summary>The clockmaker's card of the clock plaza and the clocks set going (<c>docs/CLOCK_TOWER_PLAN.md</c>).</summary>
     public ClockTowerSave ClockTower { get; set; } = new();
+
+    /// <summary>The little rescuer's card of the rescue station and its beacon (<c>docs/RESCUE_PLAN.md</c>).</summary>
+    public RescueSave Rescue { get; set; } = new();
+}
+
+/// <summary>
+/// The rescue station of the St. Bernard: a stamp of the little rescuer's card for each of its
+/// <see cref="Buildings.RescuePlans.Lessons"/> lessons, in their order, and whether the car wears the blue beacon, which a
+/// full card allows. A save from before the station has none. A lesson under way is not saved.
+/// </summary>
+public sealed class RescueSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.RescuePlans.Lessons];
+    public bool Beacon { get; set; }
 }
 
 /// <summary>
