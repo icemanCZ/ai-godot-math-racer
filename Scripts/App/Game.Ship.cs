@@ -6,6 +6,7 @@ using MathRacer.Saves;
 using MathRacer.Tasks;
 using MathRacer.Ui;
 using MathRacer.Valley;
+using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
@@ -384,13 +385,14 @@ public partial class Game
             return given;
         if (State != GameState.Exploring)
             return default;
+        var device = vehicle.Device;
         float sails =
-            Mathf.Max(Input.GetActionStrength("accelerate"), Input.GetActionStrength("stick_forward"))
+            Mathf.Max(DriveControls.Strength(device, "accelerate"), DriveControls.Strength(device, "stick_forward"))
             - Mathf.Max(
-                Mathf.Max(Input.GetActionStrength("reverse"), Input.GetActionStrength("stick_reverse")),
-                Input.IsActionPressed("brake") ? 1 : 0
+                Mathf.Max(DriveControls.Strength(device, "reverse"), DriveControls.Strength(device, "stick_reverse")),
+                DriveControls.Pressed(device, "brake") ? 1 : 0
             );
-        return new HelmInput(Input.GetAxis("left", "right"), sails);
+        return new HelmInput(DriveControls.Axis(device, "left", "right"), sails);
     }
 
     /// <summary>

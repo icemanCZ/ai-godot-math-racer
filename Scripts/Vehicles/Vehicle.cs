@@ -10,6 +10,16 @@ namespace MathRacer.Vehicles;
 public partial class Vehicle : CharacterBody3D
 {
     public bool Active;
+
+    /// <summary>The controls that drive the car: every device, or one of the two in the game for two.</summary>
+    internal DriveDevice Device { get; set; } = DriveDevice.Any;
+
+    /// <summary>
+    /// Where the car goes when it is put back (stuck, lost, or the reset key); without it, to the start in the village.
+    /// The second car of the split screen goes beside the first.
+    /// </summary>
+    internal Func<(Vector3 Position, float Heading)>? ResetPlace { get; set; }
+
     public float Speed { get; private set; }
     public float Heading { get; private set; }
     public VehicleAppearance Appearance { get; } = new();
@@ -97,7 +107,10 @@ public partial class Vehicle : CharacterBody3D
 
     public void Reset()
     {
-        SetPose(terrain.At(0, 8, .15f), 0);
+        if (ResetPlace?.Invoke() is { } place)
+            SetPose(place.Position, place.Heading);
+        else
+            SetPose(terrain.At(0, 8, .15f), 0);
     }
 
     internal void SetPose(Vector3 position, float heading)
@@ -139,15 +152,16 @@ public partial class Vehicle : CharacterBody3D
             Tracks.Break();
             return;
         }
-        float throttle =
-            Mathf.Max(Input.GetActionStrength("accelerate"), Input.GetActionStrength("stick_forward"))
-            - Mathf.Max(Input.GetActionStrength("reverse"), Input.GetActionStrength("stick_reverse"));
-        float steer = Input.GetAxis("left", "right");
+        float throttle = DriveControls.Throttle(Device);
+        float steer = DriveControls.Axis(Device, "left", "right");
         // God mode: Shift makes the car five times faster, and it gathers and sheds that speed five times as quickly.
-        float boost = LaunchOptions.GodMode && Input.IsPhysicalKeyPressed(Key.Shift) ? Settings.GodModeBoost : 1;
+        float boost =
+            LaunchOptions.GodMode && DriveControls.UsesMouse(Device) && Input.IsPhysicalKeyPressed(Key.Shift)
+                ? Settings.GodModeBoost
+                : 1;
         float target =
             (throttle >= 0 ? throttle * Settings.MaxSpeed : throttle * Settings.ReverseSpeed) * LoadFactor * boost;
-        bool braking = Input.IsActionPressed("brake");
+        bool braking = DriveControls.Pressed(Device, "brake");
         if (braking)
             target = 0;
         float rate =

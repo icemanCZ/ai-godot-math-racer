@@ -126,6 +126,17 @@ internal static class SaveMigrations
         MigrateEventRun(data);
         MigrateHouseTasks(data);
         RepairLampTurns(data);
+        RepairSecondCar(data);
+    }
+
+    /// <summary>
+    /// The second car of the split screen came after every earlier save and is only a guest of the game: a section that
+    /// is missing or that its rule would refuse goes back to the defaults, and the rest of the save is kept.
+    /// </summary>
+    private static void RepairSecondCar(SaveData data)
+    {
+        if (SaveRules.HasInvalidSecondCar(data))
+            data.SecondCar = new SecondCarSave();
     }
 
     /// <summary>Repairs that follow validation: the postcard album grew and the roadside friends became fewer.</summary>

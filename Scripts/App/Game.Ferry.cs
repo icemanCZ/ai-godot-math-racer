@@ -5,6 +5,7 @@ using MathRacer.Characters;
 using MathRacer.Tasks;
 using MathRacer.Ui;
 using MathRacer.Valley;
+using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
@@ -449,8 +450,8 @@ public partial class Game
                 return;
             }
         }
-        float steer = Input.GetAxis("left", "right");
-        var stick = Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
+        float steer = DriveControls.Axis(vehicle.Device, "left", "right");
+        var stick = DriveControls.Vector(vehicle.Device, "camera_left", "camera_right", "camera_up", "camera_down");
         followCamera.SteerPanorama((-steer - stick.X) * TelescopeTurn * dt, -stick.Y * TelescopeTurn * .6f * dt);
         var look = -followCamera.GlobalBasis.Z;
         float yaw = Mathf.Atan2(look.X, look.Z);

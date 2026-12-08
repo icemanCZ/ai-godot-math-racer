@@ -41,6 +41,9 @@ public partial class Game
         if (State != GameState.Exploring)
             return;
         int found = WorldCoins.Collect(vehicle.Position);
+        // The second car of the split screen picks coins up for both.
+        if (secondCar != null)
+            found += WorldCoins.Collect(secondCar.Position);
         if (found > 0)
             AddCoins(found * WorldCoinValue);
     }

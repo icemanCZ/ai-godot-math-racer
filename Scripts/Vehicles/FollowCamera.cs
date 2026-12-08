@@ -6,6 +6,12 @@ namespace MathRacer.Vehicles;
 public partial class FollowCamera : Camera3D
 {
     public Vehicle Target = null!;
+
+    /// <summary>
+    /// The controls that turn the camera, those of its car: the mouse goes with the keyboard (or its left hand) and the
+    /// right stick with the controller, both while one player plays.
+    /// </summary>
+    private DriveDevice Device => Target.Device;
     public Terrain Ground = null!;
     private Vector3 focus;
     private Vector3 lastTargetPosition;
@@ -154,6 +160,7 @@ public partial class FollowCamera : Camera3D
         // Round the car the right button turns the camera (the left one is for the game); on the tower either does.
         if (
             Steerable
+            && DriveControls.UsesMouse(Device)
             && e is InputEventMouseButton { Pressed: true } press
             && (press.ButtonIndex == MouseButton.Right || (panorama > 0 && press.ButtonIndex == MouseButton.Left))
         )
@@ -302,7 +309,7 @@ public partial class FollowCamera : Camera3D
         if (!Target.Active)
             StopDragging();
         idleTime += dt;
-        var stick = Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
+        var stick = DriveControls.Vector(Device, "camera_left", "camera_right", "camera_up", "camera_down");
         if (Target.Active && stick != Vector2.Zero)
         {
             yaw = Mathf.Wrap(yaw - stick.X * 2.2f * dt, -Mathf.Pi, Mathf.Pi);

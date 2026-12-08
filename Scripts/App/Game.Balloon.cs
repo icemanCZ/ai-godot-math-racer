@@ -3,6 +3,7 @@ using Godot;
 using MathRacer.Buildings;
 using MathRacer.Characters;
 using MathRacer.Valley;
+using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
@@ -243,10 +244,16 @@ public partial class Game
     /// The burner on the pedal (or the stick forward), the valve on reverse (or the stick back); the space bar is the
     /// talk button, which lands the balloon.
     /// </summary>
-    private static float BalloonLift()
+    private float BalloonLift()
     {
-        float up = Mathf.Max(Input.GetActionStrength("accelerate"), Input.GetActionStrength("stick_forward"));
-        float down = Mathf.Max(Input.GetActionStrength("reverse"), Input.GetActionStrength("stick_reverse"));
+        float up = Mathf.Max(
+            DriveControls.Strength(vehicle.Device, "accelerate"),
+            DriveControls.Strength(vehicle.Device, "stick_forward")
+        );
+        float down = Mathf.Max(
+            DriveControls.Strength(vehicle.Device, "reverse"),
+            DriveControls.Strength(vehicle.Device, "stick_reverse")
+        );
         return Mathf.Clamp(up - down, -1, 1);
     }
 }

@@ -30,7 +30,7 @@ What lives in each folder (namespace `MathRacer.<folder>`):
 - `Settlement`: `Village` and every `Village.*.cs`, `HousePlot`, `PlotPlans`
 - `Buildings`: `BuildProject`, `BuildPlans`, the mill, the tower, the jetty, the ford, the boat, the works
 - `Tasks`: `HaulTrip`, `ITripTarget`, `Expedition`, `RouteGuide`, `TaskSlot`, `DrivingEvents`
-- `Vehicles`: `Vehicle`, `VehicleModel`, `FollowCamera`, `WheelTracks`, `Trailer`
+- `Vehicles`: `Vehicle`, `VehicleModel`, `FollowCamera`, `WheelTracks`, `Trailer`, `DriveControls`, `SplitScreen`
 - `Garage`: the car items and looks (`Customization` of old), `CarRewards`, `Economy`
 - `Characters`: `Character`, the roles, `ActorIds`, `CharacterCatalog`, the companions and the golem
 - `Diagnostics`: the headless checks, the capture views and `DiagnosticSuites`
@@ -180,6 +180,31 @@ that drift round the valley, and the sun's shadows are softer and lighter.
 ### `Vehicle`, `FollowCamera` and `VehicleAppearance`
 
 Handle movement, camera and cosmetic state. `VehicleModel` shares geometry between gameplay and garage previews.
+
+### `SplitScreen`, `DriveControls`, `Game.SplitScreen` and the second car
+
+The game for two. A button in the top right corner, under the coins (`GameUi.SplitScreen`, pressed with the mouse
+only, never focused), divides the screen: the first car, the one of the save, on the left and a second car on the
+right. `SplitScreen` is a canvas layer under the panels with two `SubViewport`s that draw the game's own `World3D`
+through cameras of their own, which take the place and the lens of a `FollowCamera` every frame; the follow cameras
+stay in the window, so everything that asks for the camera of the game (the arrows of the corner panels, the stars,
+the outland plants) still gets the first car's. While it is divided the window itself draws no valley
+(`Disable3D`).
+
+Every action of `GameControls` has a copy for each `DriveDevice`: every key, every controller, the left hand of the
+keyboard (W A S D, the space bar, E, R) and the right hand (the arrows, the right Ctrl or 0 of the number pad,
+Backspace). A car, its follow camera, the balloon, the punt's telescope and the ship's helm read the device of their
+car through `DriveControls`; `DriveDevice.Any` reads the actions themselves, so the game for one reads what it always
+read. The second button goes through `Game.SplitLayouts`: W A S D and the arrows (the first without a controller),
+the keyboard and the controller, the controller and the keyboard.
+
+The second car shares the valley, the progress and the coins: it picks coins up for both, and the outland's ground
+collision, its plants and the grass are made round it as well (`Terrain.StreamColliders`, `Vegetation.StreamOutland`
+with `second`, `Grass.SecondFocus`). The characters, the trips and the panels stay the first car's; the second car
+stops while a panel is open, and its reset puts it beside the first. It always starts off, a loaded game is for one,
+and the button takes it away again. Its place and paint are `SaveData.SecondCar`; `TolerantSection` reads a section
+that is not one as null and `SaveMigrations.Repair` mends a missing or broken one to the defaults, so it can never stop
+a save from loading. `split-screen-checks` covers it; the capture view is `split`.
 
 ### `Expedition` and `DrivingEvents`
 

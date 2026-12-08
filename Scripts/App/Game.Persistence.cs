@@ -307,6 +307,7 @@ public partial class Game
                 Baked = world.Tally.Baked,
             },
             Hidden = new HiddenSave { Found = world.Hidden.FoundIndices() },
+            SecondCar = CaptureSecondCar(),
         };
 
     internal void RestoreProgress(SaveData data)
@@ -331,6 +332,7 @@ public partial class Game
             data.Events.Splits
         );
         RestoreCarPose(data);
+        RestoreSecondCar(data);
         RestoreGolem(data.Companions.GolemOwned, data.Companions.GolemActive);
         RestoreCarLook(data);
         RestoreVillage(data);

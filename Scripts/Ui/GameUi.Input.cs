@@ -10,8 +10,10 @@ public partial class GameUi
 {
     public override void _Input(InputEvent e)
     {
+        // While the screen is divided the hints of the keys are those of the first car's controls.
         bool? next =
-            e is InputEventJoypadButton || e is InputEventJoypadMotion motion && Mathf.Abs(motion.AxisValue) > .25f
+            splitController.HasValue ? splitController
+            : e is InputEventJoypadButton || e is InputEventJoypadMotion motion && Mathf.Abs(motion.AxisValue) > .25f
                 ? true
             : e is InputEventKey or InputEventMouseButton ? false
             : null;
@@ -104,6 +106,7 @@ public partial class GameUi
 
     public override void _Process(double delta)
     {
+        TickSplitButtons();
         if (modal.Visible && garageCatalogue != null && garageStick != 0)
         {
             garageScroll = Mathf.Clamp(

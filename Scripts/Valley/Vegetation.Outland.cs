@@ -212,36 +212,48 @@ public partial class Vegetation
     private const float OutlandBuildAhead = OutlandDetailRange + 100;
 
     private const double OutlandFrameBudgetMs = 3;
-    private Vector3 outlandFocus = new(float.MaxValue, 0, float.MaxValue);
-    private readonly List<Vector2I> outlandPending = new();
+
+    /// <summary>Where a camera that the plants are built round stood when its blocks were last listed, and those left.</summary>
+    private sealed class OutlandStream
+    {
+        public Vector3 Focus = new(float.MaxValue, 0, float.MaxValue);
+        public readonly List<Vector2I> Pending = new();
+    }
+
+    private readonly OutlandStream outlandStream = new();
+
+    /// <summary>The blocks built round the camera of the second car in the game for two.</summary>
+    private readonly OutlandStream secondStream = new();
 
     /// <summary>
     /// Builds the blocks of plants beyond the old valley that the car at <paramref name="focus"/> comes near: those it
-    /// could see in full at once, the rest of those ahead within the time of a frame.
+    /// could see in full at once, the rest of those ahead within the time of a frame. <paramref name="second"/> builds
+    /// them round the second car of the split screen, which keeps a list of its own.
     /// </summary>
-    internal void StreamOutland(Vector3 focus)
+    internal void StreamOutland(Vector3 focus, bool second = false)
     {
         if (outlandPlan.Count == 0)
             return;
-        if (FlatMath.Length(focus.X - outlandFocus.X, focus.Z - outlandFocus.Z) >= 8)
+        var stream = second ? secondStream : outlandStream;
+        if (FlatMath.Length(focus.X - stream.Focus.X, focus.Z - stream.Focus.Z) >= 8)
         {
-            outlandFocus = focus;
-            outlandPending.Clear();
-            outlandPending.AddRange(
+            stream.Focus = focus;
+            stream.Pending.Clear();
+            stream.Pending.AddRange(
                 outlandPlan
                     .Keys.Where(block => BlockDistance(block, focus) < OutlandBuildAhead)
                     .OrderBy(block => BlockDistance(block, focus))
             );
         }
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        while (outlandPending.Count > 0)
+        while (stream.Pending.Count > 0)
         {
-            var block = outlandPending[0];
+            var block = stream.Pending[0];
             double spent =
                 (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             if (BlockDistance(block, focus) >= OutlandBuildNow && spent > OutlandFrameBudgetMs)
                 break;
-            outlandPending.RemoveAt(0);
+            stream.Pending.RemoveAt(0);
             BuildOutlandBlock(block);
         }
     }

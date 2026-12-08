@@ -153,6 +153,7 @@ public partial class Game : Node3D
         world.HuntGrounds.Setup(vehicle);
         world.AddChild(world.Grass);
         world.Grass.Setup(world, vehicle);
+        SetupSplitScreen();
         SetupUi();
         ui.CoinCount(Coins, 0);
         SetupGolem();
@@ -289,14 +290,17 @@ public partial class Game : Node3D
             return;
         if (State != GameState.Exploring)
             return;
-        if (e.IsActionPressed("reset"))
+        // In the game for two each car has its own reset; only the first car talks.
+        if (ResetSecondCar(e))
+            return;
+        if (DriveControls.IsPressed(e, vehicle.Device, "reset"))
         {
             vehicle.Reset();
             foreach (var pet in world.AllPets)
                 if (pet.IsActive)
                     PlaceCollectorPet(pet);
         }
-        if (e.IsActionPressed("talk"))
+        if (DriveControls.IsPressed(e, vehicle.Device, "talk"))
             Interact();
     }
 

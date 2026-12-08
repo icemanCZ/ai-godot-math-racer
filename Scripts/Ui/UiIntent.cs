@@ -211,4 +211,9 @@ internal abstract record UiIntent
     internal sealed record ToggleTrailer : UiIntent;
 
     internal sealed record TrailerPaint(string Id) : UiIntent;
+
+    // The game for two, from the buttons in the top right corner: the screen divided or whole, and who drives with what.
+    internal sealed record ToggleSplitScreen : UiIntent;
+
+    internal sealed record NextSplitControls : UiIntent;
 }

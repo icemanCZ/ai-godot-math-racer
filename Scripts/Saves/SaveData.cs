@@ -131,6 +131,33 @@ public sealed class SaveData
 
     /// <summary>The little builder's card of the shape yard and the free building (<c>docs/SHAPES_PLAN.md</c>).</summary>
     public ShapesSave Shapes { get; set; } = new();
+
+    /// <summary>
+    /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
+    /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
+    /// never cost the player the game.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(TolerantSection<SecondCarSave>))]
+    public SecondCarSave SecondCar { get; set; } = new();
+}
+
+/// <summary>
+/// The second car of the split screen. The game for two always starts off; when it is switched on, the second car comes
+/// back where it was left (<see cref="Placed"/>), or beside the first car. Coins and progress are the first car's,
+/// shared by both.
+/// </summary>
+public sealed class SecondCarSave
+{
+    /// <summary>Whether the second car has ever driven in this game; until then it starts beside the first.</summary>
+    public bool Placed { get; set; }
+
+    public float[] Position { get; set; } = new float[3];
+
+    /// <summary>The way it faced, within one turn (-π to π).</summary>
+    public float Heading { get; set; }
+
+    /// <summary>Its paint (<see cref="CarLook"/>); empty for one other than the first car's.</summary>
+    public string Look { get; set; } = "";
 }
 
 /// <summary>

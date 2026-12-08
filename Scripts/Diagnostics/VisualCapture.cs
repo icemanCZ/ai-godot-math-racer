@@ -85,6 +85,19 @@ public partial class VisualCapture : Node
             camera.Position = focus + forward.Cross(Vector3.Up) * -9 + Vector3.Up * 4.5f + forward * 3;
             camera.LookAt(focus);
         }
+        else if (view == "split")
+        {
+            // The game for two: the first car on the left, the second on the right, a little ahead of it and turned.
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+            var game = (Game)GetParent();
+            game.ToggleSplitScreen();
+            var second = game.SecondCar!;
+            var forward = -car.Transform.Basis.Z;
+            var at = car.Position + forward * 14 + forward.Cross(Vector3.Up) * 4;
+            second.SetPose(world.Ground.At(at.X, at.Z, .15f), car.Heading + 2.4f);
+            game.SecondCamera!.Snap();
+            await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        }
         else if (view == "constellation")
         {
             // The view from the tower at night: the line of sight is lifted and a picture of stars hangs ahead.
@@ -823,6 +836,7 @@ public partial class VisualCapture : Node
             && !view.StartsWith("collection-")
             && !view.StartsWith("delivery-")
             && view != "gameplay"
+            && view != "split"
             && view is not ("night-drive" or "evening-drive" or "weather-choice" or "constellation")
             && view != "title"
             && !view.StartsWith("slots")

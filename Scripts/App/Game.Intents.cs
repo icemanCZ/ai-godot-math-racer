@@ -58,6 +58,12 @@ public partial class Game
             case UiIntent.CloseInteraction:
                 CloseInteraction();
                 break;
+            case UiIntent.ToggleSplitScreen:
+                ToggleSplitScreen();
+                break;
+            case UiIntent.NextSplitControls:
+                NextSplitControls();
+                break;
             case UiIntent.Talk:
                 Interact();
                 break;

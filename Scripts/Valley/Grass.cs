@@ -22,6 +22,9 @@ public partial class Grass : Node3D
     private Vehicle car = null!;
     private readonly Mesh[] tufts = new Mesh[3];
     private Vector3 lastFocus = new(float.PositiveInfinity, 0, 0);
+
+    /// <summary>The camera of the second car in the game for two, round which the grass grows as well, or null.</summary>
+    internal Vector3? SecondFocus { get; set; }
     private float refreshTimer;
     private Vector3 previousCar;
     private int trailIndex;
@@ -89,16 +92,13 @@ public partial class Grass : Node3D
 
     private void RefreshTiles(Vector3 focus)
     {
+        var second = SecondFocus;
         var cell = new Vector2I(Mathf.FloorToInt(focus.X / TileSize), Mathf.FloorToInt(focus.Z / TileSize));
         var wanted = new List<Vector2I>();
-        for (int z = -18; z <= 18; z++)
-        for (int x = -18; x <= 18; x++)
-        {
-            var key = cell + new Vector2I(x, z);
-            if (Distance(key) < 282 && ValleyBounds.Contains(key.X * TileSize + 8, key.Y * TileSize + 8, -12))
-                wanted.Add(key);
-        }
-        var wantedSet = new HashSet<Vector2I>(wanted);
+        var wantedSet = new HashSet<Vector2I>();
+        Want(cell);
+        if (second is { } other)
+            Want(new Vector2I(Mathf.FloorToInt(other.X / TileSize), Mathf.FloorToInt(other.Z / TileSize)));
         foreach (var job in new List<(Vector2I Key, int Lod)>(tiles.Keys))
             if (!wantedSet.Contains(job.Key) || Distance(job.Key) > LayerRadius(job.Lod) + 16)
             {
@@ -106,7 +106,10 @@ public partial class Grass : Node3D
                 tiles[job].QueueFree();
                 tiles.Remove(job);
             }
-        wanted.Sort((a, b) => (a - cell).LengthSquared().CompareTo((b - cell).LengthSquared()));
+        if (second == null)
+            wanted.Sort((a, b) => (a - cell).LengthSquared().CompareTo((b - cell).LengthSquared()));
+        else
+            wanted.Sort((a, b) => Distance(a).CompareTo(Distance(b)));
         pending.Clear();
         foreach (var key in wanted)
         {
@@ -116,8 +119,25 @@ public partial class Grass : Node3D
                 if (Distance(key) < LayerRadius(lod) && !tiles.ContainsKey((key, lod)))
                     pending.Enqueue((key, lod));
         }
+        // The nearer of the two cameras in the game for two.
         float Distance(Vector2I key) =>
-            new Vector2(key.X * TileSize + 8 - focus.X, key.Y * TileSize + 8 - focus.Z).Length();
+            second is { } near ? Mathf.Min(From(key, focus), From(key, near)) : From(key, focus);
+        static float From(Vector2I key, Vector3 p) =>
+            new Vector2(key.X * TileSize + 8 - p.X, key.Y * TileSize + 8 - p.Z).Length();
+        void Want(Vector2I center)
+        {
+            for (int z = -18; z <= 18; z++)
+            for (int x = -18; x <= 18; x++)
+            {
+                var key = center + new Vector2I(x, z);
+                if (
+                    Distance(key) < 282
+                    && ValleyBounds.Contains(key.X * TileSize + 8, key.Y * TileSize + 8, -12)
+                    && wantedSet.Add(key)
+                )
+                    wanted.Add(key);
+            }
+        }
     }
 
     private static float LayerRadius(int lod) =>

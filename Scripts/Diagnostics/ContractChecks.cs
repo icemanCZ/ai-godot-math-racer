@@ -338,7 +338,7 @@ public partial class ContractChecks : Node
 
     /// <summary>
     /// Where the valley ends while it is played (<see cref="ValleyBounds"/>) is asked only by the code that limits play:
-    /// the car, the grass, the lamps, the fireflies, the wild animals and the hunt, the coast quarry beside the road to
+    /// the car (and where the second car of the split screen is put), the grass, the lamps, the fireflies, the wild animals and the hunt, the coast quarry beside the road to
     /// the sea, the dragon's ledge and his mountain slope, the balloon station, the forest keeper's trails, the
     /// shepherd's sheep, and the checks. The generation of the old valley keeps to <see cref="WorldTuning.CorePlayableRadius"/>, or a valley that
     /// grows would move what saved games already have. A new use elsewhere is a decision to be made on purpose, and to be added here.
@@ -347,6 +347,7 @@ public partial class ContractChecks : Node
     {
         string[] allowed =
         {
+            "App/Game.SplitScreen.cs",
             "Saves/SaveRules.cs",
             "Settlement/LampField.cs",
             "Valley/Grass.cs",

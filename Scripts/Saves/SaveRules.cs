@@ -68,7 +68,22 @@ internal static class SaveRules
         ("wheel trail", HasInvalidTrail),
         ("trailer trip", TripRules.HasInvalidTrip),
         ("expedition cargo", TripRules.HasInvalidPickupCount),
+        ("second car of the split screen", HasInvalidSecondCar),
     };
+
+    /// <summary>
+    /// The second car of the game for two. <c>SaveMigrations.Repair</c> mends every save this rule would refuse before
+    /// it is asked, so the second car never stops a game from loading.
+    /// </summary>
+    internal static bool HasInvalidSecondCar(SaveData data) =>
+        data.SecondCar is not { } car
+        || car.Position == null
+        || car.Position.Length != 3
+        || car.Position.Any(p => !float.IsFinite(p) || Math.Abs(p) > 100000)
+        || !float.IsFinite(car.Heading)
+        || Math.Abs(car.Heading) > 100
+        || car.Look == null
+        || (car.Look.Length > 0 && !CarLook.Catalogue.Any(look => look.Id == car.Look));
 
     /// <summary>A file can leave a section out or set it to null; the rules and the repairs need all of them.</summary>
     internal static bool MissesSection(SaveData data) =>

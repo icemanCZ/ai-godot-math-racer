@@ -88,6 +88,9 @@ public partial class Terrain
     private readonly Dictionary<Vector2I, StaticBody3D> colliders = new();
     private Vector3 colliderFocus = new(float.PositiveInfinity, 0, 0);
 
+    /// <summary>The second car of the split screen, round which the ground has collision as well, or null.</summary>
+    private Vector3? colliderSecond;
+
     internal int OutlandColliderCount => colliders.Count;
     internal IEnumerable<StaticBody3D> OutlandColliders => colliders.Values;
     internal bool HasOutland => outland != null;
@@ -139,6 +142,7 @@ public partial class Terrain
         ComputeOutland();
         colliders.Clear();
         colliderFocus = new Vector3(float.PositiveInfinity, 0, 0);
+        colliderSecond = null;
         outlandColliders = new Node3D { Name = "OutlandColliders" };
         AddChild(outlandColliders);
         GD.Print(
@@ -368,21 +372,37 @@ public partial class Terrain
 
     /// <summary>
     /// Gives the chunks of the outland round <paramref name="focus"/> (the car) their collision and takes it from those
-    /// left far behind. Nothing else touches the ground there, and the core has collision everywhere.
+    /// left far behind. Nothing else touches the ground there, and the core has collision everywhere. In the game for
+    /// two the ground round the second car (<paramref name="second"/>) keeps its collision too.
     /// </summary>
-    internal void StreamColliders(Vector3 focus)
+    internal void StreamColliders(Vector3 focus, Vector3? second = null)
     {
         if (outland == null || outlandColliders == null)
             return;
-        if (FlatMath.Length(focus.X - colliderFocus.X, focus.Z - colliderFocus.Z) < 8)
+        bool secondMoved = second is { } next
+            ? colliderSecond is not { } was || FlatMath.Length(next.X - was.X, next.Z - was.Z) >= 8
+            : colliderSecond != null;
+        if (FlatMath.Length(focus.X - colliderFocus.X, focus.Z - colliderFocus.Z) < 8 && !secondMoved)
             return;
         colliderFocus = focus;
+        colliderSecond = second;
         foreach (var key in colliders.Keys.ToList())
-            if (ChunkDistance(key, focus) > ColliderKeep)
+            if (
+                ChunkDistance(key, focus) > ColliderKeep
+                && (second is not { } other || ChunkDistance(key, other) > ColliderKeep)
+            )
             {
                 colliders[key].QueueFree();
                 colliders.Remove(key);
             }
+        AddColliders(focus);
+        if (second is { } secondFocus)
+            AddColliders(secondFocus);
+    }
+
+    /// <summary>Gives every chunk near <paramref name="focus"/> that has none its collision.</summary>
+    private void AddColliders(Vector3 focus)
+    {
         float size = ChunkCells * Step;
         int chunksPerSide = (OutlandCells + ChunkCells - 1) / ChunkCells;
         int focusX = Mathf.FloorToInt((focus.X + WorldTuning.OutlandRadius) / size),

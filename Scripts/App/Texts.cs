@@ -16,6 +16,20 @@ internal static class Texts
     // Game.Bandits
     public const string StujPocestnyVyresTriUkolyNebo = "Stůj, pocestný! Vyřeš tři úkoly, nebo tě dál nepustíme!";
 
+    // Game.SplitScreen and GameUi.SplitScreen
+    public const string HrajemeVeDvou = "Hrajeme ve dvou!";
+    public const string HraProDva = "Hra pro dva";
+    public const string HraProJednoho = "Hra pro jednoho";
+    public const string ProhoditOvladani = "Prohodit ovládání";
+
+    /// <summary>Who drives with what, for the button of the controls.</summary>
+    public static string SplitControls(string first, string second) => $"Vlevo {first}, vpravo {second}";
+
+    public const string Klavesnice = "klávesnice";
+    public const string Ovladac = "ovladač";
+    public const string Wasd = "W A S D";
+    public const string Sipky = "šipky";
+
     // Game.Events
     public const string UkoncitJizdu = "Ukončit jízdu";
     public const string ZahajitJizdu = "Zahájit jízdu";
