@@ -54,6 +54,7 @@ internal static class SaveRules
         ("collection yard and its eco card", OutlandRules.HasInvalidRecycling),
         ("clock plaza and its card", OutlandRules.HasInvalidClockTower),
         ("rescue station and its card", OutlandRules.HasInvalidRescue),
+        ("shape yard and its card", OutlandRules.HasInvalidShapes),
         ("time of day", HasInvalidDay),
         ("decorations and the mayor's shop", HasInvalidDecorations),
         ("glass lamps and the lamp maker's shop", HasInvalidLamps),
@@ -127,6 +128,9 @@ internal static class SaveRules
         || data.ClockTower.Fixed is null
         || data.Rescue is null
         || data.Rescue.Stamps is null
+        || data.Shapes is null
+        || data.Shapes.Stamps is null
+        || data.Shapes.Board is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>

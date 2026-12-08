@@ -283,6 +283,18 @@ internal static class CharacterCatalog
             "b8743a"
         );
 
+    /// <summary>
+    /// The giraffe crane driver behind the board of the shape yard (<see cref="ActorIds.Crane"/>), who teaches the solids,
+    /// the places and the patterns and gives out a little builder's card (<c>docs/SHAPES_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Crane { get; } =
+        new(
+            "Žirafa jeřábnice Žofie",
+            "Ahoj! Já jsem Žofie a jsem tady jeřáb. Mám dlouhý krk, a tak zvednu každou kostku. Budeš se mnou stavět? Naučím tě koule, krychle, válce a kužele!",
+            0,
+            "f2c14e"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

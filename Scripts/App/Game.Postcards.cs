@@ -128,6 +128,7 @@ public partial class Game
                         or RecyclerRole
                         or ClockmakerRole
                         or RescuerRole
+                        or CraneRole
                     )
             )
             .ToArray();

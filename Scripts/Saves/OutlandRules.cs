@@ -438,6 +438,25 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The shape yard: a stamp for each lesson, each only after the one before it, a board of nine cells of at most five
+    /// known pieces that is built on only with a full card, the giraffe's panel only beside her, and no question of hers.
+    /// </summary>
+    internal static bool HasInvalidShapes(SaveData data)
+    {
+        var stamps = data.Shapes.Stamps;
+        var board = data.Shapes.Board;
+        if (
+            stamps.Length != ShapePlans.Lessons
+            || Enumerable.Range(1, ShapePlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !ShapeBoard.ValidCodes(board)
+            || board.Any(cell => cell.Length > 0) && !stamps.All(stamp => stamp)
+            || (data.State == GameState.ShapesStatus && !World.IsCrane(data.Nearby))
+        )
+            return true;
+        return World.IsCrane(data.Nearby) && data.State is not (GameState.Exploring or GameState.ShapesStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

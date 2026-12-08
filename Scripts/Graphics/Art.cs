@@ -145,6 +145,9 @@ public static class Art
                 // The rescue station: a beacon with its rays on a car's roof.
                 "rescue" =>
                     "M46 72 Q46 40 66 40 Q86 40 86 72 Z M36 72 H96 V84 H36 Z M66 20 V30 M36 30 L42 38 M96 30 L90 38 M20 52 H30 M102 52 H112 M18 112 H114 M24 112 V96 H108 V112",
+                // The shape yard: a cube, a ball on it and a cone beside them.
+                "shapes" =>
+                    "M14 116 V74 H56 V116 Z M14 74 L28 62 H70 L56 74 M70 62 V104 L56 116 M22 44 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M78 116 L98 62 L118 116 Z",
                 // The animal at the end of a trail of the forest keeper: a paw print, a pad and four toes.
                 "paw" =>
                     "M40 98 Q40 72 66 72 Q92 72 92 98 Q92 114 66 114 Q40 114 40 98 Z M20 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M42 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M70 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M92 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0",

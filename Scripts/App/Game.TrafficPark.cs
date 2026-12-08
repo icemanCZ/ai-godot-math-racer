@@ -44,7 +44,12 @@ public partial class Game
 
     /// <summary>The car cannot drive the streets of the park with a trailer.</summary>
     private bool TrafficParkFree =>
-        Haul == null && Delivery == null && recyclingRun == null && !ClockUsesTrailer && !RescueUsesTrailer;
+        Haul == null
+        && Delivery == null
+        && recyclingRun == null
+        && !ClockUsesTrailer
+        && !RescueUsesTrailer
+        && !ShapesUseTrailer;
 
     /// <summary>The warden shows his mark while the licence is not full and no lesson is under way.</summary>
     private bool TrafficWardenAwaits =>

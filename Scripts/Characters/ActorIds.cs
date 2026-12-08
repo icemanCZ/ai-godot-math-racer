@@ -138,6 +138,9 @@ internal static class ActorIds
     /// <summary>The St. Bernard rescuer beside the gate of the rescue station, who teaches how to call for help.</summary>
     public const int Rescuer = Clockmaker + 1;
 
+    /// <summary>The giraffe crane driver behind the board of the shape yard, who teaches the solids and the places.</summary>
+    public const int Crane = Rescuer + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Rescuer;
+    public const int Last = Crane;
 }

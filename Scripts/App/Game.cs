@@ -66,6 +66,7 @@ public enum GameState
     RecyclingStatus = 44,
     ClockStatus = 45,
     RescueStatus = 46,
+    ShapesStatus = 47,
 }
 
 public partial class Game : Node3D

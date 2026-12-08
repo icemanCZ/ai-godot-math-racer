@@ -128,6 +128,29 @@ public sealed class SaveData
 
     /// <summary>The little rescuer's card of the rescue station and its beacon (<c>docs/RESCUE_PLAN.md</c>).</summary>
     public RescueSave Rescue { get; set; } = new();
+
+    /// <summary>The little builder's card of the shape yard and the free building (<c>docs/SHAPES_PLAN.md</c>).</summary>
+    public ShapesSave Shapes { get; set; } = new();
+}
+
+/// <summary>
+/// The shape yard of the giraffe: a stamp of the little builder's card for each of its
+/// <see cref="Buildings.ShapePlans.Lessons"/> lessons, in their order, and the free building on the board, which a full
+/// card allows: for each of the <see cref="Buildings.ShapePlans.Cells"/> cells the codes of its pieces from the bottom up
+/// (<see cref="Buildings.ShapePiece.Code"/>). A save from before the yard has none. A lesson under way is not saved.
+/// </summary>
+public sealed class ShapesSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.ShapePlans.Lessons];
+    public int[][] Board { get; set; } = EmptyBoard();
+
+    internal static int[][] EmptyBoard()
+    {
+        var board = new int[Buildings.ShapePlans.Cells][];
+        for (int i = 0; i < board.Length; i++)
+            board[i] = System.Array.Empty<int>();
+        return board;
+    }
 }
 
 /// <summary>

@@ -1,0 +1,4 @@
+seed 42
+shape yard road -624.78 20.98 -713.52 inward 0.60 -0.00 0.80 slope 4.0
+middle -603.12 20.98 -684.76 talk -595.30 20.98 -674.37 house -636.55 20.98 -698.39
+crane 91 Žirafa jeřábnice Žofie -595.30 18.43 -674.37

@@ -486,6 +486,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the rescue station (<c>docs/SHAPES_PLAN.md</c>): the shape yard beside a road, the hedgehogs'
+    /// plot by its gate, and the giraffe.
+    /// </summary>
+    internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
+
+    internal static List<string> ShapesLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.ShapePlace is not { } site)
+        {
+            lines.Add($"shape yard none {world.ShapePlanNote}");
+            return lines;
+        }
+        lines.Add($"shape yard road {P(site.Road)} inward {P(site.Inward)} {world.ShapePlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)} house {P(site.House)}");
+        if (world.Crane is { } giraffe)
+            lines.Add($"crane {world.ActorId(giraffe)} {giraffe.DisplayName} {P(giraffe.Position)}");
+        return lines;
+    }
+
     internal static List<string> Lines(World world)
     {
         var lines = new List<string> { $"seed {Settings.Seed}" };
@@ -624,6 +645,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.RecyclingFileFor(Settings.Seed), WorldFingerprint.RecyclingLines(world)),
                     (WorldFingerprint.ClockFileFor(Settings.Seed), WorldFingerprint.ClockLines(world)),
                     (WorldFingerprint.RescueFileFor(Settings.Seed), WorldFingerprint.RescueLines(world)),
+                    (WorldFingerprint.ShapesFileFor(Settings.Seed), WorldFingerprint.ShapesLines(world)),
                 }
             )
             {
@@ -732,6 +754,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No rescue station fingerprint for seed {Settings.Seed}: {rescuePath}"
                 );
+            string shapesPath = WorldFingerprint.ShapesFileFor(Settings.Seed);
+            if (!File.Exists(shapesPath))
+                throw new InvalidOperationException(
+                    $"No shape yard fingerprint for seed {Settings.Seed}: {shapesPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -751,6 +778,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(recyclingPath))
                 .Concat(File.ReadAllLines(clockPath))
                 .Concat(File.ReadAllLines(rescuePath))
+                .Concat(File.ReadAllLines(shapesPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -772,6 +800,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.RecyclingLines(world))
                 .Concat(WorldFingerprint.ClockLines(world))
                 .Concat(WorldFingerprint.RescueLines(world))
+                .Concat(WorldFingerprint.ShapesLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

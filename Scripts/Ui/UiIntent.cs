@@ -178,6 +178,9 @@ internal abstract record UiIntent
     /// <summary>A green check mark of the little rescuer's card: the lesson begins at the station.</summary>
     internal sealed record RescueLesson(int Lesson) : UiIntent;
 
+    /// <summary>A green check mark of the little builder's card, or the free building: the lesson begins in the yard.</summary>
+    internal sealed record ShapesLesson(int Lesson) : UiIntent;
+
     /// <summary>A key of the rescue station's phone.</summary>
     internal sealed record RescueKey(int Digit) : UiIntent;
 

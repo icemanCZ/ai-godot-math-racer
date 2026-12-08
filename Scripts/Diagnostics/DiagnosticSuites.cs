@@ -109,6 +109,7 @@ internal static class DiagnosticSuites
         new("recycling-checks", (g, w, v) => new RecyclingChecks(g, w, v), Seeds: ThreeSeeds),
         new("clock-checks", (g, w, v) => new ClockChecks(g, w, v), Seeds: ThreeSeeds),
         new("rescue-checks", (g, w, v) => new RescueChecks(g, w, v), Seeds: ThreeSeeds),
+        new("shapes-checks", (g, w, v) => new ShapesChecks(g, w, v), Seeds: ThreeSeeds),
         new(
             "weather-checks",
             (g, w, v) => new WeatherChecks(g, w, v),

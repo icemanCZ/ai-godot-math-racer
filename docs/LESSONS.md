@@ -94,6 +94,24 @@ Such a crash also happens once in a while with no static resource behind it: `ev
 and in the next full run, on a change that only moved code into new classes. Run the case again first, alone and in a
 full run; look for a static resource only when the crash comes back.
 
+### A crash at quit after the check passed
+
+The shape yard made `content-checks-54` crash at quit after `CONTENT_CHECKS_PASSED` in about half of its runs, with the
+same two codes, while the parent commit passed it 16 times of 16 (2026-12-08). No static resource was behind it. Taking
+away any one of three unrelated parts (the calf's model, the giraffe's dress, the yard's outline), a few dozen meshes
+each, made it pass 16 times of 16, so it was a threshold and not a part. A full garbage collection just before
+`GetTree().Quit()` made it pass 16 of 16 as well: the crash was a collection that came while Godot tore its objects
+down, and enough new objects only made one come then. `Game._ExitTree` now collects the garbage before the engine
+falls (`GC.Collect`, `WaitForPendingFinalizers`, `GC.Collect`), which holds for every check and for the game itself.
+It also ended the older crash of `balloon-checks-7421`, which had crashed in about half of its runs alone since
+33a3e63 and then passed 8 runs of 8, one at a time.
+
+How it was found, for the next one: a switch read from an environment variable (`BISECT`) in the code under suspicion,
+one build, and 16 runs of the one case per switch through `./test.ps1 -Seeds (@(54)*16)`; the runner passes its
+environment to Godot. Duplicate runs of one case share its folder, so this works only for a check that writes no files;
+`balloon-checks` writes a save and its copies spoilt each other's (exit code 1). A switch that makes the check fail
+proves nothing either, because a check that throws quits by another way.
+
 ### A Godot cylinder has four sides at least
 
 `CylinderMesh.RadialSegments` below 4 is taken as 4, so a cylinder of three segments laid on its side, meant as the
@@ -111,6 +129,15 @@ the numbers ran anticlockwise as seen from above (2026-12-08); it was found only
 when one drives in. A ring, a dial or anything with a handedness takes the angle with `(-sin a, cos a)`
 (`ClockPlans.OnCircle`) and turns models by `ClockPlans.Yaw`; `clock-checks` tests that the three is on the right hand
 of a car coming in at the six.
+
+### Paint on a sloped yard needs its layers well apart
+
+The shape yard lies on ground up to 4 m from its lowest to its highest point, and its paint is cut into pieces of two
+metres that follow the ground at their corners (2026-12-08). With the floor 3 cm above the ground and the board's frame
+and cells 2 cm apart, the first captures showed green patches of grass through the floor, where the terrain bulges
+between the corners, and brown shards of the frame fighting the cells from far away. `ShapeYard.Rect` now lifts every
+layer 6 cm above the ground and keeps the layers 6 cm apart; look at a new floor in a capture from above and from the
+gate before calling it done.
 
 ## Saves
 

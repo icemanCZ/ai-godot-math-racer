@@ -33,6 +33,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`RECYCLING_PLAN.md`](RECYCLING_PLAN.md) – sběrný dvůr mývala popeláře Metoděje: hotovo.
 - [`CLOCK_TOWER_PLAN.md`](CLOCK_TOWER_PLAN.md) – hodinové náměstí kocoura hodináře Tobiáše: hotovo.
 - [`RESCUE_PLAN.md`](RESCUE_PLAN.md) – záchranná stanice bernardýna Barryho: hotovo.
+- [`SHAPES_PLAN.md`](SHAPES_PLAN.md) – kostkové staveniště žirafy jeřábnice Žofie: hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 
@@ -53,6 +54,3 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
   (`LESSONS.md`, Frame rate).
 - **Kontroly nikde nespouští CI ani git hook** před commitem nebo pushem; spoléhá se na `./build.ps1 -Test`
   (`CLAUDE.md`).
-- **`balloon-checks-7421` občas spadne při ukončení**: vypíše `BALLOON_CHECKS_PASSED` a skončí kódem -1073741795,
-  sám asi v polovině běhů, už na commitu 33a3e63 (2026-12-08, dva ze čtyř běhů). Příčina se zatím nehledala;
-  první podezřelý je statický zdroj Godotu (`LESSONS.md`, No generated Godot resource in a static field).

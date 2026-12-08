@@ -101,6 +101,9 @@ internal enum CollectorPetKind
 
     // The St. Bernard rescuer's dalmatian puppy, Flíček: owned once the rescue card of the rescue station has every stamp.
     Dalmatian,
+
+    // The giraffe crane driver's calf, Kostička: owned once the little builder's card of the shape yard has every stamp.
+    GiraffeCalf,
 }
 
 internal sealed partial class CollectorPet : Node3D

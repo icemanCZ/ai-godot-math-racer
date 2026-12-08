@@ -58,7 +58,12 @@ public partial class Game
 
     /// <summary>The St. Bernard's lessons are free: no trailer trip, delivery, run or other lesson is on.</summary>
     private bool RescueFree =>
-        Haul == null && Delivery == null && recyclingRun == null && trafficLesson == null && clockLesson == null;
+        Haul == null
+        && Delivery == null
+        && recyclingRun == null
+        && trafficLesson == null
+        && clockLesson == null
+        && !ShapesUseTrailer;
 
     /// <summary>The St. Bernard shows his mark while the card is not full and no lesson is under way.</summary>
     private bool RescuerAwaits => RescueWanted && rescueLesson == null && RescueFree && !RescueCardFull;

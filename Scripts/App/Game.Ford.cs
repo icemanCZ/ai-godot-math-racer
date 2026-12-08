@@ -115,6 +115,7 @@ public partial class Game
             && recyclingRun == null
             && !ClockUsesTrailer
             && !RescueUsesTrailer
+            && !ShapesUseTrailer
             && !trailerParade
             && trailer.Attached
             && !trailer.Dumping

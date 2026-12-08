@@ -987,6 +987,59 @@ Checked by `rescue-checks`; `run.ps1 -Capture` shows it with the views `rescue`,
 `rescue-panel`, `rescue-phone`, `rescue-garage`, `rescue-fire`, `rescue-ambulance` and `rescue-police`
 (`RescueCaptures`).
 
+### `ShapeYard`, `ShapeLesson`, `ShapeBoard`, `ShapePlans`, `World.ShapeYard` and `Game.ShapeYard`
+
+The shape yard of the giraffe crane driver (`docs/SHAPES_PLAN.md`), a fifth task beyond the old valley without a
+question: the child learns the solids (a cube, a block, a ball, a cylinder, a cone and a roof), what rolls, the faces
+they print and the holes they go through, *on, under, beside, in front of* and *behind*, left and right, patterns and
+towers counted by a plan, with nothing to read but the numbers of a plan. `World.PlanShapeYard` runs after the rescue
+station and draws no random number: of the places beside the roads beyond the old valley it takes the one nearest the
+village where the yard fits (`ShapeYardFits`: 75 m from the gates of the traffic park, the collection yard, the clock
+plaza and the rescue station, clear of the piles, the stopped clocks and the rescue places by the roads), with passes
+of steeper ground (2.5 to 15 m) that run only when the stricter ones found nothing. `ShapeYardSite` is the frame (X
+across, Y inward from the road), mirrored as seen from above like the other sites, so +X is on the left seen from the
+gate. `InShapeYardZone` leaves the plants of the yard unbuilt; `Tests/Worlds/seed-N.shapes.txt` holds the place, the
+hedgehogs' plot and the giraffe, and no older fingerprint changed.
+
+`ShapePlans` (in `Buildings`) holds the solids and their colours (`ShapeSolid`, `ShapeColor`, `ShapePiece` with the
+code it is saved as), what rolls, the face a solid prints (`ShapeHole`) and the holes it fits, the plan of the yard (six
+shelves and four bins of little cubes, the board of 3 × 3 cells, the ramp with ten skittles, the paint pad, the wall
+with four holes, nine posts, three golden circles and the hedgehogs' plot by the gate), the driving (a stop, a bin that
+loads while the car stands, a jump of the game) and the eight lessons (`ShapeLessonKind`, with the free building as a
+ninth kind without a stamp), whose tasks (`ShapeTask`) are drawn from a seed, the rows of the posts, the house and the
+coins. `ShapeYard` builds the paint (its layers well above a sloped ground, `docs/LESSONS.md`), the gold glows of the
+pads, the cells and the circles, the fence with a crane beam over the gate, the store, the board with its stacks, the
+posts, the plot with its house and the flag; `ShapeRamp` lets a solid go (a ball and a cylinder roll straight and
+knock skittles down, a cone turns in a circle, the rest slides and stops), `ShapeWall` pushes a solid at a hole where a
+little hedgehog waits and `ShapeSolids` makes the meshes. No sound is recorded or generated: the yard raises a
+`ShapeSound` (a knock, a roll, a crash, a drop, through) and the game's voice says it (`ShapeTexts.Sound`).
+
+`ShapeBoard` (scene-free, in `Tasks`) is the board, nine stacks of at most five pieces, with the pure rules: where a
+relation stands, whether the towers match a plan, which piece of the house comes next, and the codes of the save.
+`ShapeLesson` (scene-free) is one lesson: it is told where the car is in the yard's frame and on the flat, works out
+how fast it goes, acts once on a pad when the car stops after a drive (a bin and a tower of a plan go on while it
+stands), judges a turn at a golden circle against the way the car came in, keeps the pieces on the trailer and returns
+`ShapeEvent`s. `Game.ShapeYard` (system `shapes`) turns them into the giraffe's words and her bending neck, the stacks
+on the trailer (`Trailer.SetCargo`, not saved), the ramp, the prints, the wall, the glowing pads, the corner panel, the
+coins and the stamps; the house of the last lesson is built on the board, appears at the plot and golden arrows (a
+`RecyclingTrip` named `ShapeTrip`) lead the car to the hedgehogs. `ShapesUseTrailer` keeps the raccoon, the stork, the
+cat, the St. Bernard and the idle trailer away meanwhile, and a lesson ends when the car leaves the yard or another
+trailer task begins.
+
+Žirafa jeřábnice Žofie (`CraneRole`, `ActorIds.Crane` 91, dressed by `Character.DressAsGiraffe`, left out of the
+postcard stops and the driving courses) stands behind the board and opens the panel `GameState.ShapesStatus` 47: the
+card (`GameUi.ShapesPanel`: eight pictures with their stamps and a green check mark under each open lesson,
+`UiIntent.ShapesLesson`, and with a full card a big button of the free building). The corner panel (`GameUi.ShapesHud`,
+`ShapePicture`) shows the lesson's picture, what is wanted now (a solid, the skittles, a hole, the board seen from the
+gate with the cells lit and the piece ghosted, an arrow turning left or right, a row with its question, a plan with
+numbers and dots, a picture of towers, the house), a ring per task and a note. The eighth stamp brings the giraffe calf
+Kostička (`CollectorPetKind.GiraffeCalf`, model `GiraffeCalfModel`). Saved as `SaveData.Shapes` (`Stamps`, `Board`;
+rule `HasInvalidShapes`: eight stamps in order, nine cells of at most five known pieces, a building only with a full
+card, the panel only at the giraffe); a lesson under way is not saved, the free building is. Checked by
+`shapes-checks` and the rules of the board by `unit-checks`; `run.ps1 -Capture` shows it with the views `shapes`,
+`shapes-full`, `shapes-close`, `shapes-panel`, `shapes-store`, `shapes-ramp`, `shapes-places`, `shapes-posts`,
+`shapes-towers` and `shapes-house` (`ShapesCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

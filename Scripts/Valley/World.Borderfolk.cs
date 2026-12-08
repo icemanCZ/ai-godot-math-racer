@@ -187,6 +187,7 @@ public partial class World
         BuildRecyclingYard();
         BuildClockTower();
         BuildRescueStation();
+        BuildShapeYard();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -265,6 +266,7 @@ public partial class World
             || InRecyclingZone(p)
             || InClockZone(p)
             || InRescueZone(p)
+            || InShapeYardZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

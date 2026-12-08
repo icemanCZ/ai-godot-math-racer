@@ -88,6 +88,7 @@ public partial class DrivingEvents : Node3D
                         or RecyclerRole
                         or ClockmakerRole
                         or RescuerRole
+                        or CraneRole
                     )
             )
             .ToArray();

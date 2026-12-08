@@ -259,6 +259,7 @@ public partial class Game
             Recycling = CaptureRecycling(),
             ClockTower = CaptureClockTower(),
             Rescue = CaptureRescue(),
+            Shapes = CaptureShapes(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -400,6 +401,8 @@ public partial class Game
         RestoreClockTower(data.ClockTower);
         // And the little rescuer's card, so that the puppy knows whether he is owned, and the beacon.
         RestoreRescue(data.Rescue);
+        // And the little builder's card, so that the calf knows whether she is owned, and the free building.
+        RestoreShapes(data.Shapes);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;
@@ -503,5 +506,14 @@ public partial class Game
             SaveProgress();
     }
 
-    public override void _ExitTree() => SaveProgress();
+    public override void _ExitTree()
+    {
+        SaveProgress();
+        // Collects the garbage while the engine still stands: a collection that comes later, while Godot tears its
+        // objects down, crashed the game at quit (-1073741795, -1073741819) once the valley had enough of them
+        // (docs/LESSONS.md, A crash at quit after the check passed).
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+    }
 }

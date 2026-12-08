@@ -208,6 +208,9 @@ public partial class Game
             case UiIntent.ClockSetTime setTime:
                 BeginClockSetTime(setTime.Night);
                 break;
+            case UiIntent.ShapesLesson lesson:
+                BeginShapeLesson(lesson.Lesson);
+                break;
             case UiIntent.RescueLesson lesson:
                 BeginRescueLesson(lesson.Lesson);
                 break;

@@ -133,6 +133,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Dalmatian:
                 BuildDalmatian();
                 break;
+            case CollectorPetKind.GiraffeCalf:
+                GiraffeCalfModel.Build(model);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;

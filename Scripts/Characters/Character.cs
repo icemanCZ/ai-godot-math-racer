@@ -304,6 +304,7 @@ public partial class Character : Node3D
                 + Mathf.Lerp(4.7f, 7.5f, markerBlend)
                 + Mathf.Sin(time * 2.4f) * Mathf.Lerp(.15f, .6f, markerBlend)
             );
+        TickNeck(dt);
         if (still)
             return;
         wavingArm.Rotation = Running

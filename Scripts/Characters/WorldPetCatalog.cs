@@ -148,6 +148,12 @@ internal static class WorldPetCatalog
         $"všech {Buildings.RescuePlans.Lessons} razítek průkazu malého záchranáře"
     );
 
+    public static readonly WorldPetSpec GiraffeCalf = new(
+        CollectorPetKind.GiraffeCalf,
+        "Žirafátko Kostička",
+        $"všech {Buildings.ShapePlans.Lessons} razítek průkazu malého stavitele"
+    );
+
     public static readonly WorldPetSpec Bridge = new(CollectorPetKind.Bridge, "Mostíček", "dostavěný most");
     public static readonly WorldPetSpec Mill = new(CollectorPetKind.Mill, "Mlýnek", "dostavěný mlýn");
     public static readonly WorldPetSpec Tower = new(CollectorPetKind.Tower, "Věžička", "dostavěnou rozhlednu");

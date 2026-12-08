@@ -775,6 +775,22 @@ internal sealed class RescuerRole : ActorRole
 }
 
 /// <summary>
+/// The giraffe crane driver behind the board of the shape yard (<c>docs/SHAPES_PLAN.md</c>). Talking to her shows the
+/// little builder's card with a stamp for every lesson and a green check mark that starts it; she asks no question.
+/// </summary>
+internal sealed class CraneRole : ActorRole
+{
+    public override string Icon => "shapes";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.CraneHint();
+
+    public override void Open(Game game, Character actor) => game.OpenCrane(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

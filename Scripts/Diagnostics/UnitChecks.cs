@@ -9,6 +9,7 @@ using MathRacer.Buildings;
 using MathRacer.Characters;
 using MathRacer.Quizzes;
 using MathRacer.Saves;
+using MathRacer.Tasks;
 using MathRacer.Valley;
 
 namespace MathRacer.Diagnostics;
@@ -49,6 +50,7 @@ internal static class UnitChecks
             FlatMathMatchesGodot();
             FlatRandomMatchesGodot();
             CompanionPathFollowsTheWay();
+            ShapeRules();
         }
         catch (Exception error)
         {
@@ -59,6 +61,78 @@ internal static class UnitChecks
         if (failed == 0)
             GD.Print("UNIT_CHECKS_PASSED");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The rules of the shape yard (<c>docs/SHAPES_PLAN.md</c>) without a scene: the board stacks, puts under and takes
+    /// back, its towers match a plan, the house is built piece by piece, a board survives its codes and a broken one is
+    /// refused; every hole lets its own solid through, every lesson but the free building has its tasks on every seed and
+    /// what goes under the solid in the middle is a cube.
+    /// </summary>
+    private static void ShapeRules()
+    {
+        var board = new ShapeBoard();
+        var cube = ShapePlans.ShelfPiece(ShapeSolid.Cube);
+        var ball = ShapePlans.ShelfPiece(ShapeSolid.Ball);
+        board.Put(ShapePlans.Middle, ball);
+        board.PutUnder(ShapePlans.Middle, cube);
+        Check(
+            board[ShapePlans.Middle].SequenceEqual(new[] { cube, ball }),
+            "ShapeBoard: a piece put under carries the rest"
+        );
+        Check(
+            board.Take(ShapePlans.Middle) == ball && board.Height(ShapePlans.Middle) == 1,
+            "ShapeBoard: the top is taken"
+        );
+        for (int i = 0; i < ShapePlans.MaxStack; i++)
+            board.Put(0, cube);
+        Check(!board.Put(0, cube), "ShapeBoard: a tower stops at five");
+        var heights = new int[ShapePlans.Cells];
+        heights[0] = ShapePlans.MaxStack;
+        heights[ShapePlans.Middle] = 1;
+        Check(board.Matches(heights), "ShapeBoard: the towers match their plan");
+        var copy = ShapeBoard.FromCodes(board.ToCodes());
+        Check(
+            copy.ToCodes().SelectMany(c => c).SequenceEqual(board.ToCodes().SelectMany(c => c)),
+            "ShapeBoard: codes round trip"
+        );
+        Check(ShapeBoard.ValidCodes(board.ToCodes()), "ShapeBoard: its codes are valid");
+        Check(!ShapeBoard.ValidCodes(new int[8][]), "ShapeBoard: eight cells are refused");
+        Check(
+            ShapePiece.FromCode(7) == null && ShapePiece.FromCode(-1) == null,
+            "ShapePiece: a code of no piece is none"
+        );
+        var house = new ShapeBoard();
+        var target = ShapePlans.HouseTarget();
+        for (int cell = 0; cell < ShapePlans.Cells; cell++)
+            foreach (var piece in target[cell])
+            {
+                Check(
+                    house.NextOf(target, cell, piece) && !house.NextOf(target, cell, ball),
+                    $"House: {piece.Solid} next"
+                );
+                house.Put(cell, piece);
+            }
+        Check(house.Is(target), "House: built piece by piece it is the house");
+        foreach (var hole in Enum.GetValues<ShapeHole>())
+            Check(
+                ShapePlans.Fits(ShapePlans.PrintedBy(hole), hole),
+                $"Holes: the {hole} hole lets its own solid through"
+            );
+        foreach (var relation in Enum.GetValues<ShapeRelation>())
+            Check(ShapePlans.CellsOf(relation).Length > 0, $"Places: {relation} has its cells");
+        foreach (int seed in new[] { 1, 42, 7421, 99991 })
+        foreach (var kind in Enum.GetValues<ShapeLessonKind>().Where(kind => kind != ShapeLessonKind.Free))
+        {
+            var tasks = ShapePlans.Tasks(kind, seed);
+            Check(tasks.Length > 0, $"Lessons: {kind} has its tasks on seed {seed}");
+            Check(
+                tasks
+                    .Where(task => task.Relation == ShapeRelation.Under && task.Kind == ShapeTaskKind.Place)
+                    .All(task => task.Solid == ShapeSolid.Cube),
+                $"Lessons: under the solid in the middle goes a cube on seed {seed}"
+            );
+        }
     }
 
     /// <summary>
