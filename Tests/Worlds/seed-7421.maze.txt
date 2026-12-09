@@ -1,0 +1,4 @@
+seed 7421
+maze garden road -758.49 23.78 -522.20 inward 0.95 -0.00 0.31 slope 4.0
+middle -729.93 23.78 -512.99 talk -751.82 23.78 -520.06 chest -713.95 23.78 -507.84
+gardener 94 Kozel zahradník Bertík -751.82 23.74 -520.06

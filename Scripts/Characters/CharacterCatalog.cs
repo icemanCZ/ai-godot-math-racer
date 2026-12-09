@@ -319,6 +319,18 @@ internal static class CharacterCatalog
             "f4f2ec"
         );
 
+    /// <summary>
+    /// The goat gardener before the garden maze for two (<see cref="ActorIds.MazeGardener"/>), whose gates open only when
+    /// one car finds the plate that opens the other's way (<c>docs/MAZE_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec MazeGardener { get; } =
+        new(
+            "Kozel zahradník Bertík",
+            "Mééé! Já jsem zahradník Bertík. Plot v bludišti stříhám tak, že ho okusuju. Projedete ho? Každé autíčko má svoji cestu a branky si otevíráte navzájem!",
+            2,
+            "ebe5d8"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

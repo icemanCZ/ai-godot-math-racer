@@ -265,6 +265,7 @@ public partial class Game
             Shapes = CaptureShapes(),
             Duo = CaptureDuo(),
             Football = CaptureFootball(),
+            Maze = CaptureMaze(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -414,6 +415,8 @@ public partial class Game
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.
         RestoreFootball(data.Football);
+        // And the card of gardens, so that the goat kid knows whether she is owned.
+        RestoreMaze(data.Maze);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

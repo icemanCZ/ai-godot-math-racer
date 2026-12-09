@@ -60,7 +60,7 @@ internal static class FootballPlans
         ZoneAcross = HalfLength + NetDepth + 2.5f;
 
     /// <summary>
-    /// The level deck the pitch lies on (<see cref="FootballDeck"/>): it reaches this far across, and along from
+    /// The level deck the pitch lies on (<see cref="LevelDeck"/>): it reaches this far across, and along from
     /// <see cref="DeckNear"/> to <see cref="DeckFar"/>; between <see cref="ApronStart"/> and <see cref="DeckNear"/> it
     /// slopes down to the ground on the road side, where the cars come in. All of it lies inside the zone.
     /// </summary>
@@ -68,6 +68,9 @@ internal static class FootballPlans
         DeckNear = Near - 1.5f,
         DeckFar = Far + 1.5f,
         ApronStart = ZoneAlongMin + 1;
+
+    /// <summary>The level deck as <see cref="LevelDeck"/> takes it.</summary>
+    public static readonly DeckShape Deck = new(DeckHalf, DeckNear, DeckFar, ApronStart);
 
     /// <summary>
     /// How high the deck may stand over the ground where its apron begins, by the ways in (m); a place where it would

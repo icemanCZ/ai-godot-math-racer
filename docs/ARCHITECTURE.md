@@ -1147,13 +1147,13 @@ meadow), with passes of steeper ground that run only when the stricter ones foun
 (X along the road, Y inward), and `InFootballZone` keeps plants off it. `Tests/Worlds/seed-N.football.txt` holds the
 place and the referee; no older fingerprint changed.
 
-The pitch is level, but the ground under it is not changed: the world fingerprints hash the heights of the outland
-every 25 m and the homes of its animals, so digging the pitch into the ground would change them. It lies instead on
-`FootballDeck`, a level top 20 cm above the highest ground under it, with an even ramp from the road side (the apron)
-and banks of earth on the other sides, all with collision. `FootballPitch.Floor` is the deck's top there and the ground
-elsewhere; the cars are told the top (`Vehicle.Deck`, set to `World.DeckTop`), as they are told a bridge's, so that
-they lean with the deck and not with the ground under it. The search takes no place where the deck would stand more
-than `FootballPlans.MaxRise` (2.5 m) over the ground at the ways in, so that the cars can drive up.
+The pitch is level, but the ground under it is not changed: the world fingerprints hash the heights of the outland every
+25 m and the homes of its animals, so digging the pitch into the ground would change them. It lies instead on
+`LevelDeck` (shared with the garden maze), a level top 20 cm above the highest ground under it, with an even ramp from
+the road side (the apron) and banks of earth on the other sides, all with collision. `FootballPitch.Floor` is the deck's
+top there and the ground elsewhere; the cars are told the top (`Vehicle.Deck`, set to `World.DeckTop`), as they are told
+a bridge's, so that they lean with the deck and not with the ground under it. The search takes no place where the deck
+would stand more than `FootballPlans.MaxRise` (2.5 m) over the ground at the ways in, so that the cars can drive up.
 
 `FootballPlans` (in `Buildings`) holds the sizes (a pitch 44 by 28 m, goals 8 m wide, 11 m when wider), the starting
 places, the coins and the five goals that win. `FootballPitch` builds the striped grass and its lines, the low boards
@@ -1179,6 +1179,50 @@ first match played brings Kuřátko Míček (`CollectorPetKind.Chick`, model `Ch
 is taken out of every save (`Game.WithoutFootballGoal`; `HasInvalidDeparture` refuses one). Checked by
 `football-checks` and the rules and the ball by `unit-checks`; `run.ps1 -Capture` shows it with the views `football`,
 `football-close`, `football-panel`, `football-play` and `football-goal` (`FootballCaptures`).
+
+### `MazeGarden`, `MazeRun`, `MazeRules`, `World.Maze` and `Game.Maze`
+
+The garden maze for two (`docs/MAZE_PLAN.md`), the third task for two (`ActorRole.ForTwo`, red marker): a garden of low
+hedges in which each car has a path of its own (the first car's with blue gates, the second's with orange ones) and the
+gate of one car opens only when the other car stands still on the right plate of three on its own path. The gates take
+turns between the paths, so the children must tell each other the number: the board over a shut gate shows its number
+with dots, the plates show numbers (garden Stejné číslo), sums to ten (Plus) or sums and differences to ten (Plus a
+mínus). With every gate open, both cars in the courtyard open the chest. Its character is Kozel zahradník Bertík
+(`MazeRole`, `ActorIds.MazeGardener` 94, dressed by `Character.DressAsGoat`, left out of the postcard stops and the
+driving courses); in the game for one he has no marker, begins no garden and makes the button of the game for two blink,
+and the gates of the garden stay shut.
+
+`World.PlanMaze` runs after the football pitch and draws no random number: of the places beside the roads beyond the old
+valley it takes the one nearest the village where the garden fits (`MazeFits`: also 75 m from the football pitch and the
+places planned before), with passes of steeper ground that run only when the stricter ones found nothing. `MazeSite` is
+the frame (X along the road, Y inward), and `InMazeZone` keeps plants and wild animals off it.
+`Tests/Worlds/seed-N.maze.txt` holds the place and the gardener; no older fingerprint changed. The garden lies on a
+`LevelDeck` as the football pitch does (the deck that was the pitch's, shared now, with the same numbers for the pitch),
+and the cars are told its top through `World.DeckTop`.
+
+`MazePlans` (in `Buildings`) holds the layout: a garden 40 by 40 m split by a middle hedge, five hedge lines across it
+(the front one with the two ways in) whose openings alternate between the outer hedge and the middle one, six gates
+(`MazePlans.Gates`, in the order they open: blue 1, orange 1, blue 2 …) and for each its three plates on the other path,
+where that car comes before it needs its own next gate; the first garden uses the first two gates, the second four, the
+third and the free garden all six, and an unused gate stands open. `MazeGarden` builds the lawn, the hedges with
+collision, the gates (slats that swing up and a bar whose collision is switched off when open), the boards, the plates
+with their faces, the arches of the ways in and the chest. `MazeRules` (in `Tasks`) makes a garden's tasks from a seed:
+one right face of three, wrong faces that make other numbers to ten, no two gates in a row with the same number.
+`MazeRun` (scene-free) is a garden under way: it is told where both cars are, says when a car waits at its shut gate,
+judges a plate only after a car stood on it still for half a second (driving over the plates opens nothing), opens the
+gate of the right plate and finishes when both cars are in the courtyard with every gate open.
+
+`Game.Maze` (system `maze`) shows the gates, boards, plates and chest, the panel at the top over both halves
+(`GameUi.MazeHud`, `MazePicture` draws whose gate waits and its number) and the gardener's words. A garden is in
+`LeadBusy`, sets both cars before their ways in and ends when both cars drive away, the screen is made whole or a game
+is loaded; once no garden is on, the gates stand open while a car is still in the garden, so that nobody is shut in, and
+the chest stays open until both cars are out. The gardener opens `GameState.MazeStatus` 50 (`GameUi.MazePanel`, a green
+check mark `UiIntent.MazeGarden` for each garden open on the card, and the free garden once it is full). A gate pays, a
+stamp pays more, a garden driven again less; the third stamp brings Kůzlátko Mekulka (`CollectorPetKind.GoatKid`, model
+`GoatKidModel`). Saved as `SaveData.Maze` (`Stamps`, `Free`; rule `HasInvalidMaze`); a garden under way is not saved.
+Checked by `maze-checks` (a car drives up the apron with its own physics and is stopped by its shut gate) and the rules
+by `unit-checks`; `run.ps1 -Capture` shows it with the views `maze`, `maze-close`, `maze-panel`, `maze-gate` and
+`maze-chest` (`MazeCaptures`).
 
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 

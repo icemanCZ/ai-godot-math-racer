@@ -110,6 +110,9 @@ internal enum CollectorPetKind
 
     // The rooster referee's chick, Míček: owned once a match of the football pitch for two is played to its end.
     Chick,
+
+    // The goat gardener's kid, Mekulka: owned once the card of the garden maze for two has all three stamps.
+    GoatKid,
 }
 
 internal sealed partial class CollectorPet : Node3D

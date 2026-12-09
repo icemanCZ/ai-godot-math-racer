@@ -73,6 +73,7 @@ internal static class PostcardViewpoints
                         or CraneRole
                         or DuoRole
                         or FootballRole
+                        or MazeRole
                     )
             )
             .ToArray();

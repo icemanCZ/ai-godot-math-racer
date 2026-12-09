@@ -5,44 +5,50 @@ using Godot;
 namespace MathRacer.Buildings;
 
 /// <summary>
-/// The level deck the football pitch lies on (<c>docs/FOOTBALL_PLAN.md</c>), so that the pitch has no hills while the
-/// ground under it stays as it was (the world fingerprints hash the ground of the land beyond the old valley, and a pitch
-/// that dug into it would change them). The deck is as high as the highest ground under the pitch; on the road side an
-/// apron slopes from it down to the ground, where the cars come in, and on the other sides a bank of earth goes down to
-/// the ground. It has collision, and the cars are told its top (<c>Vehicle.Deck</c>), as they are told a bridge's.
-/// Everything is in the frame of the pitch (X across, Z along), as heights above the pitch's node.
+/// The size of a level deck in the frame of its place (X across, Z along from the road): it reaches
+/// <see cref="Half"/> metres across both ways and from <see cref="Near"/> to <see cref="Far"/> along, and between
+/// <see cref="Apron"/> and <see cref="Near"/> it slopes down to the ground on the road side.
 /// </summary>
-internal sealed class FootballDeck
+internal readonly record struct DeckShape(float Half, float Near, float Far, float Apron);
+
+/// <summary>
+/// A level deck over the ground (<c>docs/FOOTBALL_PLAN.md</c>, <c>docs/MAZE_PLAN.md</c>): the football pitch and the
+/// garden maze lie on one, so that they have no hills while the ground under them stays as it was (the world
+/// fingerprints hash the ground of the land beyond the old valley, and a place that dug into it would change them). The
+/// deck is as high as the highest ground under its level top; on the road side an apron slopes from it down to the
+/// ground, where the cars come in, and on the other sides a bank of earth goes down to the ground. It has collision, and
+/// the cars are told its top (<c>Vehicle.Deck</c>), as they are told a bridge's. Everything is in the frame of the
+/// place (X across, Z along), as heights above the place's node.
+/// </summary>
+internal sealed class LevelDeck
 {
-    /// <summary>How much higher than the highest ground under the pitch the deck lies (m), so the ground never shows.</summary>
+    /// <summary>How much higher than the highest ground under the deck it lies (m), so the ground never shows.</summary>
     private const float Clearance = .2f;
 
-    private const float Half = FootballPlans.DeckHalf,
-        Near = FootballPlans.DeckNear,
-        Far = FootballPlans.DeckFar,
-        Apron = FootballPlans.ApronStart;
-
     private readonly Func<float, float, float> ground;
+    private readonly DeckShape shape;
 
-    /// <summary>The height of the deck above the pitch's node.</summary>
+    /// <summary>The height of the deck above the place's node.</summary>
     internal float Level { get; }
 
-    /// <param name="ground">The height of the ground at a point of the frame, above the pitch's node.</param>
-    internal FootballDeck(Func<float, float, float> ground)
+    /// <param name="ground">The height of the ground at a point of the frame, above the place's node.</param>
+    /// <param name="shape">How far the deck and its apron reach.</param>
+    internal LevelDeck(Func<float, float, float> ground, DeckShape shape)
     {
         this.ground = ground;
-        Level = LevelOver(ground);
+        this.shape = shape;
+        Level = LevelOver(ground, shape);
     }
 
     /// <summary>
-    /// How high a deck over <paramref name="ground"/> lies: a little above the highest ground under its level top, so
-    /// that the ground never shows through it. The search for the pitch's place asks it too.
+    /// How high a deck of <paramref name="shape"/> over <paramref name="ground"/> lies: a little above the highest ground
+    /// under its level top, so that the ground never shows through it. The searches for the places ask it too.
     /// </summary>
-    internal static float LevelOver(Func<float, float, float> ground)
+    internal static float LevelOver(Func<float, float, float> ground, DeckShape shape)
     {
         float high = float.MinValue;
-        for (float z = Near; z <= Far + .01f; z += 1)
-        for (float x = -Half; x <= Half + .01f; x += 1)
+        for (float z = shape.Near; z <= shape.Far + .01f; z += 1)
+        for (float x = -shape.Half; x <= shape.Half + .01f; x += 1)
             high = Mathf.Max(high, ground(x, z));
         return high + Clearance;
     }
@@ -50,21 +56,24 @@ internal sealed class FootballDeck
     /// <summary>The top of the deck at a point of the frame, or null off it.</summary>
     internal float? Top(float x, float z)
     {
-        if (Mathf.Abs(x) > Half || z < Apron || z > Far)
+        if (Mathf.Abs(x) > shape.Half || z < shape.Apron || z > shape.Far)
             return null;
-        if (z >= Near)
+        if (z >= shape.Near)
             return Level;
         float under = ground(x, z);
         // An even ramp: its steepest part is half as steep as a smooth one's.
-        return Mathf.Max(under, Mathf.Lerp(under, Level, (z - Apron) / (Near - Apron)));
+        return Mathf.Max(under, Mathf.Lerp(under, Level, (z - shape.Apron) / (shape.Near - shape.Apron)));
     }
 
     /// <summary>
-    /// Draws the apron and the banks under <paramref name="parent"/> (the pitch draws its own grass on the level top)
+    /// Draws the apron and the banks under <paramref name="parent"/> (the place draws its own top on the level part)
     /// and gives the top, the apron and the banks their collision.
     /// </summary>
     internal void Build(Node3D parent)
     {
+        float half = shape.Half,
+            near = shape.Near,
+            far = shape.Far;
         var faces = new List<Vector3>();
         var apron = new SurfaceTool();
         apron.Begin(Mesh.PrimitiveType.Triangles);
@@ -75,19 +84,19 @@ internal sealed class FootballDeck
         Quad(
             null,
             faces,
-            new(-Half, Level, Near),
-            new(Half, Level, Near),
-            new(Half, Level, Far),
-            new(-Half, Level, Far)
+            new(-half, Level, near),
+            new(half, Level, near),
+            new(half, Level, far),
+            new(-half, Level, far)
         );
         // The apron, in steps along the road side.
         const float cell = 2,
             row = 1;
-        for (float z = Apron; z < Near - .01f; z += row)
-        for (float x = -Half; x < Half - .01f; x += cell)
+        for (float z = shape.Apron; z < near - .01f; z += row)
+        for (float x = -half; x < half - .01f; x += cell)
         {
-            float x1 = Mathf.Min(x + cell, Half),
-                z1 = Mathf.Min(z + row, Near);
+            float x1 = Mathf.Min(x + cell, half),
+                z1 = Mathf.Min(z + row, near);
             Quad(apron, faces, On(x, z, .08f), On(x1, z, .08f), On(x1, z1, .08f), On(x, z1, .08f));
         }
         // The banks of earth on the far side and at both ends, from the edge of the top down into the ground.
@@ -109,9 +118,9 @@ internal sealed class FootballDeck
                 );
             }
         }
-        Bank(new(-Half, Far), new(Half, Far));
-        Bank(new(Half, Apron), new(Half, Far));
-        Bank(new(-Half, Apron), new(-Half, Far));
+        Bank(new(-half, far), new(half, far));
+        Bank(new(half, shape.Apron), new(half, far));
+        Bank(new(-half, shape.Apron), new(-half, far));
         parent.AddChild(Draw(apron, "DeckApron", "5fae43"));
         parent.AddChild(Draw(bank, "DeckBanks", "6f9a43"));
         var body = new StaticBody3D { Name = "Deck" };

@@ -17,7 +17,7 @@ public partial class FootballPitch : Node3D
     private const float BoardHeight = .75f;
 
     private readonly Terrain ground;
-    private readonly FootballDeck deck;
+    private readonly LevelDeck deck;
     private readonly Basis basis;
     private readonly Node3D[] goals = new Node3D[4];
     private readonly Node3D ball = new() { Name = "Football", TopLevel = true };
@@ -55,7 +55,7 @@ public partial class FootballPitch : Node3D
         Position = ground.At(site.Road.X, site.Road.Z);
         Rotation = new Vector3(0, site.Yaw, 0);
         basis = new Basis(Vector3.Up, site.Yaw);
-        deck = new FootballDeck(GroundFloor);
+        deck = new LevelDeck(GroundFloor, FootballPlans.Deck);
         deck.Build(this);
         AddChild(Solid);
         BuildGrass();
@@ -72,7 +72,7 @@ public partial class FootballPitch : Node3D
     }
 
     /// <summary>
-    /// Height above the node of what lies under a point of the pitch's frame: the level deck (<see cref="FootballDeck"/>)
+    /// Height above the node of what lies under a point of the pitch's frame: the level deck (<see cref="LevelDeck"/>)
     /// on the pitch and its apron, the ground elsewhere.
     /// </summary>
     internal float Floor(float x, float z) => deck.Top(x, z) ?? GroundFloor(x, z);

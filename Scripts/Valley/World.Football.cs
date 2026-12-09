@@ -140,7 +140,10 @@ public partial class World
         if (high - low > slope)
             return false;
         // The cars drive up the apron to the level deck of the pitch, which must not rise too steeply from the road side.
-        float level = FootballDeck.LevelOver((x, z) => Ground.Height(site.Local(x, z).X, site.Local(x, z).Z));
+        float level = LevelDeck.LevelOver(
+            (x, z) => Ground.Height(site.Local(x, z).X, site.Local(x, z).Z),
+            FootballPlans.Deck
+        );
         for (float x = FootballPlans.EntryInner; x <= FootballPlans.EntryOuter; x += 1)
             foreach (int side in new[] { -1, 1 })
             {
@@ -213,8 +216,11 @@ public partial class World
             Register(RefereeId, Referee);
     }
 
-    /// <summary>The top of the pitch's level deck at a point of the world, or null off it; the cars drive on it.</summary>
-    internal float? DeckTop(float x, float z) => FootballPitch?.DeckTop(x, z);
+    /// <summary>
+    /// The top of the level deck of the football pitch or the garden maze at a point of the world, or null off both; the
+    /// cars drive on it.
+    /// </summary>
+    internal float? DeckTop(float x, float z) => FootballPitch?.DeckTop(x, z) ?? MazeGarden?.DeckTop(x, z);
 
     /// <summary>The pitch, its nets and its road side, where nothing else grows or stands.</summary>
     internal bool InFootballZone(Vector3 p) =>

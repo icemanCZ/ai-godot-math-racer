@@ -154,6 +154,8 @@ internal static class LegacySaves
         ("Football", "Matches"),
         ("Football", "LastFirst"),
         ("Football", "LastSecond"),
+        ("Maze", "Stamps"),
+        ("Maze", "Free"),
         ("SecondCar", "Placed"),
         ("SecondCar", "Position"),
         ("SecondCar", "Heading"),

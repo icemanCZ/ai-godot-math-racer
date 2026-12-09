@@ -60,6 +60,7 @@ public partial class Game
         || rescueLesson != null
         || duoLesson != null
         || footballMatch.Playing
+        || mazeRun != null
         || trafficLesson != null
         || recyclingRun != null
         || rallyRun != null

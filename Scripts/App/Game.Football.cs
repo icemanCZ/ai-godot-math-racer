@@ -46,7 +46,8 @@ public partial class Game
         && clockLesson == null
         && rescueLesson == null
         && shapeLesson == null
-        && duoLesson == null;
+        && duoLesson == null
+        && mazeRun == null;
 
     /// <summary>The referee shows his red mark in the game for two while no match is on.</summary>
     private bool RefereeAwaits => FootballWanted && SplitActive && !FootballOn && FootballFree;

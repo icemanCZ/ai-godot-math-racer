@@ -122,6 +122,7 @@ internal static class DiagnosticSuites
         new("shapes-checks", (g, w, v) => new ShapesChecks(g, w, v), Seeds: Seed7421),
         new("duo-checks", (g, w, v) => new DuoChecks(g, w, v), Seeds: Seed7421),
         new("football-checks", (g, w, v) => new FootballChecks(g, w, v), Seeds: ThreeSeeds),
+        new("maze-checks", (g, w, v) => new MazeChecks(g, w, v), Seeds: Seed7421),
         new("split-screen-checks", (g, w, v) => new SplitScreenChecks(g, w, v), Seeds: Seed7421),
         new(
             "weather-checks",

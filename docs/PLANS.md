@@ -36,6 +36,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`SHAPES_PLAN.md`](SHAPES_PLAN.md) – kostkové staveniště žirafy jeřábnice Žofie: hotovo.
 - [`DUO_PLAN.md`](DUO_PLAN.md) – mraveniště pro dva mravenců nosičů Tika a Taka: hotovo.
 - [`FOOTBALL_PLAN.md`](FOOTBALL_PLAN.md) – fotbalové hřiště pro dva kohouta rozhodčího Kryštofa: hotovo.
+- [`MAZE_PLAN.md`](MAZE_PLAN.md) – zahradní bludiště pro dva kozla zahradníka Bertíka: hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

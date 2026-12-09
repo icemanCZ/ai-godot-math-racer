@@ -532,6 +532,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the football pitch (<c>docs/MAZE_PLAN.md</c>): the garden maze for two beside a road and its goat
+    /// gardener.
+    /// </summary>
+    internal static string MazeFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.maze.txt");
+
+    internal static List<string> MazeLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.MazePlace is not { } site)
+        {
+            lines.Add($"maze garden none {world.MazePlanNote}");
+            return lines;
+        }
+        lines.Add($"maze garden road {P(site.Road)} inward {P(site.Inward)} {world.MazePlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)} chest {P(site.Chest)}");
+        if (world.MazeGardener is { } gardener)
+            lines.Add($"gardener {world.ActorId(gardener)} {gardener.DisplayName} {P(gardener.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -690,6 +711,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.ShapesFileFor(Settings.Seed), WorldFingerprint.ShapesLines(world)),
                     (WorldFingerprint.DuoFileFor(Settings.Seed), WorldFingerprint.DuoLines(world)),
                     (WorldFingerprint.FootballFileFor(Settings.Seed), WorldFingerprint.FootballLines(world)),
+                    (WorldFingerprint.MazeFileFor(Settings.Seed), WorldFingerprint.MazeLines(world)),
                 }
             )
             {
@@ -811,6 +833,9 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No football pitch fingerprint for seed {Settings.Seed}: {footballPath}"
                 );
+            string mazePath = WorldFingerprint.MazeFileFor(Settings.Seed);
+            if (!File.Exists(mazePath))
+                throw new InvalidOperationException($"No garden maze fingerprint for seed {Settings.Seed}: {mazePath}");
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -833,6 +858,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(shapesPath))
                 .Concat(File.ReadAllLines(duoPath))
                 .Concat(File.ReadAllLines(footballPath))
+                .Concat(File.ReadAllLines(mazePath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -857,6 +883,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.ShapesLines(world))
                 .Concat(WorldFingerprint.DuoLines(world))
                 .Concat(WorldFingerprint.FootballLines(world))
+                .Concat(WorldFingerprint.MazeLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

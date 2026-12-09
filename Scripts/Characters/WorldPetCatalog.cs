@@ -166,6 +166,12 @@ internal static class WorldPetCatalog
         "první dohraný fotbalový zápas"
     );
 
+    public static readonly WorldPetSpec GoatKid = new(
+        CollectorPetKind.GoatKid,
+        "Kůzlátko Mekulka",
+        $"všech {Buildings.MazePlans.Gardens} razítek zahrad bludiště"
+    );
+
     public static readonly WorldPetSpec Bridge = new(CollectorPetKind.Bridge, "Mostíček", "dostavěný most");
     public static readonly WorldPetSpec Mill = new(CollectorPetKind.Mill, "Mlýnek", "dostavěný mlýn");
     public static readonly WorldPetSpec Tower = new(CollectorPetKind.Tower, "Věžička", "dostavěnou rozhlednu");

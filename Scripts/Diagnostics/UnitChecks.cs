@@ -54,6 +54,7 @@ internal static class UnitChecks
             ShapeRules();
             DuoRulesHold();
             FootballRulesHold();
+            MazeRulesHold();
         }
         catch (Exception error)
         {
@@ -145,6 +146,94 @@ internal static class UnitChecks
     }
 
     /// <summary>Rolls a ball sent off at <paramref name="speed"/> for some steps; returns the goal it went into, if any.</summary>
+    /// <summary>
+    /// The rules of the garden maze for two (<c>docs/MAZE_PLAN.md</c>) without a scene: every garden's tasks on many
+    /// seeds have one right plate of three and the others make other numbers to ten; the gates take turns between the
+    /// paths and each gate's plates lie on the other path where that car comes before it needs its own next gate; a car
+    /// that drives over a plate opens nothing, a wrong plate keeps the gate shut, the right one opens it, and the chest
+    /// opens only with every gate open and both cars in the courtyard.
+    /// </summary>
+    private static void MazeRulesHold()
+    {
+        foreach (var kind in Enum.GetValues<MazeGardenKind>())
+        {
+            bool holds = true,
+                apart = true;
+            for (int seed = 1; seed <= 400; seed++)
+            {
+                var tasks = MazeRules.Tasks(kind, seed);
+                holds &= tasks.Length == MazePlans.GatesOf(kind) && tasks.All(task => MazeRules.Holds(kind, task));
+                for (int i = 1; i < tasks.Length; i++)
+                    apart &= tasks[i].Target != tasks[i - 1].Target;
+            }
+            Check(holds, $"MazeRules: every gate of the garden {kind} has one right plate of three, all to ten");
+            Check(apart, $"MazeRules: no two gates in a row of the garden {kind} ask the same number");
+        }
+        var gates = MazePlans.Gates;
+        bool turns = true,
+            reached = true;
+        for (int i = 0; i < gates.Length; i++)
+        {
+            turns &= gates[i].First == (i % 2 == 0);
+            // The car of the plates passed its own gate before this one (none for the first gate) and not the one after.
+            bool plateCarFirst = !gates[i].First;
+            float after = i == 0 ? MazePlans.Near : gates[i - 1].Z;
+            float before = i + 1 < gates.Length ? gates[i + 1].Z : MazePlans.Far;
+            foreach (var plate in gates[i].Plates)
+                reached &=
+                    Mathf.Sign(plate.X) == (plateCarFirst ? 1 : -1)
+                    && plate.Y - MazePlans.PlateHalf > after
+                    && plate.Y + MazePlans.PlateHalf < before;
+        }
+        Check(turns, "MazePlans: the gates take turns, the first car's gate first");
+        Check(reached, "MazePlans: each gate's plates lie on the other path, before that car needs its next gate");
+        var task = new MazeTask(5, new[] { MazeFace.Number(4), MazeFace.Number(5), MazeFace.Number(6) }, 1);
+        var run = new MazeRun(MazeGardenKind.Same, new[] { task, task with { Target = 4, Right = 0 } });
+        var waiting = gates[0].Middle - new Vector2(0, 3);
+        var wrong = gates[0].Plates[0];
+        var right = gates[0].Plates[1];
+        var events = run.Tick(waiting, wrong + new Vector2(0, -3), .1f);
+        Check(
+            events.Count == 1 && events[0] is { Kind: MazeEventKind.Waiting, Gate: 0, First: true },
+            "MazeRun: the first car waits at its closed gate"
+        );
+        // Driving over the plates opens nothing.
+        for (float t = 0; t < 1; t += .05f)
+            events.AddRange(run.Tick(waiting, wrong + new Vector2(0, -3 + t * 12), .05f));
+        Check(run.Opened == 0 && events.Count == 1, "MazeRun: a car driving over the plates opens nothing");
+        events.Clear();
+        for (int i = 0; i < 20; i++)
+            events.AddRange(run.Tick(waiting, wrong, .05f));
+        Check(
+            run.Opened == 0 && events.Count == 1 && events[0].Kind == MazeEventKind.Wrong,
+            "MazeRun: a car standing on a wrong plate keeps the gate shut, said once"
+        );
+        events.Clear();
+        run.Teleported();
+        for (int i = 0; i < 20; i++)
+            events.AddRange(run.Tick(waiting, right, .05f));
+        Check(
+            run.Opened == 1 && run.IsOpen(0) && !run.IsOpen(1) && run.IsOpen(2) && run.Current == 1,
+            "MazeRun: the right plate opens the gate, and the next gate is the second car's; unused gates stand open"
+        );
+        var courtyard = new Vector2(5, MazePlans.Courtyard + 5);
+        events.Clear();
+        for (int i = 0; i < 20; i++)
+            events.AddRange(run.Tick(courtyard, new Vector2(-5, courtyard.Y), .05f));
+        Check(!run.Over, "MazeRun: no chest while a gate is shut");
+        run.Teleported();
+        for (int i = 0; i < 20; i++)
+            events.AddRange(run.Tick(gates[1].Plates[0], new Vector2(-5, courtyard.Y), .05f));
+        Check(run.Opened == 2, "MazeRun: the first car opens the second car's gate");
+        run.Teleported();
+        events.Clear();
+        events.AddRange(run.Tick(courtyard, new Vector2(-5, courtyard.Y), .05f));
+        Check(
+            run.Over && events.Any(happened => happened.Kind == MazeEventKind.Finished),
+            "MazeRun: both cars in the courtyard with every gate open open the chest"
+        );
+    }
+
     private static int Roll(FootballBall ball, Vector2 speed, int steps, float half = FootballPlans.GoalHalf)
     {
         // A car standing right behind the ball gives it its speed, then goes.

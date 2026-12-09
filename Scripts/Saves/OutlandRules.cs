@@ -494,6 +494,25 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The garden maze for two: a stamp for each garden, each only after the one before it, free gardens only with a full
+    /// card, the gardener's panel only beside him, and no question of his.
+    /// </summary>
+    internal static bool HasInvalidMaze(SaveData data)
+    {
+        var maze = data.Maze;
+        var stamps = maze.Stamps;
+        if (
+            stamps.Length != MazePlans.Gardens
+            || Enumerable.Range(1, MazePlans.Gardens - 1).Any(garden => stamps[garden] && !stamps[garden - 1])
+            || maze.Free < 0
+            || maze.Free > 0 && !stamps.All(stamped => stamped)
+            || (data.State == GameState.MazeStatus && !World.IsMazeGardener(data.Nearby))
+        )
+            return true;
+        return World.IsMazeGardener(data.Nearby) && data.State is not (GameState.Exploring or GameState.MazeStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

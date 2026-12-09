@@ -224,6 +224,9 @@ public partial class Game
             case UiIntent.FootballStart:
                 BeginFootballMatch();
                 break;
+            case UiIntent.MazeGarden garden:
+                BeginMazeGarden(garden.Garden);
+                break;
             case UiIntent.RescueLesson lesson:
                 BeginRescueLesson(lesson.Lesson);
                 break;

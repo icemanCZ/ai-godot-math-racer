@@ -55,6 +55,7 @@ public partial class Game
         Register("shapes", TickShapes);
         Register("duo", TickDuo);
         Register("football", TickFootball);
+        Register("maze", TickMaze);
         Register("shells", TickShells);
         Register("flutters", delta => TickFlutters((float)delta));
         Register("trampling", delta => TickTrampling((float)delta));

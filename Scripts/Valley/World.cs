@@ -196,6 +196,8 @@ public partial class World : Node3D
         PlanDuoMeadow();
         // The football pitch for two keeps off everything planned before it, the ants' meadow too.
         PlanFootballPitch();
+        // The garden maze for two keeps off everything planned before it, the football pitch too.
+        PlanMaze();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -230,6 +232,8 @@ public partial class World : Node3D
         RegisterAnts();
         // The rooster referee of the football pitch came after the ant carriers.
         RegisterReferee();
+        // The goat gardener of the garden maze came after the rooster referee.
+        RegisterMazeGardener();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

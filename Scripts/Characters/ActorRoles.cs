@@ -850,6 +850,32 @@ internal sealed class FootballRole : ActorRole
 }
 
 /// <summary>
+/// The goat gardener before the garden maze for two (<c>docs/MAZE_PLAN.md</c>). His garden is only for the game for
+/// two: his marker is red and shows only while the screen is divided (<see cref="ActorRole.ForTwo"/>), and only then
+/// does he invite to talk. Talking to him shows the card of three gardens; in the game for one he asks for a second
+/// car.
+/// </summary>
+internal sealed class MazeRole : ActorRole
+{
+    public override string Icon => "maze";
+    public override bool UsesDeliveryGuide => false;
+    public override bool ForTwo => true;
+
+    /// <summary>Whether the screen is divided now; the game sets it.</summary>
+    internal bool TwoPlaying { get; set; }
+
+    public override bool InvitesTalk(bool expeditionActive) => TwoPlaying;
+
+    public override void ShowHint(GameUi ui, Character actor)
+    {
+        if (TwoPlaying)
+            ui.MazeGardenerHint();
+    }
+
+    public override void Open(Game game, Character actor) => game.OpenMazeGardener(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

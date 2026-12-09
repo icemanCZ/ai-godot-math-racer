@@ -147,6 +147,9 @@ internal static class ActorIds
     /// <summary>The rooster referee by the football pitch for two, who whistles a match only for two cars.</summary>
     public const int Referee = Ants + 1;
 
+    /// <summary>The goat gardener before the garden maze for two, who opens its gates only for two cars.</summary>
+    public const int MazeGardener = Referee + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Referee;
+    public const int Last = MazeGardener;
 }

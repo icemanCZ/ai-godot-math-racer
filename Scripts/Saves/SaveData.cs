@@ -139,6 +139,9 @@ public sealed class SaveData
     /// <summary>The matches played on the football pitch for two (<c>docs/FOOTBALL_PLAN.md</c>).</summary>
     public FootballSave Football { get; set; } = new();
 
+    /// <summary>The card of gardens of the garden maze for two (<c>docs/MAZE_PLAN.md</c>).</summary>
+    public MazeSave Maze { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -207,6 +210,17 @@ public sealed class FootballSave
     public int Matches { get; set; }
     public int LastFirst { get; set; }
     public int LastSecond { get; set; }
+}
+
+/// <summary>
+/// The garden maze for two: a stamp of the goat gardener's card for each of its <see cref="Buildings.MazePlans.Gardens"/>
+/// gardens, in their order, and how many free gardens were driven through after the card was full. A save from before
+/// the maze has none. A garden under way is not saved.
+/// </summary>
+public sealed class MazeSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.MazePlans.Gardens];
+    public int Free { get; set; }
 }
 
 /// <summary>

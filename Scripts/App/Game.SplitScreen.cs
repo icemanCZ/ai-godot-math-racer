@@ -137,6 +137,8 @@ public partial class Game
             EndDuoLesson(DuoTexts.Parted);
         if (FootballOn)
             EndFootballMatch(FootballTexts.Parted);
+        if (mazeRun != null)
+            EndMazeGarden(MazeTexts.Parted);
         // What rides on the second car goes over to the first, which stays where it is.
         HandLeadTo(firstCar);
         splitScreen.Close();

@@ -142,6 +142,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Chick:
                 ChickModel.Build(model);
                 break;
+            case CollectorPetKind.GoatKid:
+                GoatKidModel.Build(model);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;
