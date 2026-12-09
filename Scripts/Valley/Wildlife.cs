@@ -262,7 +262,9 @@ public partial class Wildlife : Node3D
             // Sleep distant fauna, and hide it: its parts are not drawn beyond 140 m anyway, and there are some twenty
             // thousand of them for the renderer to look through every frame. A sleeping animal does not move, so it is
             // not looked at again until the car could have come near.
-            bool near = distance <= WakeDistance;
+            // An animal that stood where the football pitch was laid later would be under its deck, or in the middle of a
+            // match: it stays hidden and still. Where it lives is not changed, as the world fingerprints keep it.
+            bool near = distance <= WakeDistance && !world.InFootballZone(animal.Position);
             if (shown[i] != near)
             {
                 animal.Visible = near;

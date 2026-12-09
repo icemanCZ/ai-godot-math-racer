@@ -130,6 +130,7 @@ public partial class Game
                         or RescuerRole
                         or CraneRole
                         or DuoRole
+                        or FootballRole
                     )
             )
             .ToArray();

@@ -52,6 +52,7 @@ internal static class UnitChecks
             CompanionPathFollowsTheWay();
             ShapeRules();
             DuoRulesHold();
+            FootballRulesHold();
         }
         catch (Exception error)
         {
@@ -62,6 +63,97 @@ internal static class UnitChecks
         if (failed == 0)
             GD.Print("UNIT_CHECKS_PASSED");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The rules and the ball of the football pitch for two (<c>docs/FOOTBALL_PLAN.md</c>) without a scene: who scores at
+    /// each end (an own goal too), which goal is wider, who wins and which results a save may hold; a still ball stays
+    /// still, a car that drives into it sends it off ahead of itself and the grass stops it again, a board and a post send
+    /// it back, a ball beside the goal is no goal and one between the posts is, and a goal waits for its question.
+    /// </summary>
+    private static void FootballRulesHold()
+    {
+        const float L = FootballPlans.HalfLength,
+            M = FootballPlans.Mid;
+        Check(
+            FootballRules.FirstScores(-1) && !FootballRules.FirstScores(1),
+            "FootballRules: the first car scores in the orange goal at -X, the second in the blue one, own goals too"
+        );
+        Check(
+            FootballRules.GoalHalf(1, 2, 0) == FootballPlans.WideHalf
+                && FootballRules.GoalHalf(-1, 2, 0) == FootballPlans.GoalHalf
+                && FootballRules.GoalHalf(1, 3, 2) == FootballPlans.GoalHalf,
+            "FootballRules: only the goal of a car two goals ahead is wider"
+        );
+        Check(
+            FootballRules.Winner(5, 3) == true
+                && FootballRules.Winner(2, 5) == false
+                && FootballRules.Winner(4, 4) == null,
+            "FootballRules: five goals win"
+        );
+        Check(
+            FootballRules.ValidResult(5, 0) && !FootballRules.ValidResult(5, 5) && !FootballRules.ValidResult(4, 3),
+            "FootballRules: a saved result has one side at five"
+        );
+        var none = Array.Empty<FootballCar>();
+        var ball = new FootballBall();
+        ball.Place(FootballPlans.Centre);
+        for (int i = 0; i < 60; i++)
+            ball.Step(1 / 60f, none, FootballPlans.GoalHalf, FootballPlans.GoalHalf);
+        Check(ball.Position == FootballPlans.Centre, "FootballBall: a ball alone stays where it lies");
+        // A car drives at 8 m/s along -X into the ball from its +X side.
+        ball.Place(FootballPlans.Centre);
+        var car = FootballPlans.Centre + new Vector2(FootballPlans.CarHalfLength + FootballPlans.BallRadius + .3f, 0);
+        for (int i = 0; i < 30; i++)
+        {
+            car += new Vector2(-8 / 60f, 0);
+            ball.Step(1 / 60f, new[] { new FootballCar(car, new Vector2(-1, 0), new Vector2(-8, 0)) }, 4, 4);
+        }
+        Check(
+            ball.Velocity.X < -8 && ball.Position.X < car.X - FootballPlans.CarHalfLength && ball.LastTouch == 0,
+            $"FootballBall: a car pushes the ball ahead of itself, faster than it drives (speed {ball.Velocity.X:0.0})"
+        );
+        for (int i = 0; i < 60 * 30; i++)
+            ball.Step(1 / 60f, none, 4, 4);
+        Check(ball.Velocity == Vector2.Zero, "FootballBall: the grass stops a rolling ball");
+        ball.Place(new Vector2(0, FootballPlans.Far - 2));
+        Roll(ball, new Vector2(0, 10), 20);
+        Check(
+            ball.Position.Y <= FootballPlans.Far - FootballPlans.BallRadius + .001f && ball.Velocity.Y < 0,
+            "FootballBall: the far board sends the ball back"
+        );
+        ball.Place(new Vector2(L - 3, M + 7));
+        int end = Roll(ball, new Vector2(12, 0), 60);
+        Check(end == 0 && ball.Velocity.X < 0, "FootballBall: a ball beside the goal bounces off the end board");
+        ball.Place(new Vector2(-L + 3, M + 1));
+        end = Roll(ball, new Vector2(-12, 0), 60);
+        Check(
+            end == -1 && ball.InGoal == -1 && ball.Position.X <= -L - FootballPlans.BallRadius,
+            "FootballBall: a ball between the posts is a goal once it is over the line"
+        );
+        ball.Place(new Vector2(L - 3, M + FootballPlans.GoalHalf + .1f));
+        Roll(ball, new Vector2(12, 0), 30);
+        Check(ball.InGoal == 0 && ball.Velocity.X <= 0, "FootballBall: the post sends the ball back");
+        ball.Place(new Vector2(L - 3, M + FootballPlans.GoalHalf + .4f));
+        end = Roll(ball, new Vector2(12, 0), 60, FootballPlans.WideHalf);
+        Check(end == 1, "FootballBall: the wider goal lets in a ball the usual one does not");
+        var match = new FootballMatch();
+        match.Begin();
+        Check(match.Hold > 0 && match.First == 0, "FootballMatch: a match begins with a kick-off");
+        Check(!match.Count(true), "FootballMatch: no point without a goal");
+    }
+
+    /// <summary>Rolls a ball sent off at <paramref name="speed"/> for some steps; returns the goal it went into, if any.</summary>
+    private static int Roll(FootballBall ball, Vector2 speed, int steps, float half = FootballPlans.GoalHalf)
+    {
+        // A car standing right behind the ball gives it its speed, then goes.
+        var behind =
+            ball.Position - speed.Normalized() * (FootballPlans.CarHalfLength + FootballPlans.BallRadius - .05f);
+        ball.Step(1 / 60f, new[] { new FootballCar(behind, speed.Normalized(), speed) }, half, half);
+        int end = 0;
+        for (int i = 0; i < steps && end == 0; i++)
+            end = ball.Step(1 / 60f, Array.Empty<FootballCar>(), half, half);
+        return end;
     }
 
     /// <summary>

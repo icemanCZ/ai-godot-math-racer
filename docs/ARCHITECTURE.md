@@ -1128,6 +1128,53 @@ rule `HasInvalidDuo`: six stamps in order, the panel only at the ants); a lesson
 `duo-checks` and the rules by `unit-checks`; `run.ps1 -Capture` shows it with the views `duo`, `duo-close`,
 `duo-panel`, `duo-sum`, `duo-log` and `duo-pets` (`DuoCaptures`).
 
+### `FootballPitch`, `FootballMatch`, `FootballBall`, `FootballRules`, `World.Football` and `Game.Football`
+
+The football pitch for two (`docs/FOOTBALL_PLAN.md`), the second task for two (`ActorRole.ForTwo`, red marker): the two
+cars push a big ball into each other's goal, and a goal counts only when its scorer answers a question right. Kohout
+rozhodčí Kryštof (`FootballRole`, `ActorIds.Referee` 93, dressed by `Character.DressAsRooster`, left out of the postcard
+stops and the driving courses) shows his marker only while the screen is divided; in the game for one he says that two
+cars are wanted and the button of the game for two blinks, and the ball can still be pushed round the pitch.
+
+`World.PlanFootballPitch` runs after the ants' meadow and draws no random number: of the places beside the roads beyond
+the old valley it takes the one nearest the village where the pitch fits (`FootballPitchFits`: also 75 m from the ants'
+meadow), with passes of steeper ground that run only when the stricter ones found nothing. `FootballSite` is the frame
+(X along the road, Y inward), and `InFootballZone` keeps plants off it. `Tests/Worlds/seed-N.football.txt` holds the
+place and the referee; no older fingerprint changed.
+
+The pitch is level, but the ground under it is not changed: the world fingerprints hash the heights of the outland
+every 25 m and the homes of its animals, so digging the pitch into the ground would change them. It lies instead on
+`FootballDeck`, a level top 20 cm above the highest ground under it, with an even ramp from the road side (the apron)
+and banks of earth on the other sides, all with collision. `FootballPitch.Floor` is the deck's top there and the ground
+elsewhere; the cars are told the top (`Vehicle.Deck`, set to `World.DeckTop`), as they are told a bridge's, so that
+they lean with the deck and not with the ground under it. The search takes no place where the deck would stand more
+than `FootballPlans.MaxRise` (2.5 m) over the ground at the ways in, so that the cars can drive up.
+
+`FootballPlans` (in `Buildings`) holds the sizes (a pitch 44 by 28 m, goals 8 m wide, 11 m when wider), the starting
+places, the coins and the five goals that win. `FootballPitch` builds the striped grass and its lines, the low boards
+with two ways in from the road, the goals with their nets (a usual and a wider one at each end), the scoreboard and the
+ball. `FootballBall` (scene-free, in `Tasks`) is the ball's own physics on the plane of the pitch, without the engine,
+because the cars are `CharacterBody3D` and could not be pushed back: it rolls and hops, the grass slows it, it bounces
+off the oriented box of each car (a car's speed is taken from how far it moved, so it works for driven and set cars
+alike), off the boards, the posts and the nets, and returns the end whose goal it went into once the whole ball is over
+the line. `FootballRules` says who scores at an end (own goals too), when a goal is wider (its owner two goals ahead)
+and which results a save may hold. `FootballMatch` (scene-free) is the match: the kick-off with both cars in their
+halves, a goal that waits for its question (`Waiting`), `Count`, the ball thrown back onto the centre spot when it is
+stuck, and, outside a match, the ball rolled back out of a goal.
+
+`Game.Football` (system `football`) moves the ball with the two cars, shows the pitch, the panel at the top over both
+halves (`GameUi.FootballHud`, `FootballPicture` draws the score) and the referee's words. A goal hands the lead to the
+scorer (`HandLeadTo`), so the scorer's controls answer, and asks a question as `Departure.FootballGoal`; a right answer
+counts the goal (`CountFootballGoal`, coins) and a wrong one does not (`MissFootballGoal`, called from `SubmitAnswer`
+before `MissAnswer`; the referee says the right answer of a sum or a sign). A match is in `LeadBusy` and ends with five
+goals (coins, the chick), when both cars leave the pitch, when the screen is made whole, and when a game is loaded. The
+referee opens `GameState.FootballStatus` 49 (`GameUi.FootballPanel`, a green check mark `UiIntent.FootballStart`). The
+first match played brings Kuřátko Míček (`CollectorPetKind.Chick`, model `ChickModel`). Saved as `SaveData.Football`
+(`Matches`, `LastFirst`, `LastSecond`; rule `HasInvalidFootball`); a match under way is not saved, and a goal's question
+is taken out of every save (`Game.WithoutFootballGoal`; `HasInvalidDeparture` refuses one). Checked by
+`football-checks` and the rules and the ball by `unit-checks`; `run.ps1 -Capture` shows it with the views `football`,
+`football-close`, `football-panel`, `football-play` and `football-goal` (`FootballCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

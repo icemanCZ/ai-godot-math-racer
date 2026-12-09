@@ -1,0 +1,4 @@
+seed 1
+football pitch road 295.08 33.17 -822.66 inward -0.07 -0.00 1.00 slope 4.0
+middle 293.45 33.17 -798.72 talk 297.59 33.17 -815.48
+referee 93 Kohout rozhodčí Kryštof 297.59 33.50 -815.48

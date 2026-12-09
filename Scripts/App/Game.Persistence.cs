@@ -91,7 +91,9 @@ public partial class Game
             .CallDeferred();
     }
 
-    internal SaveData CaptureProgress() =>
+    internal SaveData CaptureProgress() => WithoutFootballGoal(CaptureAll());
+
+    private SaveData CaptureAll() =>
         new()
         {
             Seed = Settings.Seed,
@@ -261,6 +263,7 @@ public partial class Game
             Rescue = CaptureRescue(),
             Shapes = CaptureShapes(),
             Duo = CaptureDuo(),
+            Football = CaptureFootball(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -408,6 +411,8 @@ public partial class Game
         RestoreShapes(data.Shapes);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
+        // And the matches played, so that the chick knows whether he is owned.
+        RestoreFootball(data.Football);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

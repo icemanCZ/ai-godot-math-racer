@@ -823,6 +823,32 @@ internal sealed class DuoRole : ActorRole
 }
 
 /// <summary>
+/// The rooster referee by the football pitch for two (<c>docs/FOOTBALL_PLAN.md</c>). His match is only for the game for
+/// two: his marker is red and shows only while the screen is divided (<see cref="ActorRole.ForTwo"/>), and only then
+/// does he invite to talk. Talking to him shows the matches played and the whistle for a new one; in the game for one he
+/// asks for a second car.
+/// </summary>
+internal sealed class FootballRole : ActorRole
+{
+    public override string Icon => "football";
+    public override bool UsesDeliveryGuide => false;
+    public override bool ForTwo => true;
+
+    /// <summary>Whether the screen is divided now; the game sets it.</summary>
+    internal bool TwoPlaying { get; set; }
+
+    public override bool InvitesTalk(bool expeditionActive) => TwoPlaying;
+
+    public override void ShowHint(GameUi ui, Character actor)
+    {
+        if (TwoPlaying)
+            ui.RefereeHint();
+    }
+
+    public override void Open(Game game, Character actor) => game.OpenReferee(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

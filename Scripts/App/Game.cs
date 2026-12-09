@@ -68,6 +68,7 @@ public enum GameState
     RescueStatus = 46,
     ShapesStatus = 47,
     DuoStatus = 48,
+    FootballStatus = 49,
 }
 
 public partial class Game : Node3D
@@ -125,6 +126,7 @@ public partial class Game : Node3D
         AddChild(firstCar);
         firstCar.Setup(world.Ground, world.Routes, world.Ford);
         firstCar.SeaDepth = world.SeaDepth;
+        firstCar.Deck = world.DeckTop;
         // A car that is put somewhere new leaves no way behind it for the companions to follow.
         firstCar.PoseReset += companionPath.Clear;
         RunDiagnosticsWithVehicle(ref diagnosticOnly);
@@ -534,7 +536,9 @@ public partial class Game : Node3D
             return;
         if (!CurrentChallenge.Accepts(answer))
         {
-            MissAnswer();
+            // A goal's question has one try: a wrong answer takes the goal away (docs/FOOTBALL_PLAN.md).
+            if (!MissFootballGoal())
+                MissAnswer();
             return;
         }
         if (CurrentChallenge is SyllableChallenge syllables)

@@ -220,6 +220,9 @@ public partial class Game
             case UiIntent.DuoLesson lesson:
                 BeginDuoLesson(lesson.Lesson);
                 break;
+            case UiIntent.FootballStart:
+                BeginFootballMatch();
+                break;
             case UiIntent.RescueLesson lesson:
                 BeginRescueLesson(lesson.Lesson);
                 break;

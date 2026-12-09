@@ -83,6 +83,7 @@ public partial class Game
         Panel(GameState.RescueStatus, _ => nearby?.Role is RescuerRole && RescueWanted && Shown(ShowRescue));
         Panel(GameState.ShapesStatus, _ => nearby?.Role is CraneRole && ShapesWanted && Shown(ShowShapes));
         Panel(GameState.DuoStatus, _ => nearby?.Role is DuoRole && DuoWanted && Shown(ShowDuo));
+        Panel(GameState.FootballStatus, _ => nearby?.Role is FootballRole && FootballWanted && Shown(ShowFootball));
         Panel(GameState.CastleStatus, _ => nearby?.Role is CastleRole && CastleWanted && Shown(ShowCastle));
         Panel(GameState.MayorShop, _ => nearby?.Role is MayorRole && Shown(ShowMayor));
         Panel(GameState.GlassmakerShop, _ => nearby?.Role is GlassmakerRole && Shown(ShowGlassmaker));

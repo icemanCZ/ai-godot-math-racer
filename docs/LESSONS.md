@@ -139,6 +139,17 @@ between the corners, and brown shards of the frame fighting the cells from far a
 layer 6 cm above the ground and keeps the layers 6 cm apart; look at a new floor in a capture from above and from the
 gate before calling it done.
 
+### A level place cannot dig into the ground beyond the old valley
+
+The football pitch was first made level by flattening the outland's grid of heights under it (2026-12-09).
+`world-fingerprint-checks` failed on every seed: the fingerprint hashes the outland heights every 25 m and the homes of
+its animals, and a place 44 by 28 m always covers some of those points. Any change of the ground beyond the old
+valley changes an old fingerprint, however far it is from everything else. The pitch now lies on a level deck over the
+ground (`FootballDeck`): a top above the highest ground under it, a ramp from the road and banks, with collision, and
+the cars are told its top (`Vehicle.Deck`) as they are told a bridge's. A ramp from a deck high over the road side was
+too steep for a car on seed 15; `football-checks` drives up it with the car's physics, and the search turns down a
+place where the deck would stand too high over the ways in.
+
 ## Saves
 
 ### A save the game wrote can still be refused

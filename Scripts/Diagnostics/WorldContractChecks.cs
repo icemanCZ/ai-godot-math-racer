@@ -511,6 +511,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the ants' meadow (<c>docs/FOOTBALL_PLAN.md</c>): the football pitch for two beside a road and its
+    /// rooster referee.
+    /// </summary>
+    internal static string FootballFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.football.txt");
+
+    internal static List<string> FootballLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.FootballPlace is not { } site)
+        {
+            lines.Add($"football pitch none {world.FootballPlanNote}");
+            return lines;
+        }
+        lines.Add($"football pitch road {P(site.Road)} inward {P(site.Inward)} {world.FootballPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        if (world.Referee is { } referee)
+            lines.Add($"referee {world.ActorId(referee)} {referee.DisplayName} {P(referee.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -668,6 +689,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.RescueFileFor(Settings.Seed), WorldFingerprint.RescueLines(world)),
                     (WorldFingerprint.ShapesFileFor(Settings.Seed), WorldFingerprint.ShapesLines(world)),
                     (WorldFingerprint.DuoFileFor(Settings.Seed), WorldFingerprint.DuoLines(world)),
+                    (WorldFingerprint.FootballFileFor(Settings.Seed), WorldFingerprint.FootballLines(world)),
                 }
             )
             {
@@ -784,6 +806,11 @@ public partial class WorldFingerprintChecks : Node
             string duoPath = WorldFingerprint.DuoFileFor(Settings.Seed);
             if (!File.Exists(duoPath))
                 throw new InvalidOperationException($"No ants' meadow fingerprint for seed {Settings.Seed}: {duoPath}");
+            string footballPath = WorldFingerprint.FootballFileFor(Settings.Seed);
+            if (!File.Exists(footballPath))
+                throw new InvalidOperationException(
+                    $"No football pitch fingerprint for seed {Settings.Seed}: {footballPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -805,6 +832,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(rescuePath))
                 .Concat(File.ReadAllLines(shapesPath))
                 .Concat(File.ReadAllLines(duoPath))
+                .Concat(File.ReadAllLines(footballPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -828,6 +856,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.RescueLines(world))
                 .Concat(WorldFingerprint.ShapesLines(world))
                 .Concat(WorldFingerprint.DuoLines(world))
+                .Concat(WorldFingerprint.FootballLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

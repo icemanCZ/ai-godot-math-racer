@@ -215,6 +215,7 @@ public partial class Game
         world.Rescuer?.Guide(RescuerAwaits);
         world.Crane?.Guide(CraneAwaits);
         ShowAntsMarker();
+        ShowRefereeMarker();
     }
 
     /// <summary>The arrows of the letter move on; a delivery or a trailer trip under way shows its own instead.</summary>

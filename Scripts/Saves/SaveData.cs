@@ -135,6 +135,9 @@ public sealed class SaveData
     /// <summary>The card for two of the ants' meadow (<c>docs/DUO_PLAN.md</c>).</summary>
     public DuoSave Duo { get; set; } = new();
 
+    /// <summary>The matches played on the football pitch for two (<c>docs/FOOTBALL_PLAN.md</c>).</summary>
+    public FootballSave Football { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -191,6 +194,18 @@ public sealed class SecondCarSave
 public sealed class DuoSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.DuoPlans.Lessons];
+}
+
+/// <summary>
+/// The football pitch for two: how many matches were played to their end, and the score of the last one, the first
+/// car's goals and the second car's. A save from before the pitch has none. A match under way and its goal's question
+/// are not saved.
+/// </summary>
+public sealed class FootballSave
+{
+    public int Matches { get; set; }
+    public int LastFirst { get; set; }
+    public int LastSecond { get; set; }
 }
 
 /// <summary>

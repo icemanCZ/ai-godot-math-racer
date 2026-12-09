@@ -91,6 +91,7 @@ public partial class Game
         AddChild(car);
         car.Setup(world.Ground, world.Routes, world.Ford);
         car.SeaDepth = world.SeaDepth;
+        car.Deck = world.DeckTop;
         car.ResetPlace = BesideFirstCar;
         car.Appearance.Apply(SecondLook(secondCarSaved.Look));
         car.Appearance.ApplyModel(secondCarSaved.Model);
@@ -133,6 +134,8 @@ public partial class Game
         // A lesson for two cannot go on with one car.
         if (duoLesson != null)
             EndDuoLesson(DuoTexts.Parted);
+        if (FootballOn)
+            EndFootballMatch(FootballTexts.Parted);
         // What rides on the second car goes over to the first, which stays where it is.
         HandLeadTo(firstCar);
         splitScreen.Close();

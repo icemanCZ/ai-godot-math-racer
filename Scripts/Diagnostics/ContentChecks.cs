@@ -164,6 +164,10 @@ public partial class ContentChecks : Node
                 $"the ants' meadow for two, its ant carriers and their store by the road ({world.DuoStoreNote})"
             );
             Need(
+                world.FootballPitch != null && world.Referee != null && world.FootballPlace != null,
+                $"the football pitch for two and its rooster referee ({world.FootballPlanNote})"
+            );
+            Need(
                 world.Duck != null && world.WorldPets.Count == WorldPetsExpected,
                 $"the pets of the world ({world.WorldPets.Count} of {WorldPetsExpected})"
             );
@@ -190,8 +194,8 @@ public partial class ContentChecks : Node
     /// squirrel, the shepherd's sheepdog puppy, the ferrywoman's otter, the owl's little owl, the crab of the beach, the heron's
     /// kingfisher, the ghost of the castle, the mole of the great line, the snail of the traffic park, the raccoon cub of
     /// the collection yard, the cuckoo of the clock plaza, the dalmatian puppy of the rescue station, the giraffe calf of the shape yard
-    /// and the little ant of the meadow for two.
+    /// the little ant of the meadow for two and the chick of the football pitch.
     /// </summary>
     private static readonly int WorldPetsExpected =
-        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 18;
+        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 19;
 }

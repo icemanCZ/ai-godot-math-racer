@@ -139,6 +139,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.Ant:
                 AntModel.Build(model, DuoPlans.TikColor);
                 break;
+            case CollectorPetKind.Chick:
+                ChickModel.Build(model);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;

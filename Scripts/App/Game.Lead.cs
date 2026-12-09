@@ -58,6 +58,7 @@ public partial class Game
         || shapeLesson != null
         || rescueLesson != null
         || duoLesson != null
+        || footballMatch.Playing
         || trafficLesson != null
         || recyclingRun != null
         || rallyRun != null

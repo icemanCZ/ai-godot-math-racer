@@ -184,6 +184,9 @@ internal abstract record UiIntent
     /// <summary>A green check mark of the ants' card for two, or the free play: the lesson begins at the gate.</summary>
     internal sealed record DuoLesson(int Lesson) : UiIntent;
 
+    /// <summary>The green check mark of the referee's panel: a football match for two begins with a kick-off.</summary>
+    internal sealed record FootballStart : UiIntent;
+
     /// <summary>A key of the rescue station's phone.</summary>
     internal sealed record RescueKey(int Digit) : UiIntent;
 

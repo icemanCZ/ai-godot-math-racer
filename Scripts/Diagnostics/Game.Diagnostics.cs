@@ -910,6 +910,8 @@ public partial class Game
             ShapesCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("duo"))
             DuoCaptures.Stage(this, world, vehicle, view);
+        if (view.StartsWith("football"))
+            FootballCaptures.Stage(this, world, vehicle, view);
         if (view == "log-yard" && world.LogYard is { } logYard)
             vehicle.SetPose(world.Ground.At(logYard.Position.X, logYard.Position.Z, .15f), 0);
         if (view is "beaver" or "load-question" && world.Beaver != null)

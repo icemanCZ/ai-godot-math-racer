@@ -40,6 +40,7 @@ public partial class Game
             [Departure.Ship] = BeginShipStart,
             [Departure.ShipSail] = BeginShipSail,
             [Departure.ShipTurtle] = BeginShipTurtle,
+            [Departure.FootballGoal] = CountFootballGoal,
         };
 
     /// <summary>Starts the trailer trip of a target after its quiz, the speaker being its contractor.</summary>

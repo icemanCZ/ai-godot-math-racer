@@ -56,6 +56,7 @@ internal static class SaveRules
         ("rescue station and its card", OutlandRules.HasInvalidRescue),
         ("shape yard and its card", OutlandRules.HasInvalidShapes),
         ("ants' meadow and its card for two", OutlandRules.HasInvalidDuo),
+        ("football pitch and its matches", OutlandRules.HasInvalidFootball),
         ("time of day", HasInvalidDay),
         ("decorations and the mayor's shop", HasInvalidDecorations),
         ("glass lamps and the lamp maker's shop", HasInvalidLamps),
@@ -153,6 +154,7 @@ internal static class SaveRules
         || data.Shapes.Board is null
         || data.Duo is null
         || data.Duo.Stamps is null
+        || data.Football is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>
@@ -355,6 +357,8 @@ internal static class SaveRules
                 || data.Quiz.DepartureState != GameState.Exploring
                 || data.Ship.Stage < ShipPlans.Trips
                 || data.Ship.Voyage == 0,
+            // A goal's question of the football pitch is never saved, as the match is not.
+            Game.Departure.FootballGoal => true,
             // The works' missing goods are asked for from a builder, a newcomer, a resident or the lamp maker.
             Game.Departure.Missing => data.Quiz.DepartureState switch
             {

@@ -1,0 +1,48 @@
+using Godot;
+using MathRacer.Buildings;
+
+namespace MathRacer.Valley;
+
+/// <summary>
+/// The football pitch for two (<c>docs/FOOTBALL_PLAN.md</c>) beside a road of the land beyond the old valley. Its frame is
+/// the frame of <see cref="DuoSite"/>: +Z (<see cref="Inward"/>) points from the road into the pitch and +X
+/// (<see cref="Across"/>) is <c>Up × Inward</c>, on the left seen from the road; the plan of the pitch in that frame is
+/// <see cref="FootballPlans"/>.
+/// </summary>
+/// <param name="Road">The middle of the road in front of the pitch.</param>
+/// <param name="Inward">From the road into the pitch, on the flat.</param>
+/// <param name="Yaw">The rotation about Y that turns local +Z into <see cref="Inward"/>.</param>
+internal sealed record FootballSite(Vector3 Road, Vector3 Inward, float Yaw)
+{
+    /// <summary>Local +X of the frame.</summary>
+    public Vector3 Across => Vector3.Up.Cross(Inward);
+
+    /// <summary>A point of the frame on the flat.</summary>
+    public Vector3 Local(float across, float along) => Road + Across * across + Inward * along;
+
+    public Vector3 Local(Vector2 p) => Local(p.X, p.Y);
+
+    /// <summary>Where a point lies in the frame: X across, Y along.</summary>
+    public Vector2 ToLocal(Vector3 p)
+    {
+        var d = p - Road;
+        return new Vector2(d.X * Across.X + d.Z * Across.Z, d.X * Inward.X + d.Z * Inward.Z);
+    }
+
+    /// <summary>A direction of the world on the flat, in the frame.</summary>
+    public Vector2 DirectionToLocal(Vector3 d) =>
+        new Vector2(d.X * Across.X + d.Z * Across.Z, d.X * Inward.X + d.Z * Inward.Z);
+
+    /// <summary>The heading of <see cref="Vehicles.Vehicle.SetPose"/> that drives along a direction of the frame.</summary>
+    public float Heading(Vector2 d)
+    {
+        var w = (Across * d.X + Inward * d.Y).Normalized();
+        return Mathf.Atan2(-w.X, -w.Z);
+    }
+
+    /// <summary>The centre spot, for the celebrations and the views.</summary>
+    public Vector3 Middle => Local(FootballPlans.Centre);
+
+    /// <summary>Where the referee stands, by the board on the road side.</summary>
+    public Vector3 Talk => Local(FootballPlans.RefereeSpot);
+}

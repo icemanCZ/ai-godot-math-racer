@@ -66,6 +66,12 @@ public partial class Game
 
         /// <summary>Not a trip: a turtle's question on the turtle island before it leaves its treasure.</summary>
         ShipTurtle,
+
+        /// <summary>
+        /// Not a trip: the referee's question of a goal on the football pitch for two, which counts only once it is
+        /// solved at the first try. It is never saved, because the match is not.
+        /// </summary>
+        FootballGoal,
     }
 
     /// <summary>Asks the quiz that must be solved before a trip starts; the trip continues in StartDeparture.</summary>

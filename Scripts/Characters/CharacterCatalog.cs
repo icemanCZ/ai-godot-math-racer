@@ -307,6 +307,18 @@ internal static class CharacterCatalog
             "3a2a22"
         );
 
+    /// <summary>
+    /// The rooster referee by the football pitch for two (<see cref="ActorIds.Referee"/>), who whistles a match only for two
+    /// cars, where a goal counts once its scorer answers a question (<c>docs/FOOTBALL_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Referee { get; } =
+        new(
+            "Kohout rozhodčí Kryštof",
+            "Kykyryký! Já jsem rozhodčí Kryštof. Zahrajete si fotbal? Každé autíčko má svoji branku. Ale pozor: gól platí, jen když ten, kdo ho dal, vyřeší úkol!",
+            2,
+            "f4f2ec"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

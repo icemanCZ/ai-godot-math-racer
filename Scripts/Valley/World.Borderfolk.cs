@@ -189,6 +189,7 @@ public partial class World
         BuildRescueStation();
         BuildShapeYard();
         BuildDuoMeadow();
+        BuildFootballPitch();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -269,6 +270,7 @@ public partial class World
             || InRescueZone(p)
             || InShapeYardZone(p)
             || InDuoZone(p)
+            || InFootballZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

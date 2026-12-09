@@ -66,6 +66,12 @@ public partial class Vehicle : CharacterBody3D
     /// </summary>
     internal Func<Vector3, float>? SeaDepth { get; set; }
 
+    /// <summary>
+    /// The top of a level deck built over the ground at a point (the football pitch, <c>docs/FOOTBALL_PLAN.md</c>), or
+    /// null where there is none; the car leans with it as it does with a bridge.
+    /// </summary>
+    internal Func<float, float, float?>? Deck { get; set; }
+
     /// <summary>How deep the car may drive into the sea at the edge of the beach.</summary>
     private const float BeachWading = .3f;
 
@@ -184,6 +190,7 @@ public partial class Vehicle : CharacterBody3D
         float Surface(float x, float z) =>
             River.OnBridge(x, z) ? Mathf.Max(terrain.Height(x, z), River.BridgeSurfaceHeight(x))
             : WorldLayout.Plan.Outland.BridgeAt(x, z) is { } deck ? Mathf.Max(terrain.Height(x, z), deck.Top)
+            : Deck?.Invoke(x, z) is { } top ? Mathf.Max(terrain.Height(x, z), top)
             : ford != null ? ford.Surface(x, z, terrain.Height(x, z))
             : terrain.Height(x, z);
         float Slope(Vector3 direction) =>

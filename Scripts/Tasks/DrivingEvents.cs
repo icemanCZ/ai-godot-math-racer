@@ -90,6 +90,7 @@ public partial class DrivingEvents : Node3D
                         or RescuerRole
                         or CraneRole
                         or DuoRole
+                        or FootballRole
                     )
             )
             .ToArray();

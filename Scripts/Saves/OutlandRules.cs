@@ -473,6 +473,26 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The football pitch for two: no fewer than no matches, a last result only after a match and then one that a match
+    /// to five can end with, the referee's panel only beside him, and no question of his in a save.
+    /// </summary>
+    internal static bool HasInvalidFootball(SaveData data)
+    {
+        var football = data.Football;
+        if (
+            football.Matches < 0
+            || (
+                football.Matches == 0
+                    ? football.LastFirst != 0 || football.LastSecond != 0
+                    : !FootballRules.ValidResult(football.LastFirst, football.LastSecond)
+            )
+            || (data.State == GameState.FootballStatus && !World.IsReferee(data.Nearby))
+        )
+            return true;
+        return World.IsReferee(data.Nearby) && data.State is not (GameState.Exploring or GameState.FootballStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

@@ -46,7 +46,8 @@ public partial class Game
         && trafficLesson == null
         && clockLesson == null
         && rescueLesson == null
-        && shapeLesson == null;
+        && shapeLesson == null
+        && !footballMatch.Playing;
 
     /// <summary>The ants show their red mark in the game for two while the card is not full and no lesson is on.</summary>
     private bool AntsAwait => DuoWanted && SplitActive && duoLesson == null && DuoFree && !DuoCardFull;

@@ -159,7 +159,11 @@ public partial class DuoChecks : Node
         var others = world
             .InteractionActors.Where(actor => actor != ants && actor.Guided && !actor.GuidedThere)
             .ToList();
-        Check(others.All(actor => actor.MarkerColor == Yellow), $"the other markers stay yellow ({others.Count})");
+        // Another task for two (the football referee) shows its red marker too.
+        Check(
+            others.All(actor => actor.MarkerColor == Yellow || actor.Role.ForTwo),
+            $"the other markers stay yellow, but for other tasks for two ({others.Count})"
+        );
 
         // ---- How the checks drive ----
         Vector2 Here(Vehicle driven) => site.ToLocal(driven.Position);

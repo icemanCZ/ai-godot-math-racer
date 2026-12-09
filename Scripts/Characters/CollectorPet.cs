@@ -107,6 +107,9 @@ internal enum CollectorPetKind
 
     // The ant carriers' little ant, Drobek: owned once the card for two of the ants' meadow has every stamp.
     Ant,
+
+    // The rooster referee's chick, Míček: owned once a match of the football pitch for two is played to its end.
+    Chick,
 }
 
 internal sealed partial class CollectorPet : Node3D
