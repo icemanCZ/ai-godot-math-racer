@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 
 namespace MathRacer.Valley;
@@ -61,6 +61,13 @@ public partial class Vegetation
     /// <summary>How many blocks of plants beyond the old valley are built, for the checks.</summary>
     internal int OutlandBlocksBuilt => outlandBuilt.Count;
 
+    /// <summary>Whether the block of plants beyond the old valley that <paramref name="p"/> lies in is built, for the checks.</summary>
+    internal bool OutlandBuiltAt(Vector3 p) => outlandBuilt.ContainsKey(BlockOf(p));
+
+    /// <summary>The trunks and rocks of the built block <paramref name="p"/> lies in, for the checks.</summary>
+    internal int OutlandBodiesAt(Vector3 p) =>
+        outlandBuilt.TryGetValue(BlockOf(p), out var built) ? built.Nodes.OfType<StaticBody3D>().Count() : 0;
+
     /// <summary>The old valley's plants are scattered over a square of this half size.</summary>
     private const float CoreScatter = 510;
 
@@ -80,7 +87,21 @@ public partial class Vegetation
 
     /// <summary>The plants beyond the old valley by the 64 m block they stand in, until it is built.</summary>
     private readonly Dictionary<Vector2I, List<OutlandPlant>> outlandPlan = new();
-    private readonly HashSet<Vector2I> outlandBuilt = new();
+
+    /// <summary>A block of plants beyond the old valley that is built, with what it made, so it can be freed again.</summary>
+    /// <param name="Plants">Its plants, which go back to the plan when it is freed.</param>
+    /// <param name="Nodes">Its batches and the collision of its trunks and rocks.</param>
+    /// <param name="FirstTrampled">The first of its batches in <see cref="Trampling"/>.</param>
+    /// <param name="EndTrampled">The batch of <see cref="Trampling"/> after its last.</param>
+    private sealed record OutlandBuiltBlock(
+        List<OutlandPlant> Plants,
+        int Group,
+        List<Node> Nodes,
+        int FirstTrampled,
+        int EndTrampled
+    );
+
+    private readonly Dictionary<Vector2I, OutlandBuiltBlock> outlandBuilt = new();
 
     /// <summary>The batches of each built block get keys of their own, since a plant's parts reach over its block.</summary>
     private int outlandBuildGroup;
@@ -232,12 +253,13 @@ public partial class Vegetation
     /// </summary>
     internal void StreamOutland(Vector3 focus, bool second = false)
     {
-        if (outlandPlan.Count == 0)
+        if (outlandPlan.Count == 0 && outlandBuilt.Count == 0)
             return;
         var stream = second ? secondStream : outlandStream;
         if (FlatMath.Length(focus.X - stream.Focus.X, focus.Z - stream.Focus.Z) >= 8)
         {
             stream.Focus = focus;
+            FreeFarOutland();
             stream.Pending.Clear();
             stream.Pending.AddRange(
                 outlandPlan
@@ -277,7 +299,10 @@ public partial class Vegetation
     {
         if (!outlandPlan.Remove(block, out var plants))
             return;
-        outlandBuilt.Add(block);
+        // What the block adds comes after what is there: bodies of this node, batches of OutlandPlants, Trampling's.
+        int bodiesBefore = GetChildCount(),
+            batchesBefore = OutlandPlants.GetChildCount(),
+            trampledBefore = Trampling.BatchCount;
         outlandPass = true;
         outlandBuildGroup++;
         ulong seed =
@@ -303,6 +328,66 @@ public partial class Vegetation
         }
         BuildBatches();
         outlandPass = false;
+        var nodes = new List<Node>();
+        for (int i = bodiesBefore; i < GetChildCount(); i++)
+            nodes.Add(GetChild(i));
+        for (int i = batchesBefore; i < OutlandPlants.GetChildCount(); i++)
+            nodes.Add(OutlandPlants.GetChild(i));
+        outlandBuilt[block] = new OutlandBuiltBlock(
+            plants,
+            outlandBuildGroup,
+            nodes,
+            trampledBefore,
+            Trampling.BatchCount
+        );
+    }
+
+    /// <summary>
+    /// A built block this far from every camera the plants are built round is freed: driving to the borders built some
+    /// 17 000 nodes and 660 MB that were never given back (<c>docs/LESSONS.md</c>). It is far beyond where blocks are
+    /// built ahead, so a car driving to and fro at the edge does not build and free the same block over and over.
+    /// </summary>
+    private const float OutlandFreeDistance = OutlandBuildAhead + 150;
+
+    /// <summary>Frees the built blocks far from both cameras; their plants go back to the plan, to be built again.</summary>
+    private void FreeFarOutland()
+    {
+        bool second = secondStream.Focus.X != float.MaxValue;
+        foreach (var block in outlandBuilt.Keys.ToList())
+            if (
+                BlockDistance(block, outlandStream.Focus) > OutlandFreeDistance
+                && (!second || BlockDistance(block, secondStream.Focus) > OutlandFreeDistance)
+            )
+                FreeOutlandBlock(block);
+    }
+
+    /// <summary>
+    /// Takes a built block down: its batches and the collision of its trunks and rocks go, the trees that shake with
+    /// them, and the flowers and bushes the car could tread on. Its plants go back to the plan; built again they look
+    /// the same, as their parts come from random numbers of the block.
+    /// </summary>
+    private void FreeOutlandBlock(Vector2I block)
+    {
+        if (!outlandBuilt.Remove(block, out var built))
+            return;
+        foreach (var node in built.Nodes)
+        {
+            if (treeVisuals.Remove(node.GetInstanceId(), out var tree))
+                shakingTrees.Remove(tree);
+            if (node is MultiMeshInstance3D near)
+                outlandNear.Remove(near);
+            node.GetParent()?.RemoveChild(node);
+            node.QueueFree();
+        }
+        foreach (var key in renderedBatches.Keys.Where(key => key.Group == built.Group).ToList())
+        {
+            renderedBatches.Remove(key);
+            farBatches.Remove(key);
+        }
+        // A plant's parts reach a little over its block's edge, and so may its flowers' feet.
+        var area = new Rect2(block.X * 64 - 8, block.Y * 64 - 8, 80, 80);
+        Trampling.ForgetBatches(area, built.FirstTrampled, built.EndTrampled);
+        outlandPlan[block] = built.Plants;
     }
 
     /// <summary>The trees beyond the old valley as they were planted, for their shapes far away.</summary>

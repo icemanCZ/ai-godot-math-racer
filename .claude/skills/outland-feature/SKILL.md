@@ -78,9 +78,12 @@ Each line is a place an earlier feature had to touch. Grep for the last feature'
 ## 5. Checks and the world fingerprint
 
 - A suite `XChecks` (one class in `Scripts/Diagnostics`) listed once in `DiagnosticSuites.cs`:
-  `new("x-checks", (g, w, v) => new XChecks(g, w, v), Seeds: ThreeSeeds)`. It walks the feature through the game's own
-  entry points (talk, intents, trips, the questions, saving and loading in the middle, the reward) and checks each step
-  with a message that says what should have happened. Read `MainLineChecks.cs` or `CastleChecks.cs` first.
+  `new("x-checks", (g, w, v) => new XChecks(g, w, v), Seeds: Seed42)`, on one seed (`Seed1`, `Seed42` or `Seed7421`,
+  whichever has fewer suites; `ThreeSeeds` only when the check drives over the generated land), since each case
+  builds a whole valley and `content-checks` places the feature on ten seeds. It walks the feature through the
+  game's own entry points (talk, intents, trips, the questions, saving and loading in the middle, the reward) and
+  checks each step with a message that says what should have happened. Read `MainLineChecks.cs` or `CastleChecks.cs`
+  first.
 - A fingerprint of its own in `WorldFingerprint` (`WorldContractChecks.cs`): `XFileFor(seed)` naming
   `Tests/Worlds/seed-N.x.txt` and `XLines(world)`, written by the tool and compared by `world-fingerprint-checks`, which
   must also fail when the file is missing. Write the three new files with the tool only:
@@ -108,5 +111,5 @@ Each line is a place an earlier feature had to touch. Grep for the last feature'
   `docs/PRODUCTION_CHAINS.md` change where the feature adds a load or a chain.
 - The plan gets `**Stav:** hotovo (<commit>, <date>)` once committed and a part "Jak to dopadlo" on how the game
   differs from the plan; what stayed open goes to "Otevřené dluhy" in `docs/PLANS.md`.
-- `dotnet csharpier format Scripts`, then `./build.ps1 -Test`: every suite, the new one on its three seeds and
+- `dotnet csharpier format Scripts`, then `./build.ps1 -Test`: every suite, the new one and
   `repo-checks` included. Commit only when the user asks.

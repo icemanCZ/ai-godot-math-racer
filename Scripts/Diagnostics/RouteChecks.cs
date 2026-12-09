@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Tasks;
 using MathRacer.Valley;
 using MathRacer.Vehicles;

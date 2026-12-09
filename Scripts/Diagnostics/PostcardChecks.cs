@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using Godot;
 using MathRacer.App;
+using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
 using MathRacer.Saves;
@@ -34,7 +36,30 @@ public partial class PostcardChecks(Game game, World world, Vehicle car) : Node
             Require(sender >= 0, "normal expedition starts before the postcard trip");
 
             string path = DiagnosticArtifacts.PathFor($"postcard-checks/{Settings.Seed}/progress.json");
-            for (int i = 0; i < Game.PostcardCount; i++)
+            // The lighthouse's postcard waits for the lighthouse, which stands far beyond the old valley.
+            var lighthouse = world.Lighthouse ?? throw new InvalidOperationException("The valley has no lighthouse");
+            var lighthouseStop = game.PostcardStop(PostcardCatalog.Lighthouse);
+            Require(
+                Math.Max(Math.Abs(lighthouseStop.X), Math.Abs(lighthouseStop.Z)) > WorldTuning.CorePlayableRadius
+                    && lighthouseStop.DistanceTo(lighthouse.Focus) < 150,
+                $"the lighthouse is photographed from a road beyond the old valley ({lighthouseStop}, "
+                    + $"{lighthouseStop.DistanceTo(lighthouse.Focus):F0} m from {lighthouse.Focus})"
+            );
+            Require(
+                !lighthouse.Complete && !game.PostcardSignShown(PostcardCatalog.Lighthouse),
+                "no postcard of an unfinished lighthouse"
+            );
+            // Finished as a save can have it: the keeper has had his letter, and all eight loads are there.
+            var built = game.CaptureProgress();
+            built.Post.Delivered[0] = 1;
+            built.Lighthouse.Stage = LighthousePlans.Trips;
+            game.RestoreProgress(built);
+            game._Process(.016);
+            Require(
+                lighthouse.Complete && game.PostcardSignShown(PostcardCatalog.Lighthouse),
+                "the finished lighthouse has its postcard"
+            );
+            for (int i = 0; i < PostcardCatalog.Count; i++)
             {
                 car.SetPose(game.PostcardStop(i) + Vector3.Up * .2f, 0);
                 Input.ActionPress("accelerate");
@@ -110,7 +135,7 @@ public partial class PostcardChecks(Game game, World world, Vehicle car) : Node
             Talk();
             Require(game.State == GameState.PostcardAlbum, "album is accessible by the fountain");
             var reward = new CarReward(CarAccessory.ValleyMap.Id, true);
-            for (int i = 0; i < Game.PostcardCount; i++)
+            for (int i = 0; i < PostcardCatalog.Count; i++)
             {
                 Press($"Postcard{i}");
                 var question = game.PostcardQuestion(i)!;
@@ -133,7 +158,7 @@ public partial class PostcardChecks(Game game, World world, Vehicle car) : Node
                     "confirming the completed word stamps the selected postcard"
                 );
                 Require(
-                    game.OwnedRewards.Contains(reward) == (i + 1 >= Game.PostcardRewardStamps),
+                    game.OwnedRewards.Contains(reward) == (i + 1 >= PostcardCatalog.RewardStamps),
                     "sticker unlocks with the third stamp"
                 );
                 Press("PostcardBack");
@@ -151,7 +176,7 @@ public partial class PostcardChecks(Game game, World world, Vehicle car) : Node
             Require(game.CaptureProgress().Task.Sender == sender, "original delivery survives album and reload");
             Require(car.Appearance.HasAccessory(reward.Id), "sticker is still equipped after reload");
             game.FinishInteraction();
-            save.Postcards.Cards = save.Postcards.Cards.Take(Game.OriginalPostcardCount).ToArray();
+            save.Postcards.Cards = save.Postcards.Cards.Take(PostcardCatalog.OriginalCount).ToArray();
             save.Postcards.Page = 2;
             Require(SaveStore.Write(save, path), "original three-card save written");
             game.RestoreProgress(
@@ -160,10 +185,27 @@ public partial class PostcardChecks(Game game, World world, Vehicle car) : Node
             var expanded = game.CaptureProgress();
             Require(
                 expanded.Postcards.Page == 2
-                    && expanded.Postcards.Cards.Take(Game.OriginalPostcardCount).All(card => card?.Stamped == true)
-                    && expanded.Postcards.Cards.Skip(Game.OriginalPostcardCount).All(card => card == null)
+                    && expanded.Postcards.Cards.Take(PostcardCatalog.OriginalCount).All(card => card?.Stamped == true)
+                    && expanded.Postcards.Cards.Skip(PostcardCatalog.OriginalCount).All(card => card == null)
                     && car.Appearance.HasAccessory(reward.Id),
                 "original save preserves old stamps, selected postcard and sticker"
+            );
+            game.FinishInteraction();
+            // An album of six cards, from before the lighthouse, gets the seventh empty.
+            save.Postcards.Cards = expanded.Postcards.Cards.Take(6).ToArray();
+
+            save.Postcards.Page = 2;
+            Require(SaveStore.Write(save, path), "six-card save written");
+            game.RestoreProgress(
+                SaveStore.Read(path) ?? throw new InvalidOperationException("Six-card postcard save failed validation")
+            );
+            var seven = game.CaptureProgress().Postcards;
+            Require(
+                seven.Cards.Length == PostcardCatalog.Count
+                    && seven.Page == 2
+                    && seven.Cards[2]?.Stamped == true
+                    && seven.Cards[PostcardCatalog.Lighthouse] == null,
+                "a six-card album keeps its cards and gets the lighthouse's empty"
             );
             game.FinishInteraction();
             car.SetPose(world.Village.GarageEntrance, 0);

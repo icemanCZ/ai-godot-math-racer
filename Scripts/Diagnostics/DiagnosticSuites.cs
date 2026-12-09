@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Valley;
 using MathRacer.Vehicles;
 
@@ -40,7 +41,16 @@ internal sealed record DiagnosticSuite(
 
 internal static class DiagnosticSuites
 {
+    private static readonly int[] Seed1 = { 1 };
     private static readonly int[] Seed42 = { 42 };
+    private static readonly int[] Seed7421 = { 7421 };
+
+    /// <summary>
+    /// For the suites that drive over the generated land (roads, wheel tracks, the ford, the edge of the valley, the
+    /// great line, the pitch's ramp) and for the fingerprints. A suite of a feature runs on one of the three seeds,
+    /// spread over them so each valley is still played: every case builds a whole valley (some 20 s of the 25 s a case
+    /// takes), and where each feature stands is checked on ten seeds by content-checks (docs/LESSONS.md).
+    /// </summary>
     private static readonly int[] ThreeSeeds = { 1, 42, 7421 };
 
     private static DiagnosticVariant[] Routes(params string[] routes) =>
@@ -59,9 +69,10 @@ internal static class DiagnosticSuites
     internal static readonly DiagnosticSuite[] All =
     {
         new("road-driving-checks", Seeds: new[] { 1, 16 }, Variants: Routes("2", "3", "0,1,4-")),
-        new("smoke-test", (g, w, v) => new SmokeTest(g, w, v), NeedsStart: false, ContinuesGame: true),
-        new("new-game-checks", (g, w, v) => new NewGameChecks(g, w, v), NeedsStart: false, Seeds: Seed42),
+        new("route-checks", (g, w, v) => new RouteChecks(g, w, v), Seeds: ThreeSeeds),
         new("save-slot-checks", (g, w, v) => new SaveSlotChecks(g, w, v), NeedsStart: false, Seeds: Seed42),
+        new("new-game-checks", (g, w, v) => new NewGameChecks(g, w, v), NeedsStart: false, Seeds: Seed42),
+        new("smoke-test", (g, w, v) => new SmokeTest(g, w, v), NeedsStart: false, ContinuesGame: true),
         new(
             "track-checks",
             (g, w, v) => new WheelTrackChecks(v, w.Ground, w.Routes),
@@ -75,44 +86,43 @@ internal static class DiagnosticSuites
         new("village-checks", (g, w, v) => new VillageChecks(g, w, v), Seeds: Seed42),
         new("golem-checks", (g, w, v) => new GolemChecks(g, w, v), Seeds: Seed42),
         new("ford-checks", (g, w, v) => new FordChecks(g, w, v), Seeds: ThreeSeeds),
-        new("works-checks", (g, w, v) => new WorksChecks(g, w, v), Seeds: ThreeSeeds),
-        new("bakery-checks", (g, w, v) => new BakeryChecks(g, w, v), Seeds: ThreeSeeds),
-        new("hidden-checks", (g, w, v) => new HiddenChecks(g, w, v), Seeds: ThreeSeeds),
-        new("trampling-checks", (g, w, v) => new TramplingChecks(g, w, v), Seeds: ThreeSeeds),
-        new("build-checks", (g, w, v) => new BuildChecks(g, w, v), Seeds: ThreeSeeds),
-        new("plot-checks", (g, w, v) => new PlotChecks(g, w, v), Seeds: ThreeSeeds),
-        new("playground-checks", (g, w, v) => new PlaygroundChecks(g, w, v), Seeds: ThreeSeeds),
-        new("railway-checks", (g, w, v) => new RailwayChecks(g, w, v), Seeds: ThreeSeeds),
-        new("zoo-checks", (g, w, v) => new ZooChecks(g, w, v), Seeds: ThreeSeeds),
-        new("hunt-checks", (g, w, v) => new HuntChecks(g, w, v), Seeds: ThreeSeeds),
-        new("treasure-checks", (g, w, v) => new TreasureChecks(g, w, v), Seeds: ThreeSeeds),
-        new("firefly-checks", (g, w, v) => new FireflyChecks(g, w, v), Seeds: ThreeSeeds),
-        new("mayor-checks", (g, w, v) => new MayorChecks(g, w, v), Seeds: ThreeSeeds),
-        new("glass-checks", (g, w, v) => new GlassChecks(g, w, v), Seeds: ThreeSeeds),
+        new("works-checks", (g, w, v) => new WorksChecks(g, w, v), Seeds: Seed1),
+        new("bakery-checks", (g, w, v) => new BakeryChecks(g, w, v), Seeds: Seed1),
+        new("hidden-checks", (g, w, v) => new HiddenChecks(g, w, v), Seeds: Seed1),
+        new("trampling-checks", (g, w, v) => new TramplingChecks(g, w, v), Seeds: Seed1),
+        new("build-checks", (g, w, v) => new BuildChecks(g, w, v), Seeds: Seed1),
+        new("plot-checks", (g, w, v) => new PlotChecks(g, w, v), Seeds: Seed1),
+        new("playground-checks", (g, w, v) => new PlaygroundChecks(g, w, v), Seeds: Seed1),
+        new("railway-checks", (g, w, v) => new RailwayChecks(g, w, v), Seeds: Seed1),
+        new("zoo-checks", (g, w, v) => new ZooChecks(g, w, v), Seeds: Seed1),
+        new("hunt-checks", (g, w, v) => new HuntChecks(g, w, v), Seeds: Seed1),
+        new("treasure-checks", (g, w, v) => new TreasureChecks(g, w, v), Seeds: Seed1),
+        new("firefly-checks", (g, w, v) => new FireflyChecks(g, w, v), Seeds: Seed1),
+        new("mayor-checks", (g, w, v) => new MayorChecks(g, w, v), Seeds: Seed1),
+        new("glass-checks", (g, w, v) => new GlassChecks(g, w, v), Seeds: Seed1),
         new("outland-checks", (g, w, v) => new OutlandChecks(w, v), Seeds: ThreeSeeds),
-        new("route-checks", (g, w, v) => new RouteChecks(g, w, v), Seeds: ThreeSeeds),
-        new("borderfolk-checks", (g, w, v) => new BorderfolkChecks(g, w, v), Seeds: ThreeSeeds),
-        new("post-checks", (g, w, v) => new PostChecks(g, w, v), Seeds: ThreeSeeds),
-        new("lighthouse-checks", (g, w, v) => new LighthouseChecks(g, w, v), Seeds: ThreeSeeds),
-        new("dragon-checks", (g, w, v) => new DragonChecks(g, w, v), Seeds: ThreeSeeds),
-        new("balloon-checks", (g, w, v) => new BalloonChecks(g, w, v), Seeds: ThreeSeeds),
-        new("tracking-checks", (g, w, v) => new TrackingChecks(g, w, v), Seeds: ThreeSeeds),
-        new("sheep-checks", (g, w, v) => new SheepChecks(g, w, v), Seeds: ThreeSeeds),
-        new("rally-checks", (g, w, v) => new RallyChecks(g, w, v), Seeds: ThreeSeeds),
-        new("explorer-checks", (g, w, v) => new ExplorerChecks(g, w, v), Seeds: ThreeSeeds),
-        new("shell-checks", (g, w, v) => new ShellChecks(g, w, v), Seeds: ThreeSeeds),
-        new("ferry-checks", (g, w, v) => new FerryChecks(g, w, v), Seeds: ThreeSeeds),
-        new("castle-checks", (g, w, v) => new CastleChecks(g, w, v), Seeds: ThreeSeeds),
+        new("borderfolk-checks", (g, w, v) => new BorderfolkChecks(g, w, v), Seeds: Seed42),
+        new("post-checks", (g, w, v) => new PostChecks(g, w, v), Seeds: Seed42),
+        new("lighthouse-checks", (g, w, v) => new LighthouseChecks(g, w, v), Seeds: Seed42),
+        new("dragon-checks", (g, w, v) => new DragonChecks(g, w, v), Seeds: Seed42),
+        new("balloon-checks", (g, w, v) => new BalloonChecks(g, w, v), Seeds: Seed42),
+        new("tracking-checks", (g, w, v) => new TrackingChecks(g, w, v), Seeds: Seed42),
+        new("sheep-checks", (g, w, v) => new SheepChecks(g, w, v), Seeds: Seed42),
+        new("rally-checks", (g, w, v) => new RallyChecks(g, w, v), Seeds: Seed42),
+        new("explorer-checks", (g, w, v) => new ExplorerChecks(g, w, v), Seeds: Seed42),
+        new("shell-checks", (g, w, v) => new ShellChecks(g, w, v), Seeds: Seed42),
+        new("ferry-checks", (g, w, v) => new FerryChecks(g, w, v), Seeds: Seed42),
+        new("castle-checks", (g, w, v) => new CastleChecks(g, w, v), Seeds: Seed42),
         new("mainline-checks", (g, w, v) => new MainLineChecks(g, w, v), Seeds: ThreeSeeds),
-        new("ship-checks", (g, w, v) => new ShipChecks(g, w, v), Seeds: ThreeSeeds),
-        new("traffic-park-checks", (g, w, v) => new TrafficParkChecks(g, w, v), Seeds: ThreeSeeds),
-        new("recycling-checks", (g, w, v) => new RecyclingChecks(g, w, v), Seeds: ThreeSeeds),
-        new("clock-checks", (g, w, v) => new ClockChecks(g, w, v), Seeds: ThreeSeeds),
-        new("rescue-checks", (g, w, v) => new RescueChecks(g, w, v), Seeds: ThreeSeeds),
-        new("shapes-checks", (g, w, v) => new ShapesChecks(g, w, v), Seeds: ThreeSeeds),
-        new("duo-checks", (g, w, v) => new DuoChecks(g, w, v), Seeds: ThreeSeeds),
+        new("ship-checks", (g, w, v) => new ShipChecks(g, w, v), Seeds: Seed7421),
+        new("traffic-park-checks", (g, w, v) => new TrafficParkChecks(g, w, v), Seeds: Seed7421),
+        new("recycling-checks", (g, w, v) => new RecyclingChecks(g, w, v), Seeds: Seed7421),
+        new("clock-checks", (g, w, v) => new ClockChecks(g, w, v), Seeds: Seed7421),
+        new("rescue-checks", (g, w, v) => new RescueChecks(g, w, v), Seeds: Seed7421),
+        new("shapes-checks", (g, w, v) => new ShapesChecks(g, w, v), Seeds: Seed7421),
+        new("duo-checks", (g, w, v) => new DuoChecks(g, w, v), Seeds: Seed7421),
         new("football-checks", (g, w, v) => new FootballChecks(g, w, v), Seeds: ThreeSeeds),
-        new("split-screen-checks", (g, w, v) => new SplitScreenChecks(g, w, v), Seeds: ThreeSeeds),
+        new("split-screen-checks", (g, w, v) => new SplitScreenChecks(g, w, v), Seeds: Seed7421),
         new(
             "weather-checks",
             (g, w, v) => new WeatherChecks(g, w, v),
@@ -121,11 +131,11 @@ internal static class DiagnosticSuites
             Seeds: Seed42
         ),
         new("postcard-checks", (g, w, v) => new PostcardChecks(g, w, v), Seeds: Seed42),
-        new("event-checks", (g, w, v) => new EventChecks(g, w, v), Seeds: ThreeSeeds),
-        new("trade-checks", (g, w, v) => new TradeChecks(g, w, v), Seeds: ThreeSeeds),
+        new("event-checks", (g, w, v) => new EventChecks(g, w, v), Seeds: Seed7421),
+        new("trade-checks", (g, w, v) => new TradeChecks(g, w, v), Seeds: Seed7421),
         new("collection-checks", (g, w, v) => new CollectionChecks(g, w, v), Seeds: Seed42),
         new("collector-pet-checks", (g, w, v) => new CollectorPetChecks(g, w, v), Seeds: Seed42),
-        new("world-pet-checks", (g, w, v) => new WorldPetChecks(g, w, v), Seeds: ThreeSeeds),
+        new("world-pet-checks", (g, w, v) => new WorldPetChecks(g, w, v), Seeds: Seed7421),
         new("garden-checks", (g, w, v) => new GardenChecks(g, w, v), Seeds: Seed42),
         new("farm-checks", (g, w, v) => new FarmChecks(g, w, v), Seeds: Seed42),
         new("save-checks", (g, w, v) => new SaveChecks(g, w, v), Seeds: Seed42),
@@ -136,9 +146,9 @@ internal static class DiagnosticSuites
             NeedsStart: false,
             Seeds: ThreeSeeds
         ),
-        new("contract-checks", (g, w, v) => new ContractChecks(g, w), NeedsStart: false, Seeds: ThreeSeeds),
+        new("contract-checks", (g, w, v) => new ContractChecks(g, w), NeedsStart: false, Seeds: Seed42),
         new("garage-checks", (g, w, v) => new GarageChecks(g, w, v), Seeds: Seed42),
-        new("delivery-checks", (g, w, v) => new DeliveryChecks(g, w, v), Seeds: ThreeSeeds),
+        new("delivery-checks", (g, w, v) => new DeliveryChecks(g, w, v), Seeds: Seed7421),
         new(
             "content-checks",
             (g, w, v) => new ContentChecks(w),

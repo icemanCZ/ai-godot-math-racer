@@ -1,4 +1,5 @@
 using MathRacer.Characters;
+using MathRacer.Foundation;
 
 namespace MathRacer.App;
 

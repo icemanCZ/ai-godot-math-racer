@@ -1,6 +1,6 @@
 # Návrh: drak pod horami
 
-**Stav:** hotovo (`82ca26b`, 24. 11. 2026); noční oheň nemá v `benchmark.ps1` vlastní přepínač.
+**Stav:** hotovo (`82ca26b`, 24. 11. 2026); přepínač `-Off dragon` a zastávka `drak-noc` v `benchmark.ps1` 9. 12. 2026.
 
 Další obsah pro velkou mapu, po poště a majáku (`docs/POST_AND_LIGHTHOUSE_PLAN.md`). Jména, příběh a odměny jsou
 návrh a čekají na potvrzení.
@@ -153,7 +153,8 @@ Všechny čtyři fáze jsou hotové najednou, v jednom kroku místo čtyř commi
   takže drak může odletět. Mluví se s postavou bez těla, která stojí pod jeho bradou.
 - **Let** je uzavřená křivka kolem středu údolí, nejméně 35 m nad zemí (nad kopci se křivka zvedne). Trvá 55 s a jízdou
   se dá ukončit dřív. Uložení během letu vrátí draka na římsu. Za první let je 10 mincí.
-- **Noční oheň** u hnízda svítí podle tmy (`Weather.Darkness`), měření v `benchmark.ps1` zatím nemá vlastní přepínač.
+- **Noční oheň** u hnízda svítí podle tmy (`Weather.Darkness`). `benchmark.ps1` má zastávku `drak-noc` (auto v noci
+  před hnízdem s vylíhnutým drakem) a `-Off dragon` skryje celé doupě, takže rozdíl je cena draka i ohně.
 
 - **Velikost:** model je kreslený 1,3krát větší, než jsou rozměřené jeho díly (`Dragon.Size`), takže je vyšší než
   srub pastýře.

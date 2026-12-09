@@ -177,6 +177,40 @@ internal sealed partial class Trampling : Node3D
             });
     }
 
+    /// <summary>How many batches there are; the batches of a block of plants built later follow on from it.</summary>
+    internal int BatchCount => batches.Count;
+
+    /// <summary>
+    /// Forgets the plants standing in <paramref name="area"/> whose parts are in the batches from
+    /// <paramref name="first"/> up to <paramref name="end"/>, and lets go of those batches' meshes: a block of plants
+    /// beyond the old valley that was freed (Vegetation.FreeOutlandBlock). A plant still on its way up draws nothing.
+    /// </summary>
+    internal void ForgetBatches(Rect2 area, int first, int end)
+    {
+        var from = CellOf(new Vector3(area.Position.X, 0, area.Position.Y));
+        var to = CellOf(new Vector3(area.End.X, 0, area.End.Y));
+        for (int z = from.Y; z <= to.Y; z++)
+        for (int x = from.X; x <= to.X; x++)
+            if (grid.TryGetValue(new Vector2I(x, z), out var list))
+            {
+                list.RemoveAll(plant =>
+                {
+                    int batch = parts[plants[plant].First].Batch;
+                    if (batch < first || batch >= end)
+                        return false;
+                    if (plants[plant].Kind == Kind.Flower)
+                        FlowerCount--;
+                    else
+                        BushCount--;
+                    return true;
+                });
+                if (list.Count == 0)
+                    grid.Remove(new Vector2I(x, z));
+            }
+        for (int batch = first; batch < end; batch++)
+            batches[batch].Mesh = null;
+    }
+
     private static Vector2I CellOf(Vector3 p) => new(Mathf.FloorToInt(p.X / Cell), Mathf.FloorToInt(p.Z / Cell));
 
     /// <summary>The feet of the plants of a kind, for the checks.</summary>

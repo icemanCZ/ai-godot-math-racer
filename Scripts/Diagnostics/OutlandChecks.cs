@@ -389,10 +389,35 @@ public partial class OutlandChecks : Node
                 )
         );
         // The plants themselves are built only near the car; here round a point of the ring.
-        plants.BuildOutlandAround(world.OutlandRoutePoints[0][0]);
+        var ring = world.OutlandRoutePoints[0][0];
+        plants.BuildOutlandAround(ring);
         Check(
             plants.OutlandBlocksBuilt > 0 && plants.OutlandDetailIsNear,
             $"its plants are built near the car ({plants.OutlandBlocksBuilt} blocks) and drawn in full only near the camera"
+        );
+        // A block far behind the camera is freed, and built again the same when the camera comes back.
+        // The plants' trunks and rocks within 200 m, those of the old valley among them.
+        int SolidsNear() =>
+            plants
+                .GetChildren()
+                .OfType<StaticBody3D>()
+                .Count(node =>
+                    !node.IsQueuedForDeletion()
+                    && FlatMath.Length(node.GlobalPosition.X - ring.X, node.GlobalPosition.Z - ring.Z) < 200
+                );
+        int solids = SolidsNear(),
+            own = plants.OutlandBodiesAt(ring);
+        Check(plants.OutlandBuiltAt(ring), "the block of plants by the ring is built");
+        plants.StreamOutland(new Vector3(-ring.X, ring.Y, -ring.Z));
+        Check(
+            !plants.OutlandBuiltAt(ring) && SolidsNear() <= solids - own && plants.OutlandDetailIsNear,
+            $"the block by the ring is freed once the camera is across the valley "
+                + $"({SolidsNear()} trunks and rocks near, {solids} before, {own} its own)"
+        );
+        plants.BuildOutlandAround(ring);
+        Check(
+            plants.OutlandBuiltAt(ring) && SolidsNear() == solids,
+            $"the block by the ring is built again as it was ({SolidsNear()} trunks and rocks, before {solids})"
         );
     }
 

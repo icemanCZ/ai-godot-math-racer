@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using MathRacer.App;
 using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 using MathRacer.Settlement;
 using MathRacer.Tasks;
@@ -142,9 +143,9 @@ internal static class SaveMigrations
     /// <summary>Repairs that follow validation: the postcard album grew and the roadside friends became fewer.</summary>
     internal static void AfterValidation(SaveData data)
     {
-        if (data.Postcards.Cards.Length == Game.OriginalPostcardCount)
+        if (PostcardCatalog.OlderCounts.Contains(data.Postcards.Cards.Length))
         {
-            var expanded = new PostcardProgress?[Game.PostcardCount];
+            var expanded = new PostcardProgress?[PostcardCatalog.Count];
             data.Postcards.Cards.CopyTo(expanded, 0);
             data.Postcards.Cards = expanded;
         }

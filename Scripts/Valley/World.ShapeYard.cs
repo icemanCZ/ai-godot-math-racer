@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
 using MathRacer.Graphics;

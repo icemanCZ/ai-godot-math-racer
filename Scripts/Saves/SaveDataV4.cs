@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
 using MathRacer.Settlement;
@@ -18,7 +19,7 @@ public sealed class SaveDataV4
     /// <summary>The last version that had this flat shape.</summary>
     public const int LastVersion = 4;
 
-    public PostcardProgress?[] Postcards { get; set; } = new PostcardProgress?[Game.PostcardCount];
+    public PostcardProgress?[] Postcards { get; set; } = new PostcardProgress?[PostcardCatalog.Count];
     public int PostcardPage { get; set; } = -1;
     public int EventActive { get; set; } = -1;
     public int EventNext { get; set; }

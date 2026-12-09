@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using Godot;
-using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 
 namespace MathRacer.Valley;
 

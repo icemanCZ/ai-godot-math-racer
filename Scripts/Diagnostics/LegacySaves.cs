@@ -182,7 +182,34 @@ internal static class LegacySaves
             if (target.Count == 0)
                 copy.Remove(section);
         }
+        // The album grew by the lighthouse's card (PostcardCatalog.OlderCounts): the empty cards it gained go too.
+        if (
+            copy["Postcards"]?["Cards"] is JsonArray cards
+            && original["Postcards"]?["Cards"] is JsonArray old
+            && cards.Count > old.Count
+            && cards.Skip(old.Count).All(card => card == null)
+        )
+            while (cards.Count > old.Count)
+                cards.RemoveAt(cards.Count - 1);
         return copy;
+    }
+
+    /// <summary>
+    /// The postcards of a loaded save without the empty cards the album gained when it grew (PostcardCatalog.OlderCounts):
+    /// those are added on purpose and every card the file had is still there.
+    /// </summary>
+    internal static JsonNode? WithoutAddedCards(string key, JsonNode? loaded, JsonNode? file)
+    {
+        if (
+            key != "Postcards"
+            || loaded is not JsonArray cards
+            || file is not JsonArray old
+            || cards.Count <= old.Count
+        )
+            return loaded;
+        if (cards.Skip(old.Count).Any(card => card != null))
+            return loaded;
+        return new JsonArray(cards.Take(old.Count).Select(card => card?.DeepClone()).ToArray());
     }
 
     /// <summary>The save as an older game wrote it: the sections flattened to the fields they came from.</summary>

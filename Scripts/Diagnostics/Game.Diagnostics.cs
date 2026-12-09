@@ -3,8 +3,10 @@ using System.Linq;
 using Godot;
 using MathRacer.Buildings;
 using MathRacer.Diagnostics;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
+using MathRacer.Saves;
 using MathRacer.Settlement;
 using MathRacer.Tasks;
 using MathRacer.Valley;
@@ -144,9 +146,22 @@ public partial class Game
     {
         if (view.StartsWith("slots"))
             SlotCaptures.Stage(this, view);
-        if (view.StartsWith("postcard-"))
+        if (view == "postcard-album")
         {
-            int index = Math.Max(0, PostcardIndex(view));
+            // The album by the fountain with every card taken and the first three stamped.
+            for (int i = 0; i < postcards.Length; i++)
+                postcards[i] = new PostcardProgress(Array.Empty<byte>(), i < 3);
+            ShowPostcardSigns();
+            vehicle.SetPose(albumStop + Vector3.Up * .25f, 0);
+            Interact();
+        }
+        else if (view.StartsWith("postcard-"))
+        {
+            int index = Math.Max(0, PostcardCatalog.Index(view));
+            // The lighthouse's postcard is there once the lighthouse stands.
+            if (index == PostcardCatalog.Lighthouse)
+                world.Lighthouse?.SetStage(Buildings.Lighthouse.Stages);
+            ShowPostcardSigns();
             vehicle.SetPose(PostcardStop(index) + Vector3.Up * .25f, 0);
             Interact();
         }

@@ -39,7 +39,9 @@ do not write a runner of your own.
 - Frame rate and graphics load are measured with `./benchmark.ps1` (a real window, one run after another so the runs do
   not share the GPU; `-Off plants,shadows` shows what a part costs). It is not a check and is not part of the test run.
 - Seeds matter: a check that is run without a seed uses a random one, so pass seeds when a failure must be repeated.
-
+- A new suite runs on one seed (`DiagnosticSuites.Seed1`, `Seed42` or `Seed7421`); `ThreeSeeds` is for suites that
+  drive over generated land or compare the generated world. Each case costs half a minute of world generation
+  (`docs/LESSONS.md`).
 ## The rules are checked, not only written
 
 A rule that can be checked by a program is checked, and the failure says how to put it right; a new rule of this file
@@ -50,12 +52,17 @@ gets a check where it can. What holds the rules today:
   longer than 120 characters, when a plan `docs/*_PLAN.md` has no `**Stav:**` line or is missing from `docs/PLANS.md`,
   and when a commit, the index or the working tree changes, deletes or renames a file of `Tests/Saves` or
   `Tests/Worlds`.
-- `contract-checks` holds the structure: folders and namespaces, panels of the interaction states, actor IDs, the list
-  of suites. `unit-checks` and the fingerprint and fixture suites hold saves, questions and the generated valley.
+- `contract-checks` holds the structure: folders and namespaces, the direction of dependencies (`Foundation` uses no
+  other folder, and the list of files below `App` that still use `MathRacer.App` may only get shorter), panels of the
+  interaction states, actor IDs, the list of suites. `unit-checks` and the fingerprint and fixture suites hold saves,
+  questions and the generated valley.
 - `.claude/settings.json` runs two hooks for Claude Code. `.claude/hooks/guard.ps1` refuses an edit of a file in
   `Tests/Saves` or `Tests/Worlds`, a Godot started by hand without `--no-save`, and `run.ps1`, `run.cmd`, `run.bat` or
   `god-mode.bat` without `-Capture`. `.claude/hooks/format.ps1` formats each C# file after it was written. The same file
   allows `./test.ps1`, `./build.ps1`, `dotnet build` and `dotnet csharpier` without asking.
+- Git runs `.githooks/pre-commit` (build, then `repo`, `contract` and `unit`) and `.githooks/pre-push`
+  (`./build.ps1 -Test`); `build.ps1` sets `core.hooksPath` to `.githooks` in a clone that has none. A failing hook
+  is mended, never skipped with `--no-verify`.
 
 ## Saved games must never break
 
@@ -75,7 +82,8 @@ game. Details are in `Tests/README.md` and `docs/REFACTORING_PLAN.md`.
 - A source file goes in a folder of `Scripts` and declares that folder's namespace (`Scripts/Saves/X.cs` is in
   `MathRacer.Saves`); the list of folders is in `docs/ARCHITECTURE.md`. Every part of a partial class stays in the
   folder of the class. `contract-checks` enforces it. Add the `using` of another folder's namespace explicitly; there is
-  no `global using`.
+  no `global using`. What every folder needs and that needs nothing (the seed, the launch options, `GameState`) is in
+  `Foundation`; a folder below `App` gets what it needs of the game passed in rather than reaching up to `Game`.
 - A file that grows past 1000 lines gives a part with a responsibility of its own to a smaller class (rules, a builder,
   texts, the staging of a view) and calls it, as `TripRules`, `ZooPens` or `OutlandTexts` do. A smaller class is
   recommended over a new partial file, which keeps the class as big and as tangled and only spreads it over more

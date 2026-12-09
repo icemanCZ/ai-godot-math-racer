@@ -55,7 +55,16 @@ void vertex() {
     float fade_end = layer < 0.25 ? 90.0 : layer < 0.75 ? 170.0 : 270.0;
     float fade = (1.0 - smoothstep(fade_start, fade_end, view_distance)) *
         smoothstep(0.0, 0.7, grass_time - INSTANCE_CUSTOM.b);
-    VERTEX.y = root.y + (VERTEX.y - root.y) * fade * (1.0 - flatten * 0.88);
+    // The tuft is sheared to the slope of the ground (Grass.Slope): undo the turn and the scale of its X and Z axes to
+    // read the slope back, and lay the blades down onto that plane instead of onto the level of the root.
+    vec3 axis_x = MODEL_MATRIX[0].xyz;
+    vec3 axis_z = MODEL_MATRIX[2].xyz;
+    float det = axis_x.x * axis_z.z - axis_z.x * axis_x.z;
+    vec2 slope = abs(det) > 1e-6
+        ? vec2(axis_x.y * axis_z.z - axis_z.y * axis_x.z, axis_z.y * axis_x.x - axis_x.y * axis_z.x) / det
+        : vec2(0.0);
+    float base = root.y + dot(VERTEX.xz - root.xz, slope);
+    VERTEX.y = base + (VERTEX.y - base) * fade * (1.0 - flatten * 0.88);
     VERTEX.xz += (wind * (1.0 - flatten) + push * (0.48 + min(car_speed, 20.0) * 0.008)) * weight * fade;
 }
 

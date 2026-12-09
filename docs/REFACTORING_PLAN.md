@@ -1,7 +1,8 @@
 # Implementační plán: architektonické úpravy
 
 **Stav:** hotovo, fáze 0 až 5 (`48b38ce` až `dc9c0c3`, 18. 11. 2026); otevřené zůstalo, co uvádí
-`docs/PLANS.md` (řádky `Game`, cyklus jmenných prostorů, knihovna `MathRacer.Logic`).
+`docs/PLANS.md` (řádky `Game`, soubory pod `App` sahající na `Game`, knihovna `MathRacer.Logic`). Listová složka
+`Foundation` a kontrola směru závislostí přibyly 9. 12. 2026.
 
 Plán vychází z architektonického review (osm nálezů, z toho pět doporučených oprav).
 
@@ -381,6 +382,11 @@ každý dosáhne na každý. Hlavní důvod je, že `App` drží věci, které p
 `LaunchOptions` a `GameState` do vlastní listové složky (navrhuji `Foundation`) a konstanty z `Game` k tomu, komu patří
 (konstanty odměn a bandité k `Economy` a pravidlům, `PostcardCount` a `MaxBanditSites` k uložení). Teprve potom má smysl
 hlídat směr závislostí testem.
+
+**Provedeno 9. 12. 2026:** `Settings`, `LaunchOptions` a `GameState` jsou ve `Foundation`, která nepoužívá žádnou
+jinou složku (semínko z uložené hry dostává `Settings.SavedSeed` od `Game`), nastavení otázek pro novou hru je v
+`GameSession` a počty pohlednic v `PostcardCatalog`. `ContractChecks.CheckDependencies` hlídá, že `Foundation`
+zůstane listem a že seznam souborů pod `App`, které na `App` sahají (39), se jen zkracuje.
 
 **Dnes:** všech 161 souborů je v jednom jmenném prostoru `MathRacer`, 110 z nich leží plochých ve `Scripts/`. Podsložky
 jsou jen `Diagnostics`, `Customization`, `Letters` a `Mathematics`.

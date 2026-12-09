@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MathRacer.App;
+using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Valley;
 using MathRacer.Vehicles;
 
@@ -80,6 +82,9 @@ public partial class FrameBenchmark : Node
             }));
         stages.Add(new("jizda-noc", seconds, true, () => game.Weather.Begin(WeatherKind.Night, instant: true)));
         stages.Add(new("naves-noc-postaveno", seconds * .6f, false, Park));
+        // The dragon's fire burns only once the riddle is solved, so the nest is finished and hatched for this stage.
+        if (world.DragonLair != null)
+            stages.Add(new("drak-noc", seconds * .6f, false, ParkAtDragon));
         // Beyond the old valley: round the ring, then out to the borders with the mountains and the sea in view.
         stages.Add(new("jizda-pas", seconds, true, () => DriveOutland(world.OutlandRoutePoints.Take(1))));
         stages.Add(
@@ -187,7 +192,7 @@ public partial class FrameBenchmark : Node
     /// Turns parts of the picture off to see what they cost, as in <c>--benchmark-off=shadows,grass</c>: shadows,
     /// msaa, glow, fog, grass, plants (trees, bushes, flowers), details (their small parts), village, wildlife, forest
     /// (the trees of the borders), sea (the sea and the border river), outland (the ground beyond the old valley), lighthouse
-    /// (the tower, its beam and the boat by night).
+    /// (the tower, its beam and the boat by night), dragon (the nest and its fire).
     /// </summary>
     private void TurnOff(string[] parts)
     {
@@ -251,6 +256,11 @@ public partial class FrameBenchmark : Node
                     if (world.NightBoat != null)
                         world.NightBoat.Visible = false;
                     break;
+                case "dragon":
+                    // The nest, its fire and the fire's light by night.
+                    if (world.DragonLair != null)
+                        world.DragonLair.Visible = false;
+                    break;
                 case "outland-plants":
                     world.Plants.OutlandPlants.Visible = false;
                     break;
@@ -276,6 +286,18 @@ public partial class FrameBenchmark : Node
         var toward = (square.GlobalPosition - spot) with { Y = 0 };
         ReleaseInput();
         car.SetPose(world.Ground.At(spot.X, spot.Z, .2f), Mathf.Atan2(-toward.X, -toward.Z));
+    }
+
+    /// <summary>The car stands on the road 18 m before the dragon's nest at night, the nest finished and the fire lit.</summary>
+    private void ParkAtDragon()
+    {
+        var lair = world.DragonLair!;
+        lair.SetStage(DragonPlans.Trips);
+        lair.SetRiddle(DragonPlans.Riddles);
+        var site = lair.Site;
+        var spot = site.Local(0, DragonSite.NestAhead + 18);
+        ReleaseInput();
+        car.SetPose(world.Ground.At(spot.X, spot.Z, .2f), site.Yaw);
     }
 
     private void Next()

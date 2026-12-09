@@ -8,6 +8,7 @@ using Godot;
 using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 using MathRacer.Saves;
 using MathRacer.Settlement;
@@ -690,7 +691,12 @@ public partial class SaveFixtureChecks : Node
         var flat = LegacySaves.FromCurrent(data, SaveDataV4.LastVersion);
         var moved = new[] { "Seed", "State", "Nearby" }.Concat(LegacySaves.Fields.Select(field => field.Flat)).ToList();
         var different = moved
-            .Where(key => !System.Text.Json.Nodes.JsonNode.DeepEquals(flat[key], original[key]))
+            .Where(key =>
+                !System.Text.Json.Nodes.JsonNode.DeepEquals(
+                    LegacySaves.WithoutAddedCards(key, flat[key], original[key]),
+                    original[key]
+                )
+            )
             .ToList();
         Check(
             different.Count == 0,

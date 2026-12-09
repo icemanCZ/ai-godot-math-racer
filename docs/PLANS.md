@@ -42,21 +42,16 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 ## Otevřené dluhy
 
 - **Řádky `Game`.** Cíl refaktoringu (všechny partialy `Game.*.cs` dohromady nejvýš 2 500 řádků) splněný není: na konci
-  refaktoringu jich bylo 3 295 (`REFACTORING_PLAN.md`, Metriky úspěchu), s funkcemi za starým údolím 10 921
-  (2026-11-28). Jeden soubor má nejvýš 1 000 řádků (`repo-checks`), ale třída `Game` jako celek dál roste; další krok
-  je brát z ní celé funkce do menších tříd; další partial jejich velikost jen rozloží do víc souborů.
-- **Jmenné prostory závisí jeden na druhém oběma směry.** Hlavně proto, že `Settings`, `GameState` a konstanty `Game`
-  leží v `App`. Prvním krokem by byl listový jmenný prostor (`Foundation`) a po něm kontrola směru závislostí v
-  `contract-checks` (`ARCHITECTURE.md`, `REFACTORING_PLAN.md`).
+  refaktoringu jich bylo 3 295 (`REFACTORING_PLAN.md`, Metriky úspěchu), 2026-12-09 je jich 15 332. Jeden soubor má
+  nejvýš 1 000 řádků (`repo-checks`), ale třída `Game` jako celek roste s každou funkcí. Postup je brát z ní celé
+  funkce do menších tříd, ne do dalších partialů: první krok bylo album pohlednic (karty a pravidla otázek v
+  `PostcardCatalog`, vyhlídky v `PostcardViewpoints`, `Game.Postcards.cs` z 510 na 281 řádků). Další kandidáti jsou
+  největší funkce (`Game.Rescue.cs`, `Game.ShapeYard.cs`, `Game.Ship.cs`, `Game.Ferry.cs`, `Game.ClockTower.cs`).
+- **Soubory pod `App` dál sahají na `Game`.** Listový jmenný prostor `Foundation` (`Settings`, `LaunchOptions`,
+  `GameState`) a kontrola směru závislostí v `contract-checks` už jsou; 39 souborů v nižších složkách ale dál používá
+  `MathRacer.App` (cesty končí `Game.Finish…Dump`, role otevírají toky `Game`, pravidla uložení čtou jeho konstanty a
+  `Departure`, stavby za starým údolím berou cedule z `OutlandTexts`). Jsou vyjmenované v
+  `ContractChecks.CheckDependencies` a seznam se smí jen zkracovat (`ARCHITECTURE.md`, Source layout).
 - **Knihovna `MathRacer.Logic` bez Godotu** s testy xUnit se nestavěla: `SaveData` a otázky dnes potřebují `Vector3`,
-  `ProjectSettings` a `GD` (`REFACTORING_PLAN.md`, Ostatní položky).
-- **Pohlednice majáku** z plánu pošty a majáku chybí (`POST_AND_LIGHTHOUSE_PLAN.md`).
-- **Noční oheň draka** nemá v `benchmark.ps1` vlastní přepínač `-Off` (`DRAGON_PLAN.md`).
-- **Bloky rostlin za starým údolím se nikdy neuvolní**: cesta k hranicím přidá asi 17 000 uzlů a 660 MB paměti
-  (`LESSONS.md`, Frame rate).
-- **Kontroly nikde nespouští CI ani git hook** před commitem nebo pushem; spoléhá se na `./build.ps1 -Test`
-  (`CLAUDE.md`).
-- **`split-screen-checks` padá na některých semínkách** i bez mraveniště (ověřeno na `1b22946`, 2026-12-09): na semínku
-  8 vždy „the second player's space bar does not press the button of the panel“, na 7421 občas druhé auto sebere dvě
-  mince místo jedné (kontrola teď vypíše, kolik jich bylo a kde). Ve stálých semínkách sady (1, 42, 7421) se to
-  projeví jen tím druhým, náhodně.
+  `ProjectSettings` a `GD` (`REFACTORING_PLAN.md`, Ostatní položky). Dokud pravidla uložení sahají na `Game` (dluh
+  výše), nejde je do knihovny přesunout; ten dluh je třeba splatit první.

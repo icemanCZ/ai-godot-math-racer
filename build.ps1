@@ -7,6 +7,11 @@
 . "$PSScriptRoot/scripts-common.ps1"
 
 $godot = Find-Godot
+# The checks run before every commit and push (.githooks); a clone gets the hooks with its first build.
+if (-not (& git -C $PSScriptRoot config --get core.hooksPath)) {
+    & git -C $PSScriptRoot config core.hooksPath .githooks
+    Write-Host 'Git hooky z .githooks zapnuty: před commitem rychlé kontroly, před pushem všechny.'
+}
 dotnet build "$PSScriptRoot/MathRacer.csproj"
 Assert-ExitCode 'Sestavení C#'
 & $godot --headless --path $PSScriptRoot --editor --import --quit

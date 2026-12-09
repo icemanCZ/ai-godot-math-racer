@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Ui;
 using MathRacer.Valley;
 using MathRacer.Vehicles;

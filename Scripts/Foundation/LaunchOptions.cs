@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace MathRacer.App;
+namespace MathRacer.Foundation;
 
 /// <summary>
 /// The user arguments after Godot's <c>--</c> separator, read once at startup.

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Saves;
 using MathRacer.Ui;
@@ -75,7 +76,7 @@ public partial class Game
             Speak(Texts.HruNejdeOtevrit);
             return;
         }
-        Settings.PendingContinue = true;
+        GameSession.PendingContinue = true;
         ReloadWorld(chosen.Seed, before);
     }
 

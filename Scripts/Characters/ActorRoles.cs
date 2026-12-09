@@ -1,5 +1,6 @@
 using MathRacer.App;
 using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Settlement;
 using MathRacer.Tasks;
 using MathRacer.Ui;

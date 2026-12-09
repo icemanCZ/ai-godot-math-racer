@@ -1,4 +1,5 @@
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Valley;
 
 namespace MathRacer.App;

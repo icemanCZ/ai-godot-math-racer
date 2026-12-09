@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using MathRacer.App;
 using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
 using MathRacer.Settlement;
@@ -171,8 +172,8 @@ internal static class SaveRules
     private static bool HasInvalidWorldProgress(SaveData data) =>
         data.Postcards.Cards == null
         || (
-            data.Postcards.Cards.Length != Game.PostcardCount
-            && data.Postcards.Cards.Length != Game.OriginalPostcardCount
+            data.Postcards.Cards.Length != PostcardCatalog.Count
+            && !PostcardCatalog.OlderCounts.Contains(data.Postcards.Cards.Length)
         )
         || data.Postcards.Cards.Where(
                 (card, i) =>
@@ -180,7 +181,7 @@ internal static class SaveRules
                     && (
                         card.Jpeg == null
                         || card.Jpeg.Length > 300000
-                        || !Game.ValidPostcardSelection(i, data.Seed, card)
+                        || !PostcardCatalog.ValidSelection(i, data.Seed, card)
                     )
             )
             .Any()

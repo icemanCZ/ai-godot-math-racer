@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Godot;
 using MathRacer.App;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Vehicles;
 
 namespace MathRacer.Diagnostics;

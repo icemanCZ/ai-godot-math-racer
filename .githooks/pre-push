@@ -1,0 +1,5 @@
+#!/bin/sh
+# Before a push: build, import and run every suite, as ./build.ps1 -Test does (a few minutes, 16 cases at a time).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+echo "pre-push: ./build.ps1 -Test"
+exec powershell -NoProfile -ExecutionPolicy Bypass -Command "./build.ps1 -Test"

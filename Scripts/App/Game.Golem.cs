@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 
 namespace MathRacer.App;
 

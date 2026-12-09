@@ -6,6 +6,7 @@ using Godot;
 using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Saves;
 using MathRacer.Tasks;

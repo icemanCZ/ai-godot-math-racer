@@ -24,7 +24,8 @@ param(
     [string]$Driver = 'opengl3',
     # Parts of the picture to turn off, to see what they cost: shadows, msaa, glow, fog, grass, plants, details, village, wildlife,
     # forest, sea, outland (the borders and the ground beyond the old valley), outland-plants (the plants beyond it),
-    # lighthouse (the lighthouse, its beam and the boat by night).
+    # lighthouse (the lighthouse, its beam and the boat by night), dragon (the nest and its fire, measured at night in the
+    # stage drak-noc).
     [string[]]$Off = @(),
     [switch]$Build
 )

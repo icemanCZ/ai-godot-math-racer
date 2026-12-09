@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 using MathRacer.Quizzes;
 using MathRacer.Saves;

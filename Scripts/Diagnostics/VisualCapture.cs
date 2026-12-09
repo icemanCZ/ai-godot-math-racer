@@ -266,6 +266,17 @@ public partial class VisualCapture : Node
             camera.Position = car.Position + new Vector3(7, 3.5f, 7);
             camera.LookAt(car.Position + Vector3.Back * 1.5f);
         }
+        else if (view == "grass-slope")
+        {
+            // The steepest meadow near the middle of the valley, seen across the slope: the tufts must stand on it.
+            camera.SetProcess(false);
+            car.Active = false;
+            var (spot, downhill) = SteepMeadow();
+            car.SetPose(world.Ground.At(spot.X + downhill.X * 30, spot.Z + downhill.Y * 30, .15f), 0);
+            var across = new Vector3(-downhill.Y, 0, downhill.X);
+            camera.Position = spot + across * 6 + new Vector3(downhill.X, 0, downhill.Y) * 3 + Vector3.Up * 2.2f;
+            camera.LookAt(spot + Vector3.Up * .3f);
+        }
         else if (view == "tracks" || view == "tracks-right")
         {
             Input.ActionPress("accelerate");
@@ -892,5 +903,28 @@ public partial class VisualCapture : Node
         var result = GetViewport().GetTexture().GetImage().SavePng($"res://artifacts/{view}.png");
         GD.Print("CAPTURE: " + result);
         GetTree().Quit(result == Error.Ok ? 0 : 1);
+    }
+
+    /// <summary>The steepest place within 400 m of the middle where grass grows, and the way down from it.</summary>
+    private (Vector3 Spot, Vector2 Downhill) SteepMeadow()
+    {
+        var best = (Spot: world.Ground.At(15, 8), Downhill: Vector2.Down);
+        float steepest = 0;
+        for (float z = -400; z <= 400; z += 4)
+        for (float x = -400; x <= 400; x += 4)
+        {
+            var slope =
+                new Vector2(
+                    world.Ground.Height(x + 1, z) - world.Ground.Height(x - 1, z),
+                    world.Ground.Height(x, z + 1) - world.Ground.Height(x, z - 1)
+                ) / 2;
+            var p = world.Ground.At(x, z);
+            if (slope.Length() <= steepest || slope.Length() > 1.5f || !world.Grass.CanGrow(p))
+                continue;
+            steepest = slope.Length();
+            best = (p, -slope.Normalized());
+        }
+        GD.Print($"GRASS_SLOPE: {best.Spot} steepness {steepest:0.00}");
+        return best;
     }
 }

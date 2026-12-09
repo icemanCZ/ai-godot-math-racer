@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using MathRacer.App;
+using MathRacer.Foundation;
 
 namespace MathRacer.Valley;
 

@@ -2,6 +2,7 @@ using System;
 using Godot;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Saves;
 using MathRacer.Tasks;
 using MathRacer.Ui;

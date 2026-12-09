@@ -7,6 +7,7 @@ using Godot;
 using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 using MathRacer.Saves;
 using MathRacer.Tasks;
@@ -614,7 +615,14 @@ internal static class UnitChecks
             {
                 var flat = LegacySaves.FromCurrent(data, SaveDataV4.LastVersion);
                 var moved = new[] { "Seed", "State", "Nearby" }.Concat(LegacySaves.Fields.Select(f => f.Flat));
-                var different = moved.Where(key => !JsonNode.DeepEquals(flat[key], original[key])).ToList();
+                var different = moved
+                    .Where(key =>
+                        !JsonNode.DeepEquals(
+                            LegacySaves.WithoutAddedCards(key, flat[key], original[key]),
+                            original[key]
+                        )
+                    )
+                    .ToList();
                 Check(different.Count == 0, $"{name} loses no field: {string.Join(", ", different)}");
             }
         }

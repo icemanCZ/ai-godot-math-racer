@@ -1,6 +1,7 @@
 using System;
 using MathRacer.App;
 using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
 using MathRacer.Settlement;
@@ -685,7 +686,7 @@ public sealed class CompanionsSave
 /// <summary>The postcards that were taken.</summary>
 public sealed class PostcardsSave
 {
-    public PostcardProgress?[] Cards { get; set; } = new PostcardProgress?[Game.PostcardCount];
+    public PostcardProgress?[] Cards { get; set; } = new PostcardProgress?[PostcardCatalog.Count];
 
     /// <summary>The card whose question is open, or -1.</summary>
     public int Page { get; set; } = -1;

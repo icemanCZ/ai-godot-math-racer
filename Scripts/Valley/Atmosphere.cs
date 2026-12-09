@@ -1,6 +1,6 @@
 using System.Linq;
 using Godot;
-using MathRacer.App;
+using MathRacer.Foundation;
 
 namespace MathRacer.Valley;
 

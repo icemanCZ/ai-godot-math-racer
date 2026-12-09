@@ -18,6 +18,10 @@ internal static class OutlandTexts
     public const string SignQuarry = "LOM";
     public const string SignSlope = "STRÁŇ";
 
+    // The postcard of the lighthouse (Game.Postcards)
+    public const string MajakNaMysu = "Maják na mysu";
+    public const string UMorePodMajakem = "U moře pod majákem";
+
     // GameUi.Post and Game.Post
     public const string PostmanHint = "Pošťák";
     public const string KeeperHint = "Strážce hranic";

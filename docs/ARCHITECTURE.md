@@ -15,8 +15,10 @@ the release build together with its folder.
 
 What lives in each folder (namespace `MathRacer.<folder>`):
 
-- `App`: `Game` and every `Game.*.cs`, `Texts`, `OutlandTexts`, `Interaction`, `GameControls`, `Settings`,
-  `LaunchOptions`, `GameState`
+- `Foundation`: `Settings` (the seed and the tuning constants), `LaunchOptions`, `GameState`; it uses no other
+  folder
+- `App`: `Game` and every `Game.*.cs`, `GameSession` (the quiz settings carried into a new game), `Texts`,
+  `OutlandTexts`, `Interaction`, `GameControls`
 - `Ui`: `GameUi` and every `GameUi.*.cs`, `UiIntent`, `DeliveryPicture`, `TaskMarker`, `ClapPicture`, `SpeakerMark`
 - `Graphics`: `Art` (procedural meshes and icons), `Obstacles` (collision helpers), `Celebration`, `DistantDetails`
   (visibility ranges of small meshes, no shadow below half a metre), `StaticMeshes` (merges the village's plain parts
@@ -35,9 +37,12 @@ What lives in each folder (namespace `MathRacer.<folder>`):
 - `Characters`: `Character`, the roles, `ActorIds`, `CharacterCatalog`, the companions and the golem
 - `Diagnostics`: the headless checks, the capture views and `DiagnosticSuites`
 
-The namespaces depend on one another in both directions (every one of them can reach every other), mostly because
-`Settings`, `GameState` and the constants of `Game` live in `App`. `docs/REFACTORING_PLAN.md` lists what a first step
-towards layers would be.
+Dependencies point down: `App`, `Ui` and `Diagnostics` use the folders, every folder may use `Foundation`, and
+`Foundation` uses none. The files below `App` that still reach up to it (the trips call `Game` to finish a dump, the
+roles open its flows, the save rules read its constants and `Departure`, the outland buildings take signs from
+`OutlandTexts`) are listed in `ContractChecks.CheckDependencies`, and the list may only get shorter: a new file
+that needs `App` fails `contract-checks`, and so does a listed file that no longer needs it. `Settings.Seed` asks
+the save for its seed through `Settings.SavedSeed`, which `Game` sets, so that `Foundation` does not know the saves.
 
 ## Module boundaries
 
@@ -105,8 +110,8 @@ recurring characters live in `CharacterCatalog`; its order assigns actor IDs.
 
 ### `LaunchOptions` and `Settings`
 
-`LaunchOptions` is the only reader of the command line. `Settings` holds tuning constants and the only state that
-outlives a scene reload: the world seed and the quiz settings carried into a new game.
+`LaunchOptions` is the only reader of the command line. `Settings` holds tuning constants and the world seed, which
+outlives a scene reload; the quiz settings carried into a new game are in `GameSession` (`App`).
 
 ### `WorldTuning.CoreRadius`, `WorldTuning.CorePlayableRadius` and `ValleyBounds`
 

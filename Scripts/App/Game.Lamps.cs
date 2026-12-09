@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Settlement;
 
 namespace MathRacer.App;

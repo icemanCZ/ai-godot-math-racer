@@ -9,6 +9,7 @@ using Godot;
 using MathRacer.App;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Valley;
 
 namespace MathRacer.Diagnostics;
@@ -99,6 +100,7 @@ public partial class ContractChecks : Node
             CheckPanels();
             CheckDiagnosticSuites();
             CheckNamespaces();
+            CheckDependencies();
             CheckValleyBounds();
             GD.Print("CONTRACT_CHECKS_PASSED");
             GetTree().Quit();
@@ -339,6 +341,95 @@ public partial class ContractChecks : Node
         Check(
             clashes.Count == 0,
             "no namespace has the name of a type" + (clashes.Count == 0 ? "" : ": " + string.Join(", ", clashes))
+        );
+    }
+
+    /// <summary>
+    /// Dependencies point one way. <c>MathRacer.Foundation</c> (the seed, the launch options, the game states) is a
+    /// leaf that uses no other folder of the game, so every folder may use it. The game itself (<c>MathRacer.App</c>)
+    /// uses the folders, and a folder below it that reaches back up to <c>Game</c> ties itself to the whole game:
+    /// the files that still do are listed here, and the list may only get shorter. A new file needing something of
+    /// <c>App</c> gets it passed in, or the thing moves down to <c>Foundation</c> or to the folder that uses it; a
+    /// listed file that no longer needs <c>App</c> is taken off the list.
+    /// </summary>
+    private static void CheckDependencies()
+    {
+        var reachingUp = new System.Collections.Generic.HashSet<string>
+        {
+            "Buildings/BalloonStation.cs",
+            "Buildings/BeachShells.cs",
+            "Buildings/BeaconTower.cs",
+            "Buildings/BorderHome.cs",
+            "Buildings/BuildProject.Trips.cs",
+            "Buildings/CartographerStand.cs",
+            "Buildings/Castle.Trips.cs",
+            "Buildings/Castle.cs",
+            "Buildings/ClockTower.cs",
+            "Buildings/CoastQuarry.cs",
+            "Buildings/DragonLair.Trips.cs",
+            "Buildings/FerryLanding.Trips.cs",
+            "Buildings/FerryLanding.cs",
+            "Buildings/FlourMill.cs",
+            "Buildings/Lighthouse.Trips.cs",
+            "Buildings/Lighthouse.cs",
+            "Buildings/MainLine.Trips.cs",
+            "Buildings/MountainSlope.cs",
+            "Buildings/Playground.Trips.cs",
+            "Buildings/PostOffice.cs",
+            "Buildings/Railway.Trips.cs",
+            "Buildings/Ship.Trips.cs",
+            "Buildings/TrafficPark.cs",
+            "Buildings/Works.Trips.cs",
+            "Buildings/Zoo.Trips.cs",
+            "Characters/ActorRoles.cs",
+            "Quizzes/Letters/ClapChallenge.cs",
+            "Quizzes/Mathematics/CompareChallenge.cs",
+            "Quizzes/QuizSession.cs",
+            "Saves/OutlandRules.cs",
+            "Saves/SaveData.cs",
+            "Saves/SaveDataV4.cs",
+            "Saves/SaveMigrations.cs",
+            "Saves/SaveRules.cs",
+            "Settlement/HousePlot.Trips.cs",
+            "Tasks/TripTarget.cs",
+            "Valley/HiddenFriend.cs",
+            "Valley/HunterPen.Trips.cs",
+            "Valley/VegetationImpacts.cs",
+        };
+        string scripts = ProjectSettings.GlobalizePath("res://Scripts");
+        var wrong = new System.Collections.Generic.List<string>();
+        var stillUp = new System.Collections.Generic.HashSet<string>();
+        foreach (string file in Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories).Order())
+        {
+            string relative = Path.GetRelativePath(scripts, file).Replace('\\', '/');
+            string folder = relative.Split('/')[0];
+            string text = File.ReadAllText(file);
+            var used = System
+                .Text.RegularExpressions.Regex.Matches(
+                    text,
+                    @"^using (?:static )?MathRacer\.(\w+)|\bMathRacer\.(\w+)\.",
+                    System.Text.RegularExpressions.RegexOptions.Multiline
+                )
+                .Select(match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value)
+                .Where(name => name != folder)
+                .Distinct()
+                .ToList();
+            if (folder == "Foundation" && used.Count > 0)
+                wrong.Add($"{relative} is in Foundation and must not use {string.Join(", ", used)}");
+            if (folder is "App" or "Ui" or "Diagnostics" || !used.Contains("App"))
+                continue;
+            stillUp.Add(relative);
+            if (!reachingUp.Contains(relative))
+                wrong.Add($"{relative} uses MathRacer.App: pass in what it needs or move it to Foundation");
+        }
+        foreach (string listed in reachingUp.Where(listed => !stillUp.Contains(listed)).Order())
+            wrong.Add(
+                $"{listed} no longer uses MathRacer.App: take it off the list in ContractChecks.CheckDependencies"
+            );
+        Check(
+            wrong.Count == 0,
+            $"dependencies point down: Foundation is a leaf and {stillUp.Count} files below App still reach up to it"
+                + (wrong.Count == 0 ? "" : ": " + string.Join("; ", wrong))
         );
     }
 

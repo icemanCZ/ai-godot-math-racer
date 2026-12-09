@@ -1,6 +1,6 @@
 using System;
 using Godot;
-using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 using MathRacer.Vehicles;
 

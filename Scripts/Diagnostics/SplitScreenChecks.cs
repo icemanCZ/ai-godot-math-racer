@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Saves;
 using MathRacer.Valley;
 using MathRacer.Vehicles;
@@ -173,9 +174,14 @@ public partial class SplitScreenChecks : Node
             bool quiet = Enumerable
                 .Range(0, game.BanditSiteCount)
                 .All(site => Flat(game.BanditApproach(site).Road - samples[i]) > 80);
+            // A car that stops by a character takes the lead (Game.Lead), and the checks below expect the first car's.
+            bool alone = world.InteractionActors.All(actor =>
+                Flat(actor.GlobalPosition - samples[i]) > Settings.InteractionRange + 20
+            );
             return new Vector2(a.X, a.Z).Normalized().Dot(new Vector2(b.X, b.Z).Normalized()) > .95f
                 && !River.OnBridge(samples[i].X, samples[i].Z)
-                && quiet;
+                && quiet
+                && alone;
         }
         void Put(Vehicle target, int from)
         {
@@ -210,7 +216,10 @@ public partial class SplitScreenChecks : Node
         var before = game.CaptureProgress();
         Check(!before.SecondCar.Placed, "a new game has no second car in its save");
 
-        // Without a controller two play at one keyboard.
+        // Without a controller two play at one keyboard. The first car stands away from the characters, or the second
+        // car coming beside it could take the lead at once (seed 33), and the checks below expect the first car's.
+        PlaceAlone(car);
+        await Frames(2);
         await Click("SplitButton");
         var second = game.SecondCar;
         Check(game.SplitActive && second != null && second.IsInsideTree(), "the button brings the second car");
@@ -271,18 +280,33 @@ public partial class SplitScreenChecks : Node
         await Click("SplitControlsButton");
         Check(car.Device == DriveDevice.Arrows, "the button goes round to the first layout");
 
-        // The second car picks a coin up for both.
+        // The second car picks a coin up for both. The coin has no other within reach of the car standing on it (on
+        // seed 7421 two lay 3 m apart and both were taken) and no character near it, who would give the second car the
+        // lead (seed 8), and then the panel below would be the second player's.
+        Check(!game.SecondLeads, $"the first car leads after the drives ({second.Position}, {car.Position})");
         game.WorldCoins.PickupEnabled = true;
-        var coin = game.WorldCoins.ActivePositions.First(p => Flat(p - car.Position) > 30);
+        var active = game.WorldCoins.ActivePositions.ToArray();
+        var actors = world.InteractionActors.Select(actor => actor.GlobalPosition).ToArray();
+        var coin = active.First(p =>
+            Flat(p - car.Position) > 30
+            && active.All(other => other == p || Flat(other - p) > 2 * WorldCoins.PickupRadius + 1)
+            && actors.All(actor => Flat(actor - p) > 25)
+        );
         int coins = game.Coins;
         second.SetPose(world.Ground.At(coin.X, coin.Z, .15f), 0);
         await Frames(5);
         game.WorldCoins.PickupEnabled = false;
+        // The first car may take a coin in these frames too (one under it, or one it rolls onto under load, as seen
+        // on seed 7421): every coin gone counts once, and the second car's is one of them.
+        var gone = active.Except(game.WorldCoins.ActivePositions).ToArray();
         Check(
-            game.Coins == coins + Game.WorldCoinValue,
-            $"a coin found by the second car counts for both ({coins} → {game.Coins}, at {coin})"
+            gone.Contains(coin) && game.Coins == coins + Game.WorldCoinValue * gone.Length,
+            $"a coin found by the second car counts for both ({coins} → {game.Coins}, at {coin}, gone: "
+                + string.Join(" ", gone.Select(p => $"{p} {Flat(p - car.Position):F1} m from the first car"))
+                + ")"
         );
         Check(!game.WorldCoins.ActivePositions.Contains(coin), "the coin the second car found is gone");
+        Check(!game.SecondLeads, $"the second car at the coin does not take the lead ({game.NearbyActor?.Name})");
 
         // The reset of the second car's controls puts it back beside the first, and the first stays.
         var firstPlace = car.Position;
@@ -294,6 +318,10 @@ public partial class SplitScreenChecks : Node
         Check(Flat(car.Position - firstPlace) < .3f, "the second car's reset leaves the first car where it is");
 
         // The second car stops with the first while a panel is open.
+        Check(
+            !game.SecondLeads,
+            $"the first car still leads before the panel is opened ({game.NearbyActor?.Name}, {second.Position})"
+        );
         game.TogglePause();
         await Frames(2);
         Check(!second.Active && !car.Active, "both cars wait while the game is paused");

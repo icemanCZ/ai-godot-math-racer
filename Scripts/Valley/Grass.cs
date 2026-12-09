@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using Godot;
-using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Vehicles;
 
 namespace MathRacer.Valley;
@@ -252,11 +252,17 @@ public partial class Grass : Node3D
             float verge = VergeGrowth(p);
             if (verge <= 0)
                 continue;
+            // The blades stand upright, but the roots of a tuft, spread up to half a metre round its middle, follow the
+            // slope: on a level tuft the roots on the uphill side sank into a steep hill and those below hung over it,
+            // so steep hills looked bare. The shader keeps the same plane when it lays the blades down.
+            var slope = Slope(px, pz).LimitLength(3);
+            var shear = new Basis(new Vector3(1, slope.X, 0), Vector3.Up, new Vector3(0, slope.Y, 1));
             transforms.Add(
                 new Transform3D(
-                    new Basis(Vector3.Up, yaw).ScaledLocal(
-                        new Vector3(width * (1 + lod * .55f), height * verge, 1 + lod * .55f)
-                    ),
+                    shear
+                        * new Basis(Vector3.Up, yaw).ScaledLocal(
+                            new Vector3(width * (1 + lod * .55f), height * verge, 1 + lod * .55f)
+                        ),
                     p - origin
                 )
             );
@@ -285,6 +291,16 @@ public partial class Grass : Node3D
         AddChild(node);
         tiles[(key, lod)] = node;
         TuftCount += transforms.Count;
+    }
+
+    /// <summary>How much the ground rises per metre along X and along Z at the point, over half a metre each way.</summary>
+    internal Vector2 Slope(float x, float z)
+    {
+        var ground = world.Ground;
+        return new Vector2(
+            ground.Height(x + .5f, z) - ground.Height(x - .5f, z),
+            ground.Height(x, z + .5f) - ground.Height(x, z - .5f)
+        );
     }
 
     internal void UpdateInteraction(float dt)

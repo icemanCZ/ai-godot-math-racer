@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Graphics;
 using MathRacer.Quizzes;
@@ -16,63 +17,14 @@ using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
-public enum GameState
-{
-    // SaveData persists these numeric values. A new interaction state needs a panel in Game.ShowPanel.
-    Title = 0,
-    Exploring = 1,
-    Challenge = 2,
-    Reward = 3,
-    Paused = 4,
-    ExpeditionChoice = 5,
-    Garage = 6,
-    HouseReward = 7,
-    HouseCollection = 8,
-    HouseFruitOffer = 9,
-    FarmStatus = 10,
-    GardenStatus = 11,
-    CollectionStatus = 12,
-    TradeStatus = 13,
-    PostcardAlbum = 14,
-    WeatherChoice = 15,
-    SorcererStatus = 16,
-    BuildStatus = 17,
-    WorksStatus = 18,
-    SourceStatus = 19,
-    HouseMaterialOffer = 20,
-    PlotStatus = 21,
-    PlaygroundStatus = 22,
-    MayorShop = 23,
-    GlassmakerShop = 24,
-    RailwayStatus = 25,
-    ZooStatus = 26,
-    TreasureStatus = 27,
-    FireflyStatus = 28,
-    HunterStatus = 29,
-    KeeperStatus = 30,
-    PostStatus = 31,
-    LighthouseStatus = 32,
-    DragonStatus = 33,
-    BalloonStatus = 34,
-    TrackingStatus = 35,
-    ShepherdStatus = 36,
-    RallyStatus = 37,
-    ExplorerStatus = 38,
-    FerryStatus = 39,
-    CastleStatus = 40,
-    MainLineStatus = 41,
-    ShipStatus = 42,
-    TrafficParkStatus = 43,
-    RecyclingStatus = 44,
-    ClockStatus = 45,
-    RescueStatus = 46,
-    ShapesStatus = 47,
-    DuoStatus = 48,
-    FootballStatus = 49,
-}
-
 public partial class Game : Node3D
 {
+    /// <summary>
+    /// The main scene's script is made before anything reads the seed, so this is where the seed of a saved game is
+    /// given to <see cref="Settings"/>, which knows no saves.
+    /// </summary>
+    static Game() => Settings.SavedSeed = () => SaveStore.Initial?.Seed;
+
     private readonly Interaction interaction = new();
 
     public GameState State
@@ -169,16 +121,16 @@ public partial class Game : Node3D
         persistenceReady = true;
         bool skipTitle = false;
         DiagnosticsSkipTitle(ref skipTitle);
-        if (Settings.PendingNewGameQuizzes is { } quizSettings)
+        if (GameSession.PendingNewGameQuizzes is { } quizSettings)
         {
             (quiz.Enabled, quiz.ThreeTermMath) = quizSettings;
-            Settings.PendingNewGameQuizzes = null;
+            GameSession.PendingNewGameQuizzes = null;
             Start();
             SaveProgress();
         }
-        else if (Settings.PendingContinue)
+        else if (GameSession.PendingContinue)
         {
-            Settings.PendingContinue = false;
+            GameSession.PendingContinue = false;
             EnterSlotGame();
         }
         else if (skipTitle)

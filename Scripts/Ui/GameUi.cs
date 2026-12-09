@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using MathRacer.App;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 
 namespace MathRacer.Ui;

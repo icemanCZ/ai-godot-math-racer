@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
 using MathRacer.Saves;
@@ -50,7 +51,7 @@ public partial class Game
         {
             seed = Settings.NewSeed();
         } while (seed == Settings.Seed);
-        Settings.PendingNewGameQuizzes = quizzes;
+        GameSession.PendingNewGameQuizzes = quizzes;
         ReloadWorld(seed, previousSlot);
     }
 
@@ -76,8 +77,8 @@ public partial class Game
                 if (error == Error.Ok)
                     return;
                 Settings.SetSeed(oldSeed);
-                Settings.PendingNewGameQuizzes = null;
-                Settings.PendingContinue = false;
+                GameSession.PendingNewGameQuizzes = null;
+                GameSession.PendingContinue = false;
                 if (previousSlot is { } slot)
                     SaveStore.SelectSlot(slot);
                 persistenceReady = true;
@@ -427,8 +428,7 @@ public partial class Game
         postcardPage = data.Postcards.Page;
         postcardAttempt = 0;
         postcardFeedback = "";
-        for (int i = 0; i < postcards.Length; i++)
-            viewpoints[i].Sign.Visible = postcards[i] == null;
+        ShowPostcardSigns();
     }
 
     private void ResetCelebration()

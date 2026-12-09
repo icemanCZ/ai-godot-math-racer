@@ -1,5 +1,6 @@
 using System;
 using MathRacer.Buildings;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 
 namespace MathRacer.App;

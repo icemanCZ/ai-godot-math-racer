@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Saves;
 using MathRacer.Settlement;
 using MathRacer.Valley;

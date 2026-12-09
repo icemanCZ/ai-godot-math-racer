@@ -2,6 +2,7 @@ using System.Linq;
 using Godot;
 using MathRacer.Buildings;
 using MathRacer.Characters;
+using MathRacer.Foundation;
 using MathRacer.Settlement;
 using MathRacer.Tasks;
 using MathRacer.Valley;

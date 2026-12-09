@@ -1,9 +1,9 @@
 # Implementační plán: pošta do čtyř koutů a maják na mysu
 
-**Stav:** hotovo (`c0d890c`, 24. 11. 2026), kromě pohlednice majáku.
+**Stav:** hotovo (`c0d890c`, 24. 11. 2026); pohlednice majáku dodělaná 9. 12. 2026.
 
-První obsah pro nové území kolem jádra (`docs/MAP_EXPANSION_PLAN.md`, fáze 5). Fáze 0 až 4 jsou provedené,
-kromě pohlednice majáku; kde se provedení od plánu liší, říká to oddíl **Jak to dopadlo** na konci.
+První obsah pro nové území kolem jádra (`docs/MAP_EXPANSION_PLAN.md`, fáze 5). Fáze 0 až 4 jsou provedené; kde se
+provedení od plánu liší, říká to oddíl **Jak to dopadlo** na konci.
 
 **Pošta** rozmístí po okrajích údolí čtyři nové obyvatele a dá hráči důvod objet celé údolí. **Maják** je první stavba
 mimo jádro a v noci svítí přes celé údolí. Oba nápady na sebe navazují: k majákáři hráče poprvé přivede dopis.
@@ -235,6 +235,5 @@ tři dlouhé cesty z jádra k majáku jsou v pořádku. Proti plánu se změnilo
   naložení kamene on (`ITripTarget.SourceFor`), proto ji jeho role rozliší podle toho, zda auto stojí u lomu.
 - **Jízda z lomu k majáku** měří 221 až 256 m (kontrola hlídá méně než 1 200 m). Údolí bez sklárny, pily nebo cihelny má
   maják postavený od začátku a nic se k němu nevozí.
-- **Pohlednice majáku (fáze 4, bod 3) není udělaná.** Pravidlo `HasInvalidWorldProgress` přijímá jen dva počty
-  pohlednic a hledání vyhlídky zná jen silnice jádra; nová pohlednice je proto samostatný krok.
-- Kontroly jsou sady `borderfolk-checks`, `post-checks` a `lighthouse-checks` (seedy 1, 42 a 7421).
+- **Pohlednice majáku (fáze 4, bod 3)** přišla později jako sedmá karta alba (`PostcardCatalog.Lighthouse`, slovo
+  - Kontroly jsou sady `borderfolk-checks`, `post-checks` a `lighthouse-checks` (seedy 1, 42 a 7421).

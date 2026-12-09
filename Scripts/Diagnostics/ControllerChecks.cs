@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using MathRacer.App;
+using MathRacer.Foundation;
 using MathRacer.Quizzes;
 using MathRacer.Tasks;
 using MathRacer.Valley;

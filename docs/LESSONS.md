@@ -53,6 +53,31 @@ Claude Code reads `.claude/settings.json` when a session starts and watches only
 The hooks and permissions written into a new `.claude` folder do nothing in the session that wrote them (2026-11-28);
 test a hook by piping a sample of its JSON input into it, and expect it to run from the next session on.
 
+### A suite runs on one seed unless it drives over generated land
+
+Every case is a Godot process that spends most of its half minute generating the valley, so the cost of a run is the
+number of cases, not the number of checks in them. On 2026-12-09 the full run had 179 cases, 4 730 CPU-seconds and
+five minutes of wall time. A feature suite (a character, a panel, a save section) checks the same code on every seed,
+so it now runs on one seed (`DiagnosticSuites.Seed1`, `Seed42` or `Seed7421`, spread so that each seed carries a
+share); only the suites that drive over generated land or compare the generated world (track, ford, outland, route,
+mainline, football, world fingerprints) keep `ThreeSeeds`. Where a place depends on the seed, `content-checks` over
+seeds 1 to 300 is the sweep, and a failure on another seed is repeated with `-Seeds`, not by adding seeds to the list.
+
+### Git hooks run the checks
+
+`.githooks/pre-commit` builds and runs `repo`, `contract` and `unit`, and `.githooks/pre-push` runs
+`./build.ps1 -Test`. `build.ps1` points `core.hooksPath` at `.githooks` the first time it runs in a clone, so a
+fresh clone has them after its first build. A hook that fails is mended, never skipped with `--no-verify`.
+
+### A check of the game for two keeps the second car from leading
+
+`split-screen-checks` failed on some seeds without any fault of the game (2026-12-09): the second car took the lead
+when it was put near a character (that is how `Game.Lead` works), so the keys tested afterwards belonged to the wrong
+player, and on another seed the car drove over two coins that lay close together. The check now puts the cars where no
+character is within reach before it divides the screen, picks a coin with no other coin and no character near it,
+counts every coin that went, and asserts after each drive that the first car still leads. A check of the game for two
+that puts a car somewhere puts it away from characters, or asserts who leads.
+
 ## Generating the world
 
 ### Proving that a speed-up leaves the valley as it was
@@ -150,6 +175,13 @@ the cars are told its top (`Vehicle.Deck`) as they are told a bridge's. A ramp f
 too steep for a car on seed 15; `football-checks` drives up it with the car's physics, and the search turns down a
 place where the deck would stand too high over the ways in.
 
+### Grass on a steep hill follows the slope
+
+Steep hills looked bare (2026-12-09). A tuft of grass was an upright mesh on one point, and the shader flattened its
+blades toward the level of that point, so on a steep slope the uphill part of every tuft was under the ground. Each
+tuft is now sheared to the slope where it grows (`Grass.Slope`, the basis of the instance), and the shader reads the
+slope back from `MODEL_MATRIX` and flattens toward that plane instead of the level one. The capture view
+`grass-slope` finds the steepest meadow of a seed and looks at it; compare it before and after a change of the grass.
 ## Saves
 
 ### A save the game wrote can still be refused
@@ -182,5 +214,8 @@ calls do.
   `StaticMeshes`: day 92 → 114 FPS, square 85 → 106, night 80 → 107, borders 134 → 162.
 - What did not help: low-poly shadow casters (a shadows-only proxy gave patches of self-shadow on near crowns for about
   3 %), a softer shadow filter, and merging the village's parts beyond `StaticMeshes` (about 900 draw calls fewer; the
-  rest are characters, pets, the zoo, the hidden friends and the playground). Still open: outland plant blocks are never
-  freed (17 000 nodes and 660 MB more on the way to the borders).
+  rest are characters, pets, the zoo, the hidden friends and the playground).
+- 2026-12-09: outland plant blocks are freed again. A drive to the borders used to add 17 000 nodes and 660 MB that
+  stayed; now a block more than `OutlandFreeDistance` (the build distance and 150 m) from both cars gives back its
+  nodes, its batches and its trampled plants (`FreeOutlandBlock`) and is built again from its own seed when a car comes
+  back. `outland-checks` frees a block and proves that it is built again with the same bodies.
