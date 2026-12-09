@@ -65,8 +65,9 @@ seeds 1 to 300 is the sweep, and a failure on another seed is repeated with `-Se
 
 ### Git hooks run the checks
 
-`.githooks/pre-commit` builds and runs `repo`, `contract` and `unit`, and `.githooks/pre-push` runs
-`./build.ps1 -Test`. `build.ps1` points `core.hooksPath` at `.githooks` the first time it runs in a clone, so a
+`.githooks/pre-commit` builds and runs `repo`, `contract` and `unit`. There is no hook before a push: the whole
+run (`./build.ps1 -Test`) is made before a task is finished anyway, and running it again on every push cost minutes
+(removed 2026-12-09). `build.ps1` points `core.hooksPath` at `.githooks` the first time it runs in a clone, so a
 fresh clone has them after its first build. A hook that fails is mended, never skipped with `--no-verify`.
 
 ### A check of the game for two keeps the second car from leading

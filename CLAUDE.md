@@ -60,9 +60,9 @@ gets a check where it can. What holds the rules today:
   `Tests/Saves` or `Tests/Worlds`, a Godot started by hand without `--no-save`, and `run.ps1`, `run.cmd`, `run.bat` or
   `god-mode.bat` without `-Capture`. `.claude/hooks/format.ps1` formats each C# file after it was written. The same file
   allows `./test.ps1`, `./build.ps1`, `dotnet build` and `dotnet csharpier` without asking.
-- Git runs `.githooks/pre-commit` (build, then `repo`, `contract` and `unit`) and `.githooks/pre-push`
-  (`./build.ps1 -Test`); `build.ps1` sets `core.hooksPath` to `.githooks` in a clone that has none. A failing hook
-  is mended, never skipped with `--no-verify`.
+- Git runs `.githooks/pre-commit` (build, then `repo`, `contract` and `unit`) before a commit; there is no hook
+  before a push, because the whole run (`./build.ps1 -Test`) is made before a task is finished. `build.ps1` sets
+  `core.hooksPath` to `.githooks` in a clone that has none. A failing hook is mended, never skipped with `--no-verify`.
 
 ## Saved games must never break
 
