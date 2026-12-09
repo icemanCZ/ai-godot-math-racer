@@ -150,6 +150,7 @@ internal static class LegacySaves
         ("Rescue", "Beacon"),
         ("Shapes", "Stamps"),
         ("Shapes", "Board"),
+        ("Duo", "Stamps"),
         ("SecondCar", "Placed"),
         ("SecondCar", "Position"),
         ("SecondCar", "Heading"),

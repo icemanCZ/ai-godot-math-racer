@@ -1,0 +1,4 @@
+seed 7421
+duo meadow road -520.25 29.24 -760.87 inward 0.30 -0.00 0.96 slope 4.0
+middle -511.66 29.24 -733.17 talk -508.70 29.24 -723.62 store -372.26 22.11 -778.97 road 150
+ants 92 Mravenci nosiči Tik a Tak -508.70 32.20 -723.62

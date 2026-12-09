@@ -82,6 +82,9 @@ public partial class Character : Node3D
 
     internal bool GuidedThere { get; private set; }
 
+    /// <summary>The colour of the marker over the head, for the checks.</summary>
+    internal Color MarkerColor => taskMarker.Modulate;
+
     public void Guide(bool visible, bool destination = false)
     {
         GuidedThere = visible && destination;
@@ -92,7 +95,12 @@ public partial class Character : Node3D
             : "?";
         if (roleIcon != null)
             roleIcon.Visible = !destination;
-        taskMarker.Modulate = new Color(destination ? "63e7e0" : "ffeb3b");
+        // A task for two has a red marker instead of the yellow one (docs/DUO_PLAN.md).
+        taskMarker.Modulate = new Color(
+            destination ? "63e7e0"
+            : Role.ForTwo ? "ff3b30"
+            : "ffeb3b"
+        );
     }
 
     public void SetRewardAvailable(bool available)

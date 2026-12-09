@@ -217,6 +217,9 @@ public partial class Game
             case UiIntent.ShapesLesson lesson:
                 BeginShapeLesson(lesson.Lesson);
                 break;
+            case UiIntent.DuoLesson lesson:
+                BeginDuoLesson(lesson.Lesson);
+                break;
             case UiIntent.RescueLesson lesson:
                 BeginRescueLesson(lesson.Lesson);
                 break;

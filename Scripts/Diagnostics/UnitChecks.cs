@@ -51,6 +51,7 @@ internal static class UnitChecks
             FlatRandomMatchesGodot();
             CompanionPathFollowsTheWay();
             ShapeRules();
+            DuoRulesHold();
         }
         catch (Exception error)
         {
@@ -61,6 +62,72 @@ internal static class UnitChecks
         if (failed == 0)
             GD.Print("UNIT_CHECKS_PASSED");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The rules of the ants' meadow for two (<c>docs/DUO_PLAN.md</c>) without a scene: which pairs answer a round, what
+    /// the other car needs once one has chosen, how far apart the cars hold the log, and that the rounds of every lesson
+    /// can be answered on the leaves of both grids on many seeds; the leaves of a grid do not touch.
+    /// </summary>
+    private static void DuoRulesHold()
+    {
+        Check(DuoRules.Right(DuoLessonKind.Same, new(4), 4, 4), "DuoRules: the same number twice answers");
+        Check(!DuoRules.Right(DuoLessonKind.Same, new(4), 4, 5), "DuoRules: another number does not");
+        Check(DuoRules.Right(DuoLessonKind.Five, new(5), 2, 3), "DuoRules: two and three make five");
+        Check(!DuoRules.Right(DuoLessonKind.Ten, new(10), 2, 3), "DuoRules: two and three do not make ten");
+        Check(DuoRules.Right(DuoLessonKind.More, new(2), 3, 5), "DuoRules: Tak has two more than Tik");
+        Check(DuoRules.Right(DuoLessonKind.More, new(-1), 4, 3), "DuoRules: Tak has one less than Tik");
+        Check(DuoRules.Needed(DuoLessonKind.Five, new(5), true, 2) == 3, "DuoRules: Tik has two, Tak needs three");
+        Check(DuoRules.Needed(DuoLessonKind.Five, new(3), true, 4) == null, "DuoRules: four is too much for three");
+        Check(DuoRules.Needed(DuoLessonKind.More, new(2), false, 5) == 3, "DuoRules: Tak has five, Tik needs three");
+        Check(DuoRules.Needed(DuoLessonKind.More, new(3), true, 9) == null, "DuoRules: no leaf has twelve");
+        Check(
+            DuoRules.Holds(DuoPlans.LogMin, false)
+                && DuoRules.Holds(DuoPlans.LogMax, false)
+                && !DuoRules.Holds(DuoPlans.LogMin - .1f, false)
+                && !DuoRules.Holds(DuoPlans.LogMax + .1f, false),
+            "DuoRules: the log holds between its two distances"
+        );
+        Check(
+            DuoRules.Holds(DuoPlans.LogMax + 2, true) && !DuoRules.Holds(DuoPlans.LogMax + 2, false),
+            "DuoRules: after three drops the cars may be farther apart"
+        );
+        bool answerable = true;
+        foreach (
+            var kind in new[]
+            {
+                DuoLessonKind.Together,
+                DuoLessonKind.Same,
+                DuoLessonKind.Five,
+                DuoLessonKind.Ten,
+                DuoLessonKind.More,
+            }
+        )
+            for (int seed = 0; seed < 200; seed++)
+            {
+                var tasks = DuoPlans.Tasks(kind, seed);
+                answerable &=
+                    tasks.Count == DuoPlans.Goal(kind)
+                    && tasks.All(task =>
+                        Enumerable
+                            .Range(0, DuoPlans.Numbers)
+                            .Any(tik =>
+                                Enumerable.Range(0, DuoPlans.Numbers).Any(tak => DuoRules.Right(kind, task, tik, tak))
+                            )
+                    );
+            }
+        Check(answerable, "DuoPlans: every round of every lesson can be answered on many seeds");
+        bool apart = true;
+        foreach (bool tik in new[] { true, false })
+            for (int a = 0; a < DuoPlans.Numbers; a++)
+            {
+                apart &=
+                    DuoPlans.LeafAt(tik, DuoPlans.Leaf(tik, a)) == a
+                    && DuoPlans.LeafAt(!tik, DuoPlans.Leaf(tik, a)) == null;
+                for (int b = a + 1; b < DuoPlans.Numbers; b++)
+                    apart &= DuoPlans.Leaf(tik, a).DistanceTo(DuoPlans.Leaf(tik, b)) > 2 * DuoPlans.OnLeaf;
+            }
+        Check(apart, "DuoPlans: each leaf is found where it lies, in its own grid only, and no two touch");
     }
 
     /// <summary>

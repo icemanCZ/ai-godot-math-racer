@@ -15,11 +15,11 @@ internal sealed partial class RecyclingTrip : Node3D
     private Vector3 target;
     private bool shown = true;
 
-    internal RecyclingTrip(World world, Vehicle car, Vector3 target)
+    internal RecyclingTrip(World world, Vehicle car, Vector3 target, Color? tint = null)
     {
         Name = "RecyclingTrip";
         this.target = target;
-        guide = new RouteGuide(world, car, this, () => this.target);
+        guide = new RouteGuide(world, car, this, () => this.target) { Tint = tint };
         guide.Retarget();
     }
 

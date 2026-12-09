@@ -110,6 +110,7 @@ internal static class DiagnosticSuites
         new("clock-checks", (g, w, v) => new ClockChecks(g, w, v), Seeds: ThreeSeeds),
         new("rescue-checks", (g, w, v) => new RescueChecks(g, w, v), Seeds: ThreeSeeds),
         new("shapes-checks", (g, w, v) => new ShapesChecks(g, w, v), Seeds: ThreeSeeds),
+        new("duo-checks", (g, w, v) => new DuoChecks(g, w, v), Seeds: ThreeSeeds),
         new("split-screen-checks", (g, w, v) => new SplitScreenChecks(g, w, v), Seeds: ThreeSeeds),
         new(
             "weather-checks",
@@ -141,7 +142,7 @@ internal static class DiagnosticSuites
             "content-checks",
             (g, w, v) => new ContentChecks(w),
             NeedsStart: false,
-            Seeds: new[] { 1, 3, 14, 21, 24, 42, 86, 94, 169 }
+            Seeds: new[] { 1, 3, 14, 16, 21, 24, 42, 86, 94, 169 }
         ),
         new("unit-checks", FixedFps: false),
         new("repo-checks", FixedFps: false),

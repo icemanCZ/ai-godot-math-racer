@@ -1083,6 +1083,51 @@ card, the panel only at the giraffe); a lesson under way is not saved, the free 
 `shapes-full`, `shapes-close`, `shapes-panel`, `shapes-store`, `shapes-ramp`, `shapes-places`, `shapes-posts`,
 `shapes-towers` and `shapes-house` (`ShapesCaptures`).
 
+### `DuoMeadow`, `DuoLesson`, `DuoRules`, `DuoPlans`, `World.Duo` and `Game.Duo`
+
+The ants' meadow for two (`docs/DUO_PLAN.md`), the first task only for the game for two: both cars play it together,
+one alone cannot. `ActorRole.ForTwo` marks such a task, and `Character.Guide` gives it a red marker (`ff3b30`) instead
+of the yellow one, so that a later task for two needs one line for it. The ants show the marker only while the screen
+is divided (`DuoRole.TwoPlaying`, set by `Game.ShowAntsMarker` from `UpdatePostGuides`, which the division and its end
+call), have no talk hint in the game for one (`RewardAvailable` is off, `DuoRole.ShowHint` and `InvitesTalk` answer only
+two) and, when talked to there, only say that two cars are wanted while the button of the game for two blinks
+(`GameUi.BlinkSplitButton`).
+
+`World.PlanDuoMeadow` runs after the shape yard and draws no random number: of the places beside the roads beyond the
+old valley it takes the one nearest the village where the meadow fits (`DuoMeadowFits`: 75 m from the gates of the
+traffic park, the collection yard, the clock plaza, the rescue station and the shape yard), with passes of steeper
+ground that run only when the stricter ones found nothing; `DuoStore` then looks for the ants' store along the same road
+70 to 210 m away, then with looser passes every 10 m from 60 to 300 m and farther from the road (seed 16), and puts
+it in a corner of the meadow only when none fits. `DuoSite` is the frame (X across, Y inward from
+the road, +X on the left seen from the gate). `InDuoZone` leaves the plants of the meadow and of the store unbuilt;
+`Tests/Worlds/seed-N.duo.txt` holds the place, the store and the ants, and no older fingerprint changed.
+
+`DuoPlans` (in `Buildings`) holds the plan of the meadow (two grids of eleven leaves, 0 to 10, Tik's on the left for
+the first car and Tak's on the right for the second, the board, the anthill and the pile of logs), the six lessons
+(`DuoLessonKind`: together, the same number, five, ten, more and less, the log, with the free play as a seventh kind
+without a stamp), their rounds (`DuoTask`) drawn from a seed, the distances of the log and the coins. `DuoMeadow` builds
+the fence of twigs, the red gate, the leaves with their numbers and dots and their glows, the board, the anthill, the
+pile, the log carried across the two roofs or lying where it fell, the store with its logs, the flag and the little ant
+Zrnko. `DuoRules` (scene-free, in `Tasks`) says which pair answers a round, what the other car needs once one has
+chosen and how far apart the cars hold the log. `DuoLesson` (scene-free) is one lesson: told where both cars are, it
+finds the leaf each stands on (each car only in its own grid), judges a round when both stand, says when one chose
+first, and carries the log, lets it slide down and lays it down at the store; it returns `DuoEvent`s.
+
+`Game.Duo` (system `duo`) turns them into the ants' words, the glowing leaves, the board, the log, the red arrows (a
+`RecyclingTrip` named `DuoTrip` with a red `RouteGuide.Tint`), the panel at the top (`GameUi.DuoHud`, one over both
+halves of the screen, with `DuoPicture` drawing the round), the coins and the stamps. The first car is always Tik and
+the second Tak, whichever leads; a lesson is in `LeadBusy`, sets both cars at the gate when it begins and ends when both
+cars leave the meadow (with the log, when the leading car is far from the meadow and the store), when another task
+begins, when a game is loaded and when the screen is made whole (`EndSplitScreen`). Mravenci nosiči Tik a Tak
+(`DuoRole`, `ActorIds.Ants` 92, dressed as two ants by `Character.DressAsAnts`, left out of the postcard stops and the
+driving courses) open the panel `GameState.DuoStatus` 48: the card for two (`GameUi.DuoPanel`, six pictures with their
+stamps and a green check mark under each open lesson, `UiIntent.DuoLesson`, and with a full card a button of the free
+play). The sixth stamp brings the little ant Drobek (`CollectorPetKind.Ant`, a world pet after the first car, model
+`AntModel`) and lets Zrnko run after the second car while the screen is divided. Saved as `SaveData.Duo` (`Stamps`;
+rule `HasInvalidDuo`: six stamps in order, the panel only at the ants); a lesson under way is not saved. Checked by
+`duo-checks` and the rules by `unit-checks`; `run.ps1 -Capture` shows it with the views `duo`, `duo-close`,
+`duo-panel`, `duo-sum`, `duo-log` and `duo-pets` (`DuoCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

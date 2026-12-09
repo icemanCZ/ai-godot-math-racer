@@ -104,6 +104,9 @@ internal enum CollectorPetKind
 
     // The giraffe crane driver's calf, Kostička: owned once the little builder's card of the shape yard has every stamp.
     GiraffeCalf,
+
+    // The ant carriers' little ant, Drobek: owned once the card for two of the ants' meadow has every stamp.
+    Ant,
 }
 
 internal sealed partial class CollectorPet : Node3D

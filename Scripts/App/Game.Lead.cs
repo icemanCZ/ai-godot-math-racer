@@ -57,6 +57,7 @@ public partial class Game
         || clockLesson != null
         || shapeLesson != null
         || rescueLesson != null
+        || duoLesson != null
         || trafficLesson != null
         || recyclingRun != null
         || rallyRun != null

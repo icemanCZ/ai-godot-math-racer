@@ -148,6 +148,9 @@ public static class Art
                 // The shape yard: a cube, a ball on it and a cone beside them.
                 "shapes" =>
                     "M14 116 V74 H56 V116 Z M14 74 L28 62 H70 L56 74 M70 62 V104 L56 116 M22 44 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M78 116 L98 62 L118 116 Z",
+                // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
+                "duo" =>
+                    "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",
                 // The animal at the end of a trail of the forest keeper: a paw print, a pad and four toes.
                 "paw" =>
                     "M40 98 Q40 72 66 72 Q92 72 92 98 Q92 114 66 114 Q40 114 40 98 Z M20 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M42 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M70 38 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0 M92 60 a10 12 0 1 0 20 0 a10 12 0 1 0 -20 0",
@@ -158,7 +161,8 @@ public static class Art
                 "<svg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'>"
                 + "<g fill='none' stroke-linecap='round' stroke-linejoin='round'>"
                 + $"<path d='{path}' stroke='#241a10' stroke-width='15'/>"
-                + $"<path d='{path}' stroke='#ffeb3b' stroke-width='7'/></g></svg>";
+                // A task for two is drawn red, as its marker is (docs/DUO_PLAN.md).
+                + $"<path d='{path}' stroke='{(icon == "duo" ? "#ff3b30" : "#ffeb3b")}' stroke-width='7'/></g></svg>";
             var image = new Image();
             image.LoadSvgFromString(svg, 2);
             texture = ImageTexture.CreateFromImage(image);

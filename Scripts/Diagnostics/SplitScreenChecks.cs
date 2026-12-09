@@ -278,7 +278,10 @@ public partial class SplitScreenChecks : Node
         second.SetPose(world.Ground.At(coin.X, coin.Z, .15f), 0);
         await Frames(5);
         game.WorldCoins.PickupEnabled = false;
-        Check(game.Coins == coins + Game.WorldCoinValue, "a coin found by the second car counts for both");
+        Check(
+            game.Coins == coins + Game.WorldCoinValue,
+            $"a coin found by the second car counts for both ({coins} → {game.Coins}, at {coin})"
+        );
         Check(!game.WorldCoins.ActivePositions.Contains(coin), "the coin the second car found is gone");
 
         // The reset of the second car's controls puts it back beside the first, and the first stays.

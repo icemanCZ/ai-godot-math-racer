@@ -157,6 +157,13 @@ public partial class ContentChecks : Node
                 "the shape yard and its giraffe crane driver"
             );
             Need(
+                world.DuoMeadow != null
+                    && world.Ants != null
+                    && world.DuoPlace != null
+                    && world.DuoStoreNote != "in meadow",
+                $"the ants' meadow for two, its ant carriers and their store by the road ({world.DuoStoreNote})"
+            );
+            Need(
                 world.Duck != null && world.WorldPets.Count == WorldPetsExpected,
                 $"the pets of the world ({world.WorldPets.Count} of {WorldPetsExpected})"
             );
@@ -182,8 +189,9 @@ public partial class ContentChecks : Node
     /// pigeon, the lighthouse keeper's gull, the dragon's little one, the balloonist's rooster, the forest keeper's
     /// squirrel, the shepherd's sheepdog puppy, the ferrywoman's otter, the owl's little owl, the crab of the beach, the heron's
     /// kingfisher, the ghost of the castle, the mole of the great line, the snail of the traffic park, the raccoon cub of
-    /// the collection yard, the cuckoo of the clock plaza, the dalmatian puppy of the rescue station and the giraffe calf of the shape yard.
+    /// the collection yard, the cuckoo of the clock plaza, the dalmatian puppy of the rescue station, the giraffe calf of the shape yard
+    /// and the little ant of the meadow for two.
     /// </summary>
     private static readonly int WorldPetsExpected =
-        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 17;
+        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 18;
 }

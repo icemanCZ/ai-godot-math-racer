@@ -128,6 +128,22 @@ public partial class GameUi
     }
 
     /// <summary>
+    /// <summary>How often the button of the game for two blinked to be found, for the checks.</summary>
+    internal int SplitButtonBlinks { get; private set; }
+
+    /// <summary>The button of the game for two blinks red a few times, where a task for two asks for a second car.</summary>
+    internal void BlinkSplitButton()
+    {
+        SplitButtonBlinks++;
+        var tween = splitButton.CreateTween();
+        for (int i = 0; i < 3; i++)
+        {
+            tween.TweenProperty(splitButton, "modulate", new Color(1, .35f, .3f), .25f);
+            tween.TweenProperty(splitButton, "modulate", Colors.White, .25f);
+        }
+    }
+
+    /// <summary>
     /// Shows the buttons as the game for two is: <paramref name="controls"/> are the controls of the left and the right
     /// half while the screen is divided, null while it is whole.
     /// </summary>

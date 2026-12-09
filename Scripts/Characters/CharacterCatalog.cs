@@ -295,6 +295,18 @@ internal static class CharacterCatalog
             "f2c14e"
         );
 
+    /// <summary>
+    /// The two ant carriers before the anthill of the meadow for two (<see cref="ActorIds.Ants"/>), who play only with two
+    /// cars and give out a card for two (<c>docs/DUO_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Ants { get; } =
+        new(
+            "Mravenci nosiči Tik a Tak",
+            "Ahoj! Já jsem Tik a tohle je Tak. My mravenci všechno nosíme ve dvou. Pomůžete nám? Jedno autíčko je Tik a druhé Tak!",
+            0,
+            "3a2a22"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

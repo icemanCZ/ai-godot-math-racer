@@ -457,6 +457,22 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The ants' meadow for two: a stamp for each lesson, each only after the one before it, the ants' panel only beside
+    /// them, and no question of theirs.
+    /// </summary>
+    internal static bool HasInvalidDuo(SaveData data)
+    {
+        var stamps = data.Duo.Stamps;
+        if (
+            stamps.Length != DuoPlans.Lessons
+            || Enumerable.Range(1, DuoPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || (data.State == GameState.DuoStatus && !World.IsAnts(data.Nearby))
+        )
+            return true;
+        return World.IsAnts(data.Nearby) && data.State is not (GameState.Exploring or GameState.DuoStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

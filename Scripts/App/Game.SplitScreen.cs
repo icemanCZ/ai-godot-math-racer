@@ -118,6 +118,8 @@ public partial class Game
         ApplySplitControls();
         splitScreen.Open(firstCamera, camera);
         TickSplitScreen();
+        // The tasks for two show their red markers now (docs/DUO_PLAN.md).
+        UpdatePostGuides();
         Speak(Texts.HrajemeVeDvou);
         SaveProgress();
     }
@@ -128,6 +130,9 @@ public partial class Game
         if (secondCar == null)
             return;
         secondCarSaved = CaptureSecondCar();
+        // A lesson for two cannot go on with one car.
+        if (duoLesson != null)
+            EndDuoLesson(DuoTexts.Parted);
         // What rides on the second car goes over to the first, which stays where it is.
         HandLeadTo(firstCar);
         splitScreen.Close();
@@ -142,6 +147,7 @@ public partial class Game
         firstCamera.Current = true;
         world.Grass.SecondFocus = null;
         ui.SplitScreen(null);
+        UpdatePostGuides();
         if (save)
             SaveProgress();
     }

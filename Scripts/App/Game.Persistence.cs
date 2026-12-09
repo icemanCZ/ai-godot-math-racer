@@ -260,6 +260,7 @@ public partial class Game
             ClockTower = CaptureClockTower(),
             Rescue = CaptureRescue(),
             Shapes = CaptureShapes(),
+            Duo = CaptureDuo(),
             Fireflies = new FirefliesSave { Caught = fireflies.Caught },
             Hunt = new HuntSave
             {
@@ -405,6 +406,8 @@ public partial class Game
         RestoreRescue(data.Rescue);
         // And the little builder's card, so that the calf knows whether she is owned, and the free building.
         RestoreShapes(data.Shapes);
+        // And the card for two, so that the little ant knows whether he is owned.
+        RestoreDuo(data.Duo);
         RestoreBuilds(data);
         UpdateDeliveryGuides();
         interaction.BeforePause = validEncounter ? data.State : GameState.Exploring;

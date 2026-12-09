@@ -490,6 +490,27 @@ internal static class WorldFingerprint
     /// What came after the rescue station (<c>docs/SHAPES_PLAN.md</c>): the shape yard beside a road, the hedgehogs'
     /// plot by its gate, and the giraffe.
     /// </summary>
+    /// <summary>
+    /// What came after the shape yard (<c>docs/DUO_PLAN.md</c>): the ants' meadow for two beside a road, their store
+    /// along it, and the ant carriers.
+    /// </summary>
+    internal static string DuoFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.duo.txt");
+
+    internal static List<string> DuoLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.DuoPlace is not { } site)
+        {
+            lines.Add($"duo meadow none {world.DuoPlanNote}");
+            return lines;
+        }
+        lines.Add($"duo meadow road {P(site.Road)} inward {P(site.Inward)} {world.DuoPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)} store {P(site.Store)} {world.DuoStoreNote}");
+        if (world.Ants is { } ants)
+            lines.Add($"ants {world.ActorId(ants)} {ants.DisplayName} {P(ants.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -646,6 +667,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.ClockFileFor(Settings.Seed), WorldFingerprint.ClockLines(world)),
                     (WorldFingerprint.RescueFileFor(Settings.Seed), WorldFingerprint.RescueLines(world)),
                     (WorldFingerprint.ShapesFileFor(Settings.Seed), WorldFingerprint.ShapesLines(world)),
+                    (WorldFingerprint.DuoFileFor(Settings.Seed), WorldFingerprint.DuoLines(world)),
                 }
             )
             {
@@ -759,6 +781,9 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No shape yard fingerprint for seed {Settings.Seed}: {shapesPath}"
                 );
+            string duoPath = WorldFingerprint.DuoFileFor(Settings.Seed);
+            if (!File.Exists(duoPath))
+                throw new InvalidOperationException($"No ants' meadow fingerprint for seed {Settings.Seed}: {duoPath}");
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -779,6 +804,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(clockPath))
                 .Concat(File.ReadAllLines(rescuePath))
                 .Concat(File.ReadAllLines(shapesPath))
+                .Concat(File.ReadAllLines(duoPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -801,6 +827,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.ClockLines(world))
                 .Concat(WorldFingerprint.RescueLines(world))
                 .Concat(WorldFingerprint.ShapesLines(world))
+                .Concat(WorldFingerprint.DuoLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

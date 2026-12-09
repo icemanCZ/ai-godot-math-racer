@@ -132,6 +132,9 @@ public sealed class SaveData
     /// <summary>The little builder's card of the shape yard and the free building (<c>docs/SHAPES_PLAN.md</c>).</summary>
     public ShapesSave Shapes { get; set; } = new();
 
+    /// <summary>The card for two of the ants' meadow (<c>docs/DUO_PLAN.md</c>).</summary>
+    public DuoSave Duo { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -179,6 +182,15 @@ public sealed class SecondCarSave
             Trail = Trail,
             Accessories = (string[])Accessories.Clone(),
         };
+}
+
+/// <summary>
+/// The ants' meadow for two: a stamp of the card for two for each of its <see cref="Buildings.DuoPlans.Lessons"/>
+/// lessons, in their order. A save from before the meadow has none. A lesson under way is not saved.
+/// </summary>
+public sealed class DuoSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.DuoPlans.Lessons];
 }
 
 /// <summary>

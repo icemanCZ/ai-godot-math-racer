@@ -249,6 +249,7 @@ internal static class OutlandFraming
         else if (ClockCaptures.Frame(camera, world, view)) { }
         else if (RescueCaptures.Frame(camera, world, view)) { }
         else if (ShapesCaptures.Frame(camera, world, view)) { }
+        else if (DuoCaptures.Frame(camera, world, view)) { }
         else if (view.StartsWith("explorer") || view.StartsWith("shells")) { }
         else if (view is "sheep" or "sheep-panel" or "sheep-lost") { }
         else if (view is "rally" or "rally-gate" or "rally-panel") { }

@@ -141,6 +141,9 @@ internal static class ActorIds
     /// <summary>The giraffe crane driver behind the board of the shape yard, who teaches the solids and the places.</summary>
     public const int Crane = Rescuer + 1;
 
+    /// <summary>The two ant carriers before the anthill of the meadow for two, who play only with two cars.</summary>
+    public const int Ants = Crane + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Crane;
+    public const int Last = Ants;
 }

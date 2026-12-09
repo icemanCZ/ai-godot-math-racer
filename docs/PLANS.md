@@ -34,6 +34,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`CLOCK_TOWER_PLAN.md`](CLOCK_TOWER_PLAN.md) – hodinové náměstí kocoura hodináře Tobiáše: hotovo.
 - [`RESCUE_PLAN.md`](RESCUE_PLAN.md) – záchranná stanice bernardýna Barryho: hotovo.
 - [`SHAPES_PLAN.md`](SHAPES_PLAN.md) – kostkové staveniště žirafy jeřábnice Žofie: hotovo.
+- [`DUO_PLAN.md`](DUO_PLAN.md) – mraveniště pro dva mravenců nosičů Tika a Taka: hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 
@@ -54,3 +55,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
   (`LESSONS.md`, Frame rate).
 - **Kontroly nikde nespouští CI ani git hook** před commitem nebo pushem; spoléhá se na `./build.ps1 -Test`
   (`CLAUDE.md`).
+- **`split-screen-checks` padá na některých semínkách** i bez mraveniště (ověřeno na `1b22946`, 2026-12-09): na semínku
+  8 vždy „the second player's space bar does not press the button of the panel“, na 7421 občas druhé auto sebere dvě
+  mince místo jedné (kontrola teď vypíše, kolik jich bylo a kde). Ve stálých semínkách sady (1, 42, 7421) se to
+  projeví jen tím druhým, náhodně.

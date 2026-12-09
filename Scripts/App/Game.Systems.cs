@@ -52,6 +52,7 @@ public partial class Game
         Register("clock tower", TickClockTower);
         Register("rescue", TickRescue);
         Register("shapes", TickShapes);
+        Register("duo", TickDuo);
         Register("shells", TickShells);
         Register("flutters", delta => TickFlutters((float)delta));
         Register("trampling", delta => TickTrampling((float)delta));

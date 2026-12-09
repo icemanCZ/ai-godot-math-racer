@@ -21,6 +21,12 @@ internal abstract class ActorRole
     /// <summary>Whether the talk prompt appears even without a pending quiz or expedition choice.</summary>
     public virtual bool InvitesTalk(bool expeditionActive) => false;
 
+    /// <summary>
+    /// A task only for the game for two (<c>docs/DUO_PLAN.md</c>): its marker is red instead of yellow, and it is shown
+    /// only while the screen is divided.
+    /// </summary>
+    public virtual bool ForTwo => false;
+
     public virtual void ShowHint(GameUi ui, Character actor) { }
 
     public abstract void Open(Game game, Character actor);
@@ -788,6 +794,32 @@ internal sealed class CraneRole : ActorRole
     public override void ShowHint(GameUi ui, Character actor) => ui.CraneHint();
 
     public override void Open(Game game, Character actor) => game.OpenCrane(actor);
+}
+
+/// <summary>
+/// The two ant carriers before the anthill of the meadow for two (<c>docs/DUO_PLAN.md</c>). Their task is only for the
+/// game for two: their marker is red and shows only while the screen is divided (<see cref="ActorRole.ForTwo"/>), and
+/// only then do they invite to talk. Talking to them shows the card for two; in the game for one they ask for a second
+/// car.
+/// </summary>
+internal sealed class DuoRole : ActorRole
+{
+    public override string Icon => "duo";
+    public override bool UsesDeliveryGuide => false;
+    public override bool ForTwo => true;
+
+    /// <summary>Whether the screen is divided now; the game sets it.</summary>
+    internal bool TwoPlaying { get; set; }
+
+    public override bool InvitesTalk(bool expeditionActive) => TwoPlaying;
+
+    public override void ShowHint(GameUi ui, Character actor)
+    {
+        if (TwoPlaying)
+            ui.AntsHint();
+    }
+
+    public override void Open(Game game, Character actor) => game.OpenAnts(actor);
 }
 
 /// <summary>

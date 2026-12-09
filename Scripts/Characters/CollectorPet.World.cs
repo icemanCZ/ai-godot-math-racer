@@ -136,6 +136,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.GiraffeCalf:
                 GiraffeCalfModel.Build(model);
                 break;
+            case CollectorPetKind.Ant:
+                AntModel.Build(model, DuoPlans.TikColor);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;

@@ -59,6 +59,9 @@ internal sealed class RouteGuide
     /// <summary>The arrows lead <paramref name="car"/> from now on (the other car of the game for two).</summary>
     internal void Follow(Vehicle car) => this.car = car;
 
+    /// <summary>The colour of the arrows instead of the usual green, set before they are made (red for two).</summary>
+    internal Color? Tint { get; init; }
+
     public RouteGuide(World world, Vehicle car, Node3D owner, Func<Vector3> destination)
     {
         this.world = world;
@@ -213,6 +216,8 @@ internal sealed class RouteGuide
         }
         arrowMesh = arrowBuilder.Commit();
         arrowMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/RouteArrow.gdshader") };
+        if (Tint is { } tint)
+            arrowMaterial.SetShaderParameter("arrow_color", tint);
         destinationArrow = new MeshInstance3D
         {
             Name = "DestinationArrow",
