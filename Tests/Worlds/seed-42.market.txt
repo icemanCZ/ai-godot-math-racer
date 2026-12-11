@@ -1,0 +1,4 @@
+seed 42
+market yard road 505.95 25.93 748.18 inward -0.29 0.00 -0.96 slope 4.0
+middle 496.34 25.93 716.60 talk 490.93 25.93 698.81
+grocer 95 Křečice trhovkyně Madla 490.93 26.88 698.81

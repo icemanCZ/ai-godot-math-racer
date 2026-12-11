@@ -513,6 +513,31 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The garden and market: a stamp for each lesson, each only after the one before it; koruny in the wallet, beds sown in
+    /// the free garden and decorations of the child's stall only with a full book; five counts of coins from 0 to
+    /// <see cref="MarketPlans.MaxCoins"/>, six beds of the known stages, three decorations; the hamster's panel only beside
+    /// her, and no question of hers.
+    /// </summary>
+    internal static bool HasInvalidMarket(SaveData data)
+    {
+        var market = data.Market;
+        var stamps = market.Stamps;
+        if (
+            stamps.Length != MarketPlans.Lessons
+            || Enumerable.Range(1, MarketPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !Coins.Valid(market.Wallet)
+            || market.Beds.Length != MarketPlans.Beds
+            || market.Beds.Any(stage => stage is < MarketPlans.BedEmpty or > MarketPlans.BedRipe)
+            || market.Decor.Length != MarketPlans.Decors
+            || !stamps.All(stamped => stamped)
+                && (market.Wallet.Any(n => n > 0) || market.Beds.Any(stage => stage > 0) || market.Decor.Any(d => d))
+            || (data.State == GameState.MarketStatus && !World.IsGrocer(data.Nearby))
+        )
+            return true;
+        return World.IsGrocer(data.Nearby) && data.State is not (GameState.Exploring or GameState.MarketStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

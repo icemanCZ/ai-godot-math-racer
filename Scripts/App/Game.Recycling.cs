@@ -47,7 +47,12 @@ public partial class Game
 
     /// <summary>The trailer is free for the raccoon: no trailer trip or delivery is under way.</summary>
     private bool RecyclingFree =>
-        Haul == null && Delivery == null && !ClockUsesTrailer && !RescueUsesTrailer && !ShapesUseTrailer;
+        Haul == null
+        && Delivery == null
+        && !ClockUsesTrailer
+        && !RescueUsesTrailer
+        && !ShapesUseTrailer
+        && !MarketUsesTrailer;
 
     /// <summary>The raccoon shows his mark while the card is not full and no run is under way.</summary>
     private bool RecyclerAwaits =>

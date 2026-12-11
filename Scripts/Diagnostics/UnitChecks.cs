@@ -55,6 +55,7 @@ internal static class UnitChecks
             DuoRulesHold();
             FootballRulesHold();
             MazeRulesHold();
+            MarketUnitChecks.Run(Check);
         }
         catch (Exception error)
         {

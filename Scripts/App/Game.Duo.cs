@@ -48,6 +48,7 @@ public partial class Game
         && clockLesson == null
         && rescueLesson == null
         && shapeLesson == null
+        && marketLesson == null
         && !footballMatch.Playing
         && mazeRun == null;
 

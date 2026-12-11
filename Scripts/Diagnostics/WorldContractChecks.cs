@@ -553,6 +553,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the garden maze (<c>docs/MARKET_PLAN.md</c>): the garden and market beside a road and its hamster
+    /// stallholder.
+    /// </summary>
+    internal static string MarketFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.market.txt");
+
+    internal static List<string> MarketLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.MarketPlace is not { } site)
+        {
+            lines.Add($"market yard none {world.MarketPlanNote}");
+            return lines;
+        }
+        lines.Add($"market yard road {P(site.Road)} inward {P(site.Inward)} {world.MarketPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        if (world.Grocer is { } grocer)
+            lines.Add($"grocer {world.ActorId(grocer)} {grocer.DisplayName} {P(grocer.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -712,6 +733,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.DuoFileFor(Settings.Seed), WorldFingerprint.DuoLines(world)),
                     (WorldFingerprint.FootballFileFor(Settings.Seed), WorldFingerprint.FootballLines(world)),
                     (WorldFingerprint.MazeFileFor(Settings.Seed), WorldFingerprint.MazeLines(world)),
+                    (WorldFingerprint.MarketFileFor(Settings.Seed), WorldFingerprint.MarketLines(world)),
                 }
             )
             {
@@ -836,6 +858,11 @@ public partial class WorldFingerprintChecks : Node
             string mazePath = WorldFingerprint.MazeFileFor(Settings.Seed);
             if (!File.Exists(mazePath))
                 throw new InvalidOperationException($"No garden maze fingerprint for seed {Settings.Seed}: {mazePath}");
+            string marketPath = WorldFingerprint.MarketFileFor(Settings.Seed);
+            if (!File.Exists(marketPath))
+                throw new InvalidOperationException(
+                    $"No garden and market fingerprint for seed {Settings.Seed}: {marketPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -859,6 +886,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(duoPath))
                 .Concat(File.ReadAllLines(footballPath))
                 .Concat(File.ReadAllLines(mazePath))
+                .Concat(File.ReadAllLines(marketPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -884,6 +912,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.DuoLines(world))
                 .Concat(WorldFingerprint.FootballLines(world))
                 .Concat(WorldFingerprint.MazeLines(world))
+                .Concat(WorldFingerprint.MarketLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

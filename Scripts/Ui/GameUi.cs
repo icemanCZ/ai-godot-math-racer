@@ -158,6 +158,7 @@ public partial class GameUi : CanvasLayer
         SetupClockTower();
         SetupRescue();
         SetupShapes();
+        SetupMarket();
         SetupDuo();
         SetupFootball();
         SetupMaze();

@@ -64,7 +64,8 @@ public partial class Game
         && recyclingRun == null
         && trafficLesson == null
         && clockLesson == null
-        && !ShapesUseTrailer;
+        && !ShapesUseTrailer
+        && !MarketUsesTrailer;
 
     /// <summary>The St. Bernard shows his mark while the card is not full and no lesson is under way.</summary>
     private bool RescuerAwaits => RescueWanted && rescueLesson == null && RescueFree && !RescueCardFull;

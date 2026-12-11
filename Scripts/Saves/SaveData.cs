@@ -142,6 +142,9 @@ public sealed class SaveData
     /// <summary>The card of gardens of the garden maze for two (<c>docs/MAZE_PLAN.md</c>).</summary>
     public MazeSave Maze { get; set; } = new();
 
+    /// <summary>The market book, the wallet and the free garden of the hamster stallholder (<c>docs/MARKET_PLAN.md</c>).</summary>
+    public MarketSave Market { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -221,6 +224,21 @@ public sealed class MazeSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.MazePlans.Gardens];
     public int Free { get; set; }
+}
+
+/// <summary>
+/// The garden and market of the hamster stallholder: a stamp of the market book for each of its
+/// <see cref="Buildings.MarketPlans.Lessons"/> lessons, in their order; the koruny of the wallet, how many of each coin
+/// (1, 2, 5, 10 and 20 Kč), which only the child's own stall fills and only the market spends; the stage of each bed of the
+/// free garden; and the decorations of the child's stall bought. A save from before the market has none. A lesson under
+/// way is not saved.
+/// </summary>
+public sealed class MarketSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.MarketPlans.Lessons];
+    public int[] Wallet { get; set; } = new int[Buildings.MarketPlans.Coins.Length];
+    public int[] Beds { get; set; } = new int[Buildings.MarketPlans.Beds];
+    public bool[] Decor { get; set; } = new bool[Buildings.MarketPlans.Decors];
 }
 
 /// <summary>

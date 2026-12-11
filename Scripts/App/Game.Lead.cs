@@ -57,6 +57,7 @@ public partial class Game
         || shapeTrip != null
         || clockLesson != null
         || shapeLesson != null
+        || marketLesson != null
         || rescueLesson != null
         || duoLesson != null
         || footballMatch.Playing

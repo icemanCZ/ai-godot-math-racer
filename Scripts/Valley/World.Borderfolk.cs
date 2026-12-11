@@ -190,6 +190,7 @@ public partial class World
         BuildDuoMeadow();
         BuildFootballPitch();
         BuildMaze();
+        BuildMarket();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -272,6 +273,7 @@ public partial class World
             || InDuoZone(p)
             || InFootballZone(p)
             || InMazeZone(p)
+            || InMarketZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

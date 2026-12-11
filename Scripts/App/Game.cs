@@ -205,9 +205,12 @@ public partial class Game : Node3D
         quiz.Handover = false;
         ClearChallenge();
         bool hangUp = State == GameState.RescueStatus && RescuePhoneOpen;
+        bool dish = State == GameState.MarketStatus && MarketDishOpen;
         Start();
         if (hangUp)
             EndRescueLesson(RescueTexts.HungUp);
+        if (dish)
+            CancelMarketDish();
     }
 
     private void Resume()

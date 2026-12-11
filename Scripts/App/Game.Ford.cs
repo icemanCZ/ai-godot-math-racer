@@ -117,6 +117,7 @@ public partial class Game
             && !ClockUsesTrailer
             && !RescueUsesTrailer
             && !ShapesUseTrailer
+            && !MarketUsesTrailer
             && !trailerParade
             && trailer.Attached
             && !trailer.Dumping

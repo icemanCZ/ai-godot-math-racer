@@ -181,6 +181,18 @@ internal abstract record UiIntent
     /// <summary>A green check mark of the little builder's card, or the free building: the lesson begins in the yard.</summary>
     internal sealed record ShapesLesson(int Lesson) : UiIntent;
 
+    /// <summary>A green check mark of the hamster's market book, or the free garden: the lesson begins at the gate.</summary>
+    internal sealed record MarketLesson(int Lesson) : UiIntent;
+
+    /// <summary>A coin of the wallet or of the till tapped: it goes onto the dish.</summary>
+    internal sealed record MarketCoin(int Value) : UiIntent;
+
+    /// <summary>A coin on the dish tapped: it goes back into the wallet or the till.</summary>
+    internal sealed record MarketCoinBack(int Value) : UiIntent;
+
+    /// <summary>A decoration of the child's stall bought with the koruny of the wallet.</summary>
+    internal sealed record MarketDecor(int Decor) : UiIntent;
+
     /// <summary>A green check mark of the ants' card for two, or the free play: the lesson begins at the gate.</summary>
     internal sealed record DuoLesson(int Lesson) : UiIntent;
 

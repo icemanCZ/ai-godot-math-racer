@@ -113,6 +113,9 @@ internal enum CollectorPetKind
 
     // The goat gardener's kid, Mekulka: owned once the card of the garden maze for two has all three stamps.
     GoatKid,
+
+    // The hamster stallholder's pup, Grošík: owned once the market book has all eight stamps.
+    HamsterPup,
 }
 
 internal sealed partial class CollectorPet : Node3D

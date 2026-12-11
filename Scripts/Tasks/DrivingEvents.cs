@@ -89,6 +89,7 @@ public partial class DrivingEvents : Node3D
                         or ClockmakerRole
                         or RescuerRole
                         or CraneRole
+                        or MarketRole
                         or DuoRole
                         or FootballRole
                         or MazeRole

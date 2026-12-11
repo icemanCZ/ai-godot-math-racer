@@ -53,7 +53,8 @@ public partial class Game
         && recyclingRun == null
         && trafficLesson == null
         && !RescueUsesTrailer
-        && !ShapesUseTrailer;
+        && !ShapesUseTrailer
+        && !MarketUsesTrailer;
 
     /// <summary>The cat shows his mark while the card is not full and no lesson is under way.</summary>
     private bool ClockmakerAwaits => ClockWanted && clockLesson == null && ClockFree && !ClockCardFull;

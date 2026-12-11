@@ -150,6 +150,9 @@ internal static class ActorIds
     /// <summary>The goat gardener before the garden maze for two, who opens its gates only for two cars.</summary>
     public const int MazeGardener = Referee + 1;
 
+    /// <summary>The hamster stallholder of the garden and market, who gives out the market book.</summary>
+    public const int Grocer = MazeGardener + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = MazeGardener;
+    public const int Last = Grocer;
 }

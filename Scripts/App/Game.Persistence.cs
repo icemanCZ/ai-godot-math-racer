@@ -263,6 +263,7 @@ public partial class Game
             ClockTower = CaptureClockTower(),
             Rescue = CaptureRescue(),
             Shapes = CaptureShapes(),
+            Market = CaptureMarket(),
             Duo = CaptureDuo(),
             Football = CaptureFootball(),
             Maze = CaptureMaze(),
@@ -411,6 +412,7 @@ public partial class Game
         RestoreRescue(data.Rescue);
         // And the little builder's card, so that the calf knows whether she is owned, and the free building.
         RestoreShapes(data.Shapes);
+        RestoreMarket(data.Market);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.

@@ -198,6 +198,8 @@ public partial class World : Node3D
         PlanFootballPitch();
         // The garden maze for two keeps off everything planned before it, the football pitch too.
         PlanMaze();
+        // The garden and market of the hamster keeps off everything planned before it, the garden maze too.
+        PlanMarket();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -234,6 +236,8 @@ public partial class World : Node3D
         RegisterReferee();
         // The goat gardener of the garden maze came after the rooster referee.
         RegisterMazeGardener();
+        // The hamster stallholder of the garden and market came after the goat gardener.
+        RegisterGrocer();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

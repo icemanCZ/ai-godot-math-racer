@@ -50,7 +50,8 @@ public partial class Game
         && recyclingRun == null
         && trafficLesson == null
         && clockLesson == null
-        && rescueLesson == null;
+        && rescueLesson == null
+        && marketLesson == null;
 
     /// <summary>The giraffe shows her mark while the card is not full and no lesson is under way.</summary>
     private bool CraneAwaits => ShapesWanted && shapeLesson == null && ShapesFree && !ShapeCardFull;

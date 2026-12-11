@@ -1224,6 +1224,63 @@ Checked by `maze-checks` (a car drives up the apron with its own physics and is 
 by `unit-checks`; `run.ps1 -Capture` shows it with the views `maze`, `maze-close`, `maze-panel`, `maze-gate` and
 `maze-chest` (`MazeCaptures`).
 
+### `MarketYard`, `MarketLesson`, `MarketRules`, `Coins`, `MarketPlans`, `World.Market` and `Game.Market`
+
+The garden and market of the hamster stallholder (`docs/MARKET_PLAN.md`), a task beyond the old valley without a
+question: the child learns what a plant needs and how it grows (a seed, water, the sun, a root, a stem, leaves, a
+flower and a fruit), that a bumblebee carries pollen, what grows under the ground, above it and on a tree, and the
+Czech coins up to 20 Kč: their values, changing small coins for a big one, paying a price exactly, a shopping list and
+change counted on to ten. Nothing needs reading but numbers. `World.PlanMarket` runs after the garden maze and draws
+no random number: of the places beside the roads beyond the old valley it takes the one nearest the village where the
+yard fits (`MarketFits`: 75 m from the gates of the places planned before it, the garden maze too, clear of the things
+they set by the roads), with passes of steeper ground (2.5 to 20 m), the last of them loose, that run only when the
+stricter ones found nothing. `MarketSite` is the frame (X across, Y inward from the road, +X on the left seen from the
+gate). `InMarketZone` leaves the plants of the yard unbuilt and keeps the wild animals that lived there hidden
+(`Wildlife`, as for the football pitch and the garden maze); `Tests/Worlds/seed-N.market.txt` holds the place and the
+hamster, and no older fingerprint changed. The gold glows of the pads follow the ground, as the paint does.
+
+`MarketPlans` (in `Buildings`) holds the plan of the yard (the well, the apple and pear trees, six beds, four flowers,
+three crates under a roof, four stalls with their sellers, the child's own stall, five boxes of the coins and the
+hamster's counter, each a pad the car stops on), what grows where, the prices, the driving, the stages of the beds of
+the free garden and the eight lessons (`MarketLessonKind`, with the free garden as a ninth kind without a stamp).
+`Coins` (in `Tasks`) adds coins up, finds the fewest that make a sum and whether a purse can pay a price exactly;
+`MarketRules` draws each lesson's tasks (`MarketTask`) from a seed, every price payable from its wallet and every
+change from the till. `MarketYard` builds the paint, the gold glows of the pads, the fence and the gate, the well, the
+trees, the beds with their plants (`MarketModels.Plant`, a part for each stage, drooping while thirsty), the flowers
+and their fruit, the crates and their boards, the stalls with animals of `RescueModels` as sellers and customers, the
+child's stall under its cover and its three decorations, the boxes of the coins and the flag. No sound is recorded or
+generated: the yard raises a `MarketSound` and the game's voice says it (`MarketTexts.Sound`).
+
+`MarketLesson` (scene-free) is one lesson: it is told where the car is in the yard's frame and on the flat, acts once
+on a pad when the car stops after a drive (a box, a stall and a crate go on loading while it stands), keeps the load
+of the trailer (crops, coins, the barrel of water) and the dish of a payment or of change, which the panel fills coin
+by coin (`PutCoin`, `TakeCoin`; too much is said once, a dish put away waits for the next stop), and returns
+`MarketEvent`s. The free play changes the beds of the free garden, which the game passes in. `Game.Market` (system
+`market`) turns the events into the hamster's words (`MarketTexts`, with the Czech forms of numbers and goods), the
+load of the trailer (`Trailer.SetCargo`, not saved), the plants, the crates, the glowing pads, the corner panel, the
+coins and the stamps; `Game.MarketEvents` holds the events, the dish and the decorations. While a price or change
+waits, the game enters `GameState.MarketStatus` with the hamster and her panel is the dish; shutting it cancels the
+dish (`CloseInteraction`). `MarketUsesTrailer` keeps the other trailer tasks and the idle trailer away meanwhile, a
+lesson is in `LeadBusy`, and it ends when the car leaves the yard or another trailer task begins. The watered beds of
+the free garden grow a stage every `StageEvery` seconds wherever the car is.
+
+Křečice trhovkyně Madla (`MarketRole`, `ActorIds.Grocer` 95, dressed by `Character.DressAsHamster`, left out of the
+postcard stops and the driving courses) stands behind her counter and opens the panel `GameState.MarketStatus` 51:
+the market book (`GameUi.MarketPanel`: eight pictures with their stamps and a green check mark under each open lesson,
+`UiIntent.MarketLesson`, and with a full book the free garden, the wallet and the decorations, `UiIntent.MarketDecor`),
+or the dish (`GameUi.MarketDish`: the goods and the price with its dots, for change the coin paid with and a frame of
+dots, the dish and the purse, `UiIntent.MarketCoin` and `MarketCoinBack`). The corner panel (`GameUi.MarketHud`,
+`MarketPicture`) shows the lesson's picture, what is wanted now, a ring per task and a note. The eighth stamp brings
+the hamster pup Grošík (`CollectorPetKind.HamsterPup`, model `HamsterPupModel`). The koruny are not the game's coins:
+they exist only at the market, the child's stall earns them (the last lesson and the free garden) and the decorations
+spend them. Saved as `SaveData.Market` (`Stamps`, `Wallet`, `Beds`, `Decor`; rule `HasInvalidMarket`: eight stamps in
+order, a wallet of five counts up to 99, beds of the known stages, koruny, sown beds and decorations only with a full
+book, the panel only at the hamster); a lesson under way is not saved. Checked by `market-checks` (every lesson driven
+through the game's own entry points) and `unit-checks` (`MarketUnitChecks`: the coins, the tasks of every lesson on
+200 seeds, a lesson driven by hand, the saves refused); `run.ps1 -Capture` shows it with the views `market`,
+`market-full`, `market-close`, `market-panel`, `market-wallet`, `market-seed`, `market-bee`, `market-harvest`,
+`market-dish`, `market-change`, `market-list` and `market-stall` (`MarketCaptures`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

@@ -53,6 +53,7 @@ public partial class Game
         Register("clock tower", TickClockTower);
         Register("rescue", TickRescue);
         Register("shapes", TickShapes);
+        Register("market", TickMarket);
         Register("duo", TickDuo);
         Register("football", TickFootball);
         Register("maze", TickMaze);

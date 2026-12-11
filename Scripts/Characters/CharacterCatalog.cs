@@ -331,6 +331,18 @@ internal static class CharacterCatalog
             "ebe5d8"
         );
 
+    /// <summary>
+    /// The hamster stallholder of the garden and market (<see cref="ActorIds.Grocer"/>), who teaches what a plant needs
+    /// and the Czech coins and gives out a market book (<c>docs/MARKET_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Grocer { get; } =
+        new(
+            "Křečice trhovkyně Madla",
+            "Ahoj! Já jsem trhovkyně Madla. Mám zahrádku a stánek na trhu. Do tváří schovám, co sklidím! Budeš se mnou pěstovat, nakupovat a platit korunami?",
+            2,
+            "e3a75c"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

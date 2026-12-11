@@ -50,7 +50,8 @@ public partial class Game
         && recyclingRun == null
         && !ClockUsesTrailer
         && !RescueUsesTrailer
-        && !ShapesUseTrailer;
+        && !ShapesUseTrailer
+        && !MarketUsesTrailer;
 
     /// <summary>The warden shows his mark while the licence is not full and no lesson is under way.</summary>
     private bool TrafficWardenAwaits =>

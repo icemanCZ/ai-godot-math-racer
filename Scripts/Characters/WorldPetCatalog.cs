@@ -172,6 +172,12 @@ internal static class WorldPetCatalog
         $"všech {Buildings.MazePlans.Gardens} razítek zahrad bludiště"
     );
 
+    public static readonly WorldPetSpec HamsterPup = new(
+        CollectorPetKind.HamsterPup,
+        "Křečátko Grošík",
+        $"všech {Buildings.MarketPlans.Lessons} razítek trhové knížky"
+    );
+
     public static readonly WorldPetSpec Bridge = new(CollectorPetKind.Bridge, "Mostíček", "dostavěný most");
     public static readonly WorldPetSpec Mill = new(CollectorPetKind.Mill, "Mlýnek", "dostavěný mlýn");
     public static readonly WorldPetSpec Tower = new(CollectorPetKind.Tower, "Věžička", "dostavěnou rozhlednu");

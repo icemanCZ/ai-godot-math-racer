@@ -218,6 +218,18 @@ public partial class Game
             case UiIntent.ShapesLesson lesson:
                 BeginShapeLesson(lesson.Lesson);
                 break;
+            case UiIntent.MarketLesson lesson:
+                BeginMarketLesson(lesson.Lesson);
+                break;
+            case UiIntent.MarketCoin coin:
+                PutMarketCoin(coin.Value);
+                break;
+            case UiIntent.MarketCoinBack coin:
+                TakeMarketCoin(coin.Value);
+                break;
+            case UiIntent.MarketDecor decor:
+                BuyMarketDecor(decor.Decor);
+                break;
             case UiIntent.DuoLesson lesson:
                 BeginDuoLesson(lesson.Lesson);
                 break;

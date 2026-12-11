@@ -876,6 +876,23 @@ internal sealed class MazeRole : ActorRole
 }
 
 /// <summary>
+/// The hamster stallholder of the garden and market (<c>docs/MARKET_PLAN.md</c>). Talking to her shows the market book
+/// with a stamp for every lesson and a green check mark that starts it; while a price or change waits, her panel is the
+/// dish with the coins. She asks no question.
+/// </summary>
+internal sealed class MarketRole : ActorRole
+{
+    public override string Icon => "market";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.GrocerHint();
+
+    public override void Open(Game game, Character actor) => game.OpenGrocer(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

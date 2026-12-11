@@ -148,6 +148,9 @@ public static class Art
                 // The shape yard: a cube, a ball on it and a cone beside them.
                 "shapes" =>
                     "M14 116 V74 H56 V116 Z M14 74 L28 62 H70 L56 74 M70 62 V104 L56 116 M22 44 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M78 116 L98 62 L118 116 Z",
+                // The garden and market: a stall with its scalloped awning on two posts and a coin on the counter.
+                "market" =>
+                    "M12 116 H120 M22 116 V62 M110 116 V62 M14 62 L28 30 H104 L118 62 Z M14 62 Q30 76 44 62 Q58 76 72 62 Q86 76 100 62 Q110 74 118 62 M22 88 H110 M52 104 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0",
                 // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
                 "duo" =>
                     "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",

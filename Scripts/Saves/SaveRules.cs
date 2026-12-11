@@ -59,6 +59,7 @@ internal static class SaveRules
         ("ants' meadow and its card for two", OutlandRules.HasInvalidDuo),
         ("football pitch and its matches", OutlandRules.HasInvalidFootball),
         ("garden maze and its card", OutlandRules.HasInvalidMaze),
+        ("garden and market and its book", OutlandRules.HasInvalidMarket),
         ("time of day", HasInvalidDay),
         ("decorations and the mayor's shop", HasInvalidDecorations),
         ("glass lamps and the lamp maker's shop", HasInvalidLamps),
@@ -159,6 +160,11 @@ internal static class SaveRules
         || data.Football is null
         || data.Maze is null
         || data.Maze.Stamps is null
+        || data.Market is null
+        || data.Market.Stamps is null
+        || data.Market.Wallet is null
+        || data.Market.Beds is null
+        || data.Market.Decor is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>
