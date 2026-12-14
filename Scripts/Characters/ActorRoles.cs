@@ -910,6 +910,23 @@ internal sealed class DanceRole : ActorRole
 }
 
 /// <summary>
+/// The dormouse of the wheel of the year (<c>docs/SEASONS_PLAN.md</c>). Talking to her shows the calendar with a stamp
+/// for every lesson and a green check mark that starts it; while the looks of the tree wait to be put in order, her panel
+/// is that row, and after the full calendar it chooses the season of the whole valley. She asks no question.
+/// </summary>
+internal sealed class SeasonsRole : ActorRole
+{
+    public override string Icon => "seasons";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.DormouseHint();
+
+    public override void Open(Game game, Character actor) => game.OpenDormouse(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

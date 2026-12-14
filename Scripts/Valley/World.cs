@@ -204,6 +204,8 @@ public partial class World : Node3D
         PlanMarket();
         // The dance meadow of the centipede keeps off everything planned before it, the market too.
         PlanDance();
+        // The wheel of the year of the dormouse keeps off everything planned before it, the dance meadow too.
+        PlanSeasons();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -244,6 +246,8 @@ public partial class World : Node3D
         RegisterGrocer();
         // The centipede dancer of the dance meadow came after the hamster stallholder.
         RegisterDancer();
+        // The dormouse of the wheel of the year came after the centipede dancer.
+        RegisterDormouse();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

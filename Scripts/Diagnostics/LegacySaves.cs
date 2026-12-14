@@ -162,6 +162,8 @@ internal static class LegacySaves
         ("Market", "Decor"),
         ("Dance", "Stamps"),
         ("Dance", "Program"),
+        ("Seasons", "Stamps"),
+        ("Seasons", "Valley"),
         ("SecondCar", "Placed"),
         ("SecondCar", "Position"),
         ("SecondCar", "Heading"),

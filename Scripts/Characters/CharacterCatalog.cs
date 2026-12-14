@@ -355,6 +355,18 @@ internal static class CharacterCatalog
             "7cc24a"
         );
 
+    /// <summary>
+    /// The dormouse of the wheel of the year (<see cref="ActorIds.Dormouse"/>), who teaches the seasons, the weather and
+    /// the days of the week and gives out a calendar (<c>docs/SEASONS_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Dormouse { get; } =
+        new(
+            "Plšice Matylda",
+            "Ahoj! Já jsem plšice Matylda. Celou zimu prospím v dutém stromě, a proto musím vědět, kdy přijde jaro. Pojedeš se mnou kolem roku?",
+            2,
+            "a39b92"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

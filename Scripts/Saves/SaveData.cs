@@ -148,6 +148,9 @@ public sealed class SaveData
     /// <summary>The dance card and the last free dance of the centipede dancer (<c>docs/DANCE_PLAN.md</c>).</summary>
     public DanceSave Dance { get; set; } = new();
 
+    /// <summary>The calendar of the dormouse's wheel of the year and the season of the valley (<c>docs/SEASONS_PLAN.md</c>).</summary>
+    public SeasonsSave Seasons { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -254,6 +257,18 @@ public sealed class DanceSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.DancePlans.Lessons];
     public int[] Program { get; set; } = System.Array.Empty<int>();
+}
+
+/// <summary>
+/// The wheel of the year of the dormouse Matylda: a stamp of the calendar for each of its
+/// <see cref="Buildings.SeasonsPlans.Lessons"/> lessons, in their order, and the season of the whole valley (0 summer,
+/// 1 spring, 2 autumn, 3 winter), which only a full calendar chooses. A save from before the wheel of the year has
+/// none. A lesson under way is not saved.
+/// </summary>
+public sealed class SeasonsSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.SeasonsPlans.Lessons];
+    public int Valley { get; set; }
 }
 
 /// <summary>

@@ -57,6 +57,7 @@ internal static class UnitChecks
             MazeRulesHold();
             MarketUnitChecks.Run(Check);
             DanceUnitChecks.Run(Check);
+            SeasonsUnitChecks.Run(Check);
             SideUnitChecks.Run(Check);
         }
         catch (Exception error)

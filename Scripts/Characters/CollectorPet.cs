@@ -119,6 +119,9 @@ internal enum CollectorPetKind
 
     // The centipede dancer's pup, Cupitko: owned once the dance card has all eight stamps.
     CentipedeLet,
+
+    // The dormouse's kit, Hajánek: owned once the calendar has all eight stamps.
+    DormouseKit,
 }
 
 internal sealed partial class CollectorPet : Node3D

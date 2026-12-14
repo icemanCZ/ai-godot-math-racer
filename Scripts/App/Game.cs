@@ -207,6 +207,7 @@ public partial class Game : Node3D
         bool hangUp = State == GameState.RescueStatus && RescuePhoneOpen;
         bool dish = State == GameState.MarketStatus && MarketDishOpen;
         bool strip = State == GameState.DanceStatus && danceLesson is { StripOpen: true };
+        bool seasonsPanel = State == GameState.SeasonsStatus && seasonsLesson is { PanelOpen: true };
         Start();
         if (hangUp)
             EndRescueLesson(RescueTexts.HungUp);
@@ -214,6 +215,8 @@ public partial class Game : Node3D
             CancelMarketDish();
         if (strip)
             PutDanceStripAway();
+        if (seasonsPanel)
+            PutSeasonsPanelAway();
     }
 
     private void Resume()

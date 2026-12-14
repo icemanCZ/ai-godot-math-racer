@@ -595,6 +595,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the dance meadow (<c>docs/SEASONS_PLAN.md</c>): the wheel of the year beside a road and its
+    /// dormouse.
+    /// </summary>
+    internal static string SeasonsFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.seasons.txt");
+
+    internal static List<string> SeasonsLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.SeasonsPlace is not { } site)
+        {
+            lines.Add($"seasons yard none {world.SeasonsPlanNote}");
+            return lines;
+        }
+        lines.Add($"seasons yard road {P(site.Road)} inward {P(site.Inward)} {world.SeasonsPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        if (world.Dormouse is { } dormouse)
+            lines.Add($"dormouse {world.ActorId(dormouse)} {dormouse.DisplayName} {P(dormouse.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -756,6 +777,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.MazeFileFor(Settings.Seed), WorldFingerprint.MazeLines(world)),
                     (WorldFingerprint.MarketFileFor(Settings.Seed), WorldFingerprint.MarketLines(world)),
                     (WorldFingerprint.DanceFileFor(Settings.Seed), WorldFingerprint.DanceLines(world)),
+                    (WorldFingerprint.SeasonsFileFor(Settings.Seed), WorldFingerprint.SeasonsLines(world)),
                 }
             )
             {
@@ -890,6 +912,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No dance meadow fingerprint for seed {Settings.Seed}: {dancePath}"
                 );
+            string seasonsPath = WorldFingerprint.SeasonsFileFor(Settings.Seed);
+            if (!File.Exists(seasonsPath))
+                throw new InvalidOperationException(
+                    $"No wheel of the year fingerprint for seed {Settings.Seed}: {seasonsPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -915,6 +942,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(mazePath))
                 .Concat(File.ReadAllLines(marketPath))
                 .Concat(File.ReadAllLines(dancePath))
+                .Concat(File.ReadAllLines(seasonsPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -942,6 +970,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.MazeLines(world))
                 .Concat(WorldFingerprint.MarketLines(world))
                 .Concat(WorldFingerprint.DanceLines(world))
+                .Concat(WorldFingerprint.SeasonsLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

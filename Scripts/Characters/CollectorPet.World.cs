@@ -151,6 +151,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.CentipedeLet:
                 CentipedeLetModel.Build(model);
                 break;
+            case CollectorPetKind.DormouseKit:
+                DormouseKitModel.Build(model);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;

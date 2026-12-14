@@ -58,7 +58,8 @@ public partial class Game
         && duoLesson == null
         && !footballMatch.Playing
         && mazeRun == null
-        && marketLesson == null;
+        && marketLesson == null
+        && seasonsLesson == null;
 
     /// <summary>The dancer shows her mark while the card is not full and no lesson is under way.</summary>
     private bool DancerAwaits => DanceWanted && danceLesson == null && DanceFree && !DanceCardFull;

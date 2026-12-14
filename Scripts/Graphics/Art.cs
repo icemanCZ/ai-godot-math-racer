@@ -154,6 +154,9 @@ public static class Art
                 // The dance meadow: a heart on the left and a pencil on the right over two footprints.
                 "dance" =>
                     "M14 40 Q14 22 30 22 Q42 22 44 34 Q46 22 58 22 Q74 22 74 40 Q74 58 44 78 Q14 58 14 40 Z M90 76 L112 16 L122 20 L100 80 L88 86 Z M106 32 L116 36 M30 96 Q22 96 22 108 Q22 120 32 120 Q40 120 40 108 Q40 96 30 96 Z M90 96 Q82 96 82 108 Q82 120 92 120 Q100 120 100 108 Q100 96 90 96 Z",
+                // The wheel of the year: a circle of four quarters with a tree in the middle and an arrow round it.
+                "seasons" =>
+                    "M66 14 A52 52 0 1 1 22 40 M22 40 L18 22 M22 40 L40 38 M66 14 V118 M14 66 H118 M58 82 V58 M58 58 Q44 58 44 46 Q44 32 58 32 Q72 32 72 46 Q72 58 58 58 Z M96 36 L100 44 L108 40 M90 90 L102 102 M102 90 L90 102 M96 86 V106 M86 96 H106",
                 // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
                 "duo" =>
                     "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",

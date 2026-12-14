@@ -1,0 +1,4 @@
+seed 7421
+seasons yard road 689.09 25.11 198.27 inward -0.08 -0.00 1.00 slope 6.0
+middle 686.03 25.11 237.15 talk 673.96 25.11 212.13
+dormouse 97 Plšice Matylda 673.96 27.24 212.13

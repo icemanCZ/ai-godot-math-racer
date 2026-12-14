@@ -184,6 +184,12 @@ internal static class WorldPetCatalog
         $"všech {Buildings.DancePlans.Lessons} razítek tanečního průkazu"
     );
 
+    public static readonly WorldPetSpec DormouseKit = new(
+        CollectorPetKind.DormouseKit,
+        "Plšík Hajánek",
+        $"všech {Buildings.SeasonsPlans.Lessons} razítek kalendáře"
+    );
+
     public static readonly WorldPetSpec Bridge = new(CollectorPetKind.Bridge, "Mostíček", "dostavěný most");
     public static readonly WorldPetSpec Mill = new(CollectorPetKind.Mill, "Mlýnek", "dostavěný mlýn");
     public static readonly WorldPetSpec Tower = new(CollectorPetKind.Tower, "Věžička", "dostavěnou rozhlednu");

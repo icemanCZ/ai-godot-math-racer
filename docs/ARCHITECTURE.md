@@ -1336,6 +1336,46 @@ bring the pup Stonožčátko Cupitko and the flag; saved as `SaveData.Dance` (`S
 dance; rule `HasInvalidDance`; a lesson under way is never saved), checked by `dance-checks` and `DanceUnitChecks` in
 `unit-checks`, placed on every seed by `content-checks`, and staged by `DanceCaptures` (views `dance` to `dance-walk`).
 
+### `SeasonsYard`, `SeasonsLesson`, `SeasonsRules`, `Calendar`, `SeasonsPlans`, `World.Seasons` and `Game.Seasons`
+
+The wheel of the year of the dormouse Matylda (`docs/SEASONS_PLAN.md`): eight lessons of the seasons, the weather and
+the week for a child who cannot read, with no quiz. `World.PlanSeasons` runs after the dance meadow with random numbers
+of its own, so nothing planned before it moves, and finds a place as the dance meadow does (`SeasonsFits`, its dance
+neighbour included); `InSeasonsZone` leaves the plants of the yard unbuilt and the wild animals hidden, and
+`Tests/Worlds/seed-N.seasons.txt` holds the place and the plan.
+
+`SeasonsSite` is the frame (X across, Y inward from the road, +X is the left of a car driving in). `SeasonsPlans` (in
+`Buildings`) holds the plan: a round yard round the hollow Tree of the year (`SeasonTree`, four crowns), four gardens
+of the quarters in the year's order clockwise from the spring by the gate (the summer on the left), a ring road round
+them with four gates of the year and arrows of the way of the year, the year's basket, the wardrobe, the weather hut
+and its boards, a pond, a feeder and the krmelec in the winter quarter, the leaf heaps in the autumn one, and behind
+the wheel the street of the week, seven coloured houses from Monday on the left. `SeasonsYard` builds and lights the
+yard (paint through `GroundCover`, fence through `GroundRun`), `SeasonsModels` the things in it and `Flurry` (in
+`Graphics`) the falling snow, leaves and petals of a quarter.
+
+`Calendar` (in `Tasks`) is the one place that says how the year and the week turn: tomorrow and yesterday, days until,
+a gate of the year driven through with the arrows (+1) or against them (−1), and the order of the seasons.
+`SeasonsRules` makes the tasks of a lesson from a seed and `SeasonsLesson` judges a lesson without a scene: it is fed
+the car's place and answers with events; a stop is a speed held low for a moment, a thing taken to the wrong season
+stays on the trailer, a round against the arrows starts again. The lessons are `SeasonsLessonKind`: Gardens, Wheel,
+Tree (a job in each season, then the tree's four looks tapped in order in the dormouse's panel, `UiIntent.SeasonsLook`),
+Animals (each to its winter place), Weather (the sky of the valley through `Weather.Begin`), Dress (clothes chosen in
+the wardrobe's panel, `UiIntent.SeasonsClothes` and `SeasonsLoad`, carried to Hajánek; what does not fit comes back),
+Week (the street of the week, tomorrow, yesterday, the schoolbag on school days) and Year (all of it, at most
+`YearMistakes` mistakes for the stamp). `Game.Seasons` and `Game.SeasonsEvents` hold the game's side (the trailer for
+every lesson, `SeasonsStatus` and its panel, the corner panel `GameUi.Seasons` with `SeasonsPicture`); eight stamps
+bring the kit Plšík Hajánek, the flag and the big snowman, and let the child choose the season of the whole valley
+(`UiIntent.SeasonsValley`).
+
+The season of the valley is a look only: `ValleySeasonLook` (in `Valley`) sets the global shader uniform
+`valley_season` (`project.godot`), which `Shaders/Season.gdshaderinc` reads in the grass, the foliage and the meadow
+ground to tint only green colours (spring, autumn or white frost), and three `Flurry` nodes follow the car with petals,
+leaves or snow. Nothing moves, so no fingerprint changes, and the summer is the valley as it always was. Saved as
+`SaveData.Seasons` (`Stamps`, `Valley`; rule `HasInvalidSeasons`: stamps in order, a season of the valley only with a
+full calendar; a lesson under way is never saved), checked by `seasons-checks` and `SeasonsUnitChecks` in
+`unit-checks`, placed on every seed by `content-checks`, and staged by `SeasonsCaptures` (views `seasons` to
+`seasons-valley-autumn`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

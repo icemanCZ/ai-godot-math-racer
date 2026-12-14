@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 
+#include "res://Shaders/Season.gdshaderinc"
+
 varying vec3 ground_position;
 
 float speckle(vec2 p) {
@@ -25,7 +27,7 @@ void fragment() {
     float close_detail = 1.0 - smoothstep(22.0, 65.0, distance(ground_position, CAMERA_POSITION_WORLD));
     float grain = ground_noise(p * 3.2) - 0.5;
     // Subtle mottling joins the meadow blades and stays quiet on distant hills.
-    ALBEDO = COLOR.rgb * (0.97 + patch * 0.065 + grain * close_detail * 0.035);
+    ALBEDO = season_tint(COLOR.rgb, 0.9, 0.25) * (0.97 + patch * 0.065 + grain * close_detail * 0.035);
     ROUGHNESS = 1.0;
     // The skirts under the edges of the coarse outland are seen from behind through the seams; lit like the ground
     // above them instead of from below, they do not show as dark lines.

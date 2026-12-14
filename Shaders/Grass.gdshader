@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_burley;
 
 global uniform vec2 weather_wind;
+#include "res://Shaders/Season.gdshaderinc"
 uniform vec3 car_position;
 uniform vec3 car_forward = vec3(0.0, 0.0, -1.0);
 uniform float car_speed = 0.0;
@@ -99,7 +100,7 @@ void vertex() {
 }
 
 void fragment() {
-    vec3 green = mix(grass_low.rgb, grass_high.rgb, tint * 0.55 + meadow_tint * 0.45);
+    vec3 green = season_tint(mix(grass_low.rgb, grass_high.rgb, tint * 0.55 + meadow_tint * 0.45), 0.8, 0.25);
     ALBEDO = green * mix(0.84, 1.05, tip_height);
     // Soft fill keeps the meadow color even on blades facing away from the sun.
     EMISSION = green * 0.06;

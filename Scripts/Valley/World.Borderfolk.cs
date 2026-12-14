@@ -192,6 +192,7 @@ public partial class World
         BuildMaze();
         BuildMarket();
         BuildDance();
+        BuildSeasons();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -287,7 +288,8 @@ public partial class World
 
     /// <summary>
     /// The yards that lie painted on the ground or on a deck over it: the traffic park, the collection yard, the clock
-    /// plaza, the rescue station, the shape yard, the ants' meadow, the football pitch, the garden maze, the market and the dance meadow.
+    /// plaza, the rescue station, the shape yard, the ants' meadow, the football pitch, the garden maze, the market, the
+    /// dance meadow and the wheel of the year.
     /// </summary>
     internal bool InPavedYard(Vector3 p) =>
         InTrafficParkZone(p)
@@ -299,7 +301,8 @@ public partial class World
         || InFootballZone(p)
         || InMazeZone(p)
         || InMarketZone(p)
-        || InDanceZone(p);
+        || InDanceZone(p)
+        || InSeasonsZone(p);
 
     /// <summary>
     /// Whether a point lies on a homestead and the turning space before it, on the lighthouse's ground, on the coast
@@ -328,6 +331,7 @@ public partial class World
             || InMazeZone(p)
             || InMarketZone(p)
             || InDanceZone(p)
+            || InSeasonsZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

@@ -57,4 +57,5 @@ public enum GameState
     MazeStatus = 50,
     MarketStatus = 51,
     DanceStatus = 52,
+    SeasonsStatus = 53,
 }

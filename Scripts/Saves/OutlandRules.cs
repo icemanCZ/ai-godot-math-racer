@@ -559,6 +559,25 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The wheel of the year: a stamp for each lesson, each only after the one before it; a season of the valley other
+    /// than the summer only with a full calendar; the dormouse's panel only beside her, and no question of hers.
+    /// </summary>
+    internal static bool HasInvalidSeasons(SaveData data)
+    {
+        var seasons = data.Seasons;
+        var stamps = seasons.Stamps;
+        if (
+            stamps.Length != SeasonsPlans.Lessons
+            || Enumerable.Range(1, SeasonsPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || seasons.Valley is < (int)ValleySeason.Summer or > (int)ValleySeason.Winter
+            || !stamps.All(stamped => stamped) && seasons.Valley != (int)ValleySeason.Summer
+            || (data.State == GameState.SeasonsStatus && !World.IsDormouse(data.Nearby))
+        )
+            return true;
+        return World.IsDormouse(data.Nearby) && data.State is not (GameState.Exploring or GameState.SeasonsStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

@@ -52,7 +52,8 @@ public partial class Game
         && !RescueUsesTrailer
         && !ShapesUseTrailer
         && !MarketUsesTrailer
-        && !DanceUsesTrailer;
+        && !DanceUsesTrailer
+        && !SeasonsUseTrailer;
 
     /// <summary>The warden shows his mark while the licence is not full and no lesson is under way.</summary>
     private bool TrafficWardenAwaits =>

@@ -242,6 +242,21 @@ public partial class Game
             case UiIntent.DanceGo:
                 GoDance();
                 break;
+            case UiIntent.SeasonsLesson lesson:
+                BeginSeasonsLesson(lesson.Lesson);
+                break;
+            case UiIntent.SeasonsLook look:
+                TapSeasonsLook(look.Season);
+                break;
+            case UiIntent.SeasonsClothes clothes:
+                ToggleSeasonsClothes(clothes.Clothes);
+                break;
+            case UiIntent.SeasonsLoad:
+                LoadSeasonsClothes();
+                break;
+            case UiIntent.SeasonsValley valley:
+                SetValleySeason(valley.Season);
+                break;
             case UiIntent.DuoLesson lesson:
                 BeginDuoLesson(lesson.Lesson);
                 break;

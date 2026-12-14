@@ -74,6 +74,7 @@ public partial class Game
         || shapeLesson != null
         || marketLesson != null
         || danceLesson != null
+        || seasonsLesson != null
         || rescueLesson != null
         || duoLesson != null
         || footballMatch.Playing

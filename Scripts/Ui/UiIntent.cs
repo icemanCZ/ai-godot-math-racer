@@ -205,6 +205,21 @@ internal abstract record UiIntent
     /// <summary>The green "go" of the strip: the pup walks it.</summary>
     internal sealed record DanceGo : UiIntent;
 
+    /// <summary>A green check mark of the dormouse's calendar: the lesson begins at the gate.</summary>
+    internal sealed record SeasonsLesson(int Lesson) : UiIntent;
+
+    /// <summary>A look of the tree tapped in the row of the year (<c>Season</c> as a number).</summary>
+    internal sealed record SeasonsLook(int Season) : UiIntent;
+
+    /// <summary>A piece of clothing of the wardrobe tapped: chosen or put back (<c>Clothes</c> as a number).</summary>
+    internal sealed record SeasonsClothes(int Clothes) : UiIntent;
+
+    /// <summary>The green check mark of the wardrobe: what was chosen goes onto the trailer.</summary>
+    internal sealed record SeasonsLoad : UiIntent;
+
+    /// <summary>The season of the whole valley chosen after the full calendar (<c>ValleySeason</c> as a number).</summary>
+    internal sealed record SeasonsValley(int Season) : UiIntent;
+
     /// <summary>A green check mark of the ants' card for two, or the free play: the lesson begins at the gate.</summary>
     internal sealed record DuoLesson(int Lesson) : UiIntent;
 

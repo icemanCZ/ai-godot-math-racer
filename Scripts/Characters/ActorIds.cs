@@ -156,6 +156,9 @@ internal static class ActorIds
     /// <summary>The centipede dancer of the dance meadow, who gives out the dance card.</summary>
     public const int Dancer = Grocer + 1;
 
+    /// <summary>The dormouse of the wheel of the year, who gives out the calendar.</summary>
+    public const int Dormouse = Dancer + 1;
+
     /// <summary>The highest actor ID that a save may name.</summary>
-    public const int Last = Dancer;
+    public const int Last = Dormouse;
 }

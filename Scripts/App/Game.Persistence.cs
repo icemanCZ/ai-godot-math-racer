@@ -265,6 +265,7 @@ public partial class Game
             Shapes = CaptureShapes(),
             Market = CaptureMarket(),
             Dance = CaptureDance(),
+            Seasons = CaptureSeasons(),
             Duo = CaptureDuo(),
             Football = CaptureFootball(),
             Maze = CaptureMaze(),
@@ -415,6 +416,7 @@ public partial class Game
         RestoreShapes(data.Shapes);
         RestoreMarket(data.Market);
         RestoreDance(data.Dance);
+        RestoreSeasons(data.Seasons);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.
