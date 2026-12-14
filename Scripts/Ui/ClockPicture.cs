@@ -44,6 +44,12 @@ internal enum ClockPictureKind
 
     /// <summary>A scene of the day of the kitten Tomík (<see cref="ClockPicture.Activity"/>).</summary>
     Scene,
+
+    /// <summary>
+    /// The valley now: a dial with its hour hand at <see cref="ClockPicture.Hours"/> of the whole day and a sun or a moon
+    /// beside it (<see cref="ClockPicture.Night"/>).
+    /// </summary>
+    Now,
 }
 
 /// <summary>
@@ -61,6 +67,8 @@ public partial class ClockPicture : Control
     private ClockPictureKind kind;
     private int hour;
     private DayActivity activity;
+    private float hours;
+    private bool night;
 
     internal ClockPictureKind Kind
     {
@@ -93,6 +101,30 @@ public partial class ClockPicture : Control
             if (activity != value)
                 QueueRedraw();
             activity = value;
+        }
+    }
+
+    /// <summary>The hour of the whole day, 0 to 24, of a <see cref="ClockPictureKind.Now"/> dial.</summary>
+    internal float Hours
+    {
+        get => hours;
+        set
+        {
+            if (hours != value)
+                QueueRedraw();
+            hours = value;
+        }
+    }
+
+    /// <summary>Whether a <see cref="ClockPictureKind.Now"/> dial has the moon beside it instead of the sun.</summary>
+    internal bool Night
+    {
+        get => night;
+        set
+        {
+            if (night != value)
+                QueueRedraw();
+            night = value;
         }
     }
 
@@ -155,6 +187,9 @@ public partial class ClockPicture : Control
                 break;
             case ClockPictureKind.Dial:
                 DrawDial(c, s * .46f, Hour, true);
+                break;
+            case ClockPictureKind.Now:
+                DrawNow(c, s);
                 break;
             case ClockPictureKind.Number:
                 DrawNumber(c, s, Hour);
@@ -359,6 +394,26 @@ public partial class ClockPicture : Control
             );
             DrawCircle(at, dot, Ink);
         }
+    }
+
+    /// <summary>
+    /// The dial of the valley now: only the golden hour hand, which a child reads first, and a sun on a blue sky or a moon on
+    /// a night sky at its upper right.
+    /// </summary>
+    private void DrawNow(Vector2 c, float s)
+    {
+        float r = s * .44f;
+        DrawDial(c, r, 0, false);
+        var tip = OnDial(c, r * .52f, hours % 12 * Mathf.Tau / 12);
+        DrawLine(c, tip, Gold.Darkened(.25f), Mathf.Max(3, r * .14f), true);
+        DrawLine(c, tip, Gold, Mathf.Max(2, r * .09f), true);
+        DrawCircle(c, Mathf.Max(2, r * .07f), Ink);
+        var badge = c + new Vector2(s * .38f, -s * .34f);
+        DrawCircle(badge, s * .17f, night ? new Color("1f2a55") : new Color("9fd3f2"));
+        if (night)
+            DrawMoon(badge, s * .1f);
+        else
+            DrawSun(badge, s * .07f);
     }
 
     private void DrawSky(Vector2 c, float s, bool night)

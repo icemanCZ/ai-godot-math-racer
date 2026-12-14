@@ -14,8 +14,11 @@ varying vec3 local_metres;
 varying vec3 local_normal;
 varying vec3 world_position;
 varying vec2 seed;
+// The y of the face's normal in the world: a roof panel or the top of a box takes the snow.
+varying float world_up;
 
 global uniform float road_wetness;
+#include "res://Shaders/Season.gdshaderinc"
 
 vec2 wall_hash(vec2 p) {
     return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
@@ -34,6 +37,7 @@ void vertex() {
     local_metres = VERTEX * scale;
     local_normal = NORMAL;
     world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    world_up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
     // Every building gets its own patches and tints.
     seed = fract(MODEL_MATRIX[3].xz * 0.0137) * 97.0;
 }
@@ -154,7 +158,9 @@ void fragment() {
         color = mix(plaster, brickwork(q, footprint).rgb, show);
         color = mix(color, plaster * 1.08, chipped * 0.8);
     }
-    ALBEDO = color * mix(1.0, 0.82, road_wetness);
+    color *= mix(1.0, 0.82, road_wetness);
+    // The winter: snow on roof panels and on the tops of walls, sills and boxes.
+    ALBEDO = snowed(color, world_position.xz, snow_cover(world_position.xz * 2.0, world_up));
     ROUGHNESS = style == 4 ? mix(0.8, 0.5, road_wetness) : 0.9;
     SPECULAR = 0.2;
 }

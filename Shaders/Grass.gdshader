@@ -17,6 +17,8 @@ uniform vec4 trail2[8];
 varying float tint;
 varying float tip_height;
 varying float meadow_tint;
+// A number of the tuft from 0 to 1: which of them flower in the spring, and in which colour.
+varying float flower;
 
 // Darker and less yellow than the first meadow, which was bright enough to draw the eye from the road.
 uniform vec4 grass_low : source_color = vec4(0.30, 0.49, 0.21, 1.0);
@@ -50,6 +52,7 @@ void vertex() {
     tint = INSTANCE_CUSTOM.r;
     meadow_tint = 0.5 + 0.5 * sin(root.x * 0.035 + sin(root.z * 0.042) * 1.8);
     tip_height = UV.y;
+    flower = season_hash(root.xz * 0.731);
     float weight = UV.y * UV.y;
     float wave = sin(TIME * 1.6 - root.x * 0.21 - root.z * 0.16);
     float gust = 0.5 + 0.5 * sin(TIME * 0.63 - root.x * 0.045 + root.z * 0.031);
@@ -95,13 +98,21 @@ void vertex() {
         ? vec2(axis_x.y * axis_z.z - axis_z.y * axis_x.z, axis_z.y * axis_x.x - axis_x.y * axis_z.x) / det
         : vec2(0.0);
     float base = root.y + dot(VERTEX.xz - root.xz, slope);
-    VERTEX.y = base + (VERTEX.y - base) * fade * (1.0 - flatten * 0.88);
+    // Under deep snow only the tips of the tufts stick out.
+    float buried = 1.0 - valley_snow * 0.6;
+    VERTEX.y = base + (VERTEX.y - base) * fade * (1.0 - flatten * 0.88) * buried;
     VERTEX.xz += (wind * (1.0 - flatten) + push * (0.48 + min(speed, 20.0) * 0.008)) * weight * fade;
 }
 
 void fragment() {
     vec3 green = season_tint(mix(grass_low.rgb, grass_high.rgb, tint * 0.55 + meadow_tint * 0.45), 0.8, 0.25);
-    ALBEDO = green * mix(0.84, 1.05, tip_height);
+    green *= mix(0.84, 1.05, tip_height);
+    // The spring: many tufts flower at their tips, in yellow, white, pink and violet.
+    float blooming = valley_season.x * step(flower, 0.3) * smoothstep(0.55, 0.75, tip_height);
+    green = mix(green, spring_flower(fract(flower * 13.7)), blooming);
+    // The winter: snow lies on the blades, thicker as it deepens.
+    green = mix(green, SNOW_COLOR * mix(0.86, 1.0, tip_height), clamp(valley_snow * 1.3, 0.0, 1.0));
+    ALBEDO = green;
     // Soft fill keeps the meadow color even on blades facing away from the sun.
     EMISSION = green * 0.06;
     ROUGHNESS = 0.95;

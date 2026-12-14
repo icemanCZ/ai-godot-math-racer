@@ -254,6 +254,9 @@ public partial class Game
             case UiIntent.SeasonsLoad:
                 LoadSeasonsClothes();
                 break;
+            case UiIntent.WitchSeason witchSeason:
+                SelectSeason(witchSeason.Season);
+                break;
             case UiIntent.SeasonsValley valley:
                 SetValleySeason(valley.Season);
                 break;

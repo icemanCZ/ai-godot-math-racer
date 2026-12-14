@@ -348,17 +348,17 @@ public partial class Game
         }
         if (
             view
-            is "challenge"
-                or "challenge-2"
-                or "letters"
-                or "syllables"
-                or "reading"
-                or "compare"
-                or "sequence"
-                or "claps"
-                or "miss"
-                or "reward"
-                or "accessories"
+                is "challenge"
+                    or "challenge-2"
+                    or "letters"
+                    or "syllables"
+                    or "reading"
+                    or "compare"
+                    or "sequence"
+                    or "claps"
+                    or "miss"
+                    or "reward"
+                    or "accessories"
             || view.StartsWith("sides")
         )
         {
@@ -937,6 +937,8 @@ public partial class Game
             DanceCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("seasons"))
             SeasonsCaptures.Stage(this, world, vehicle, view);
+        if (view.StartsWith("year-"))
+            YearCaptures.Stage(this, world, vehicle, view);
         if (view == "log-yard" && world.LogYard is { } logYard)
             vehicle.SetPose(world.Ground.At(logYard.Position.X, logYard.Position.Z, .15f), 0);
         if (view is "beaver" or "load-question" && world.Beaver != null)

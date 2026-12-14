@@ -1367,12 +1367,14 @@ every lesson, `SeasonsStatus` and its panel, the corner panel `GameUi.Seasons` w
 bring the kit Plšík Hajánek, the flag and the big snowman, and let the child choose the season of the whole valley
 (`UiIntent.SeasonsValley`).
 
-The season of the valley is a look only: `ValleySeasonLook` (in `Valley`) sets the global shader uniform
-`valley_season` (`project.godot`), which `Shaders/Season.gdshaderinc` reads in the grass, the foliage and the meadow
-ground to tint only green colours (spring, autumn or white frost), and three `Flurry` nodes follow the car with petals,
-leaves or snow. Nothing moves, so no fingerprint changes, and the summer is the valley as it always was. Saved as
-`SaveData.Seasons` (`Stamps`, `Valley`; rule `HasInvalidSeasons`: stamps in order, a season of the valley only with a
-full calendar; a lesson under way is never saved), checked by `seasons-checks` and `SeasonsUnitChecks` in
+The season of the valley is the season of the year (`Year`, described below), which turns by itself each
+morning and which a full calendar or the witch can choose; `ValleySeasonLook` (in `Valley`) sets the global shader
+uniform `valley_season` (`project.godot`), which `Shaders/Season.gdshaderinc` reads in the grass, the foliage and the
+meadow ground to tint only green colours (spring, autumn or white frost), and three `Flurry` nodes follow the car with
+petals, leaves or snow. Nothing moves, so no fingerprint changes, and the summer is the valley as it always was. Saved
+as `SaveData.Seasons` (`Stamps`, `Valley`, the season of a full calendar, read only from a save that has no
+`Day.Season`; rule `HasInvalidSeasons`: stamps in order, a season of the valley only with a full calendar; a lesson
+under way is never saved), checked by `seasons-checks` and `SeasonsUnitChecks` in
 `unit-checks`, placed on every seed by `content-checks`, and staged by `SeasonsCaptures` (views `seasons` to
 `seasons-valley-autumn`).
 
@@ -1554,6 +1556,41 @@ yellow at night at once. A glazed house and a finished plot also get brighter `A
 (`HousePlot.ShowNightLight`); the houses themselves are not touched. `Constellation.All` lists the star pictures; on a
 starry night `Game.BeginLookout` lifts the panorama (`FollowCamera.ShowPanorama(..., pitch)`) and
 `Atmosphere.ShowConstellation` draws the next one halfway round the turn.
+
+### `Year`, `SnowDrifts`, `CarMud`, `TreeSeasons` and `Blooms`: the year of the valley
+
+`Year` (in `Valley`, scene-free) holds the season of the whole valley in the order spring, summer, autumn, winter
+(`ValleySeason`, whose numbers stay those of the wheel of the year) and the rules of what a season does to the weather:
+`Roll` picks the next weather (the summer keeps the old odds exactly), `Spell` how long it lasts (the autumn rains often
+and long), `Welcome` the weather a season begins with, `Snows`, `Mud`, `Damp` and `Drying` how wet the ground is and
+`SnowRate` how fast the snow lies. `Weather` owns it: each morning (when `Clock` wraps past `DayLength`) `TurnSeason`
+moves to the next season and raises `SeasonTurned`, which `Game.SayNewSeason` says. The witch's panel has a row of four
+season pictures (`UiIntent.WitchSeason`, `Game.SelectSeason`), and a full calendar of the dormouse chooses as before;
+both call `Weather.SetSeason`, which begins the season's weather, while `SetSeason(season, instant: true)` lays the
+ground at once for a loaded game. Left of the coins a badge shows the year (`YearBar`: the four seasons in
+their order, filled up to a marker that walks through the season over its day) and the hour of the valley
+(`ClockPictureKind.Now`: a dial with only the hour hand and a sun or a moon), set each frame by `Game.TickYear`
+through `GameUi.ValleyTime`.
+
+In the winter rain falls as snow (`Rain.gdshader`'s `snow`), there is no lightning, and `Weather.Snow` rises to a cover
+that the global uniform `valley_snow` lays on the grass (shorter), the meadow ground, the roads, paths and walkways
+(packed, greyer in the wheel lines), the roofs (`RoofTiles`), the upward faces of buildings (`Facade`) and the tops of
+the trees; rain melts it, and its water makes mud. `Weather.Mud` (`valley_mud`) darkens the roads, paths and meadow
+ground and makes them shine; the autumn stays damp between its rains (`Damp`), so its puddles stay. `SnowDrifts` builds
+banks of snow beside both road networks, from a random generator of its own and only once snow first lies, so no
+fingerprint changes. `WheelTracks` cuts ruts instead of the trail of the garage (`Ruts`: a deep snow) and leaves darker
+tracks that last longer in the mud. `CarMud` (in `Vehicles`) gives each car a mud overlay (`CarMud.gdshader`, the
+`NextPass` of the car's outline overlay, set only while the car is dirty): driving fast on muddy ground dirties the car,
+rain and wading wash it slowly, and the garage washes it at once (`Texts.GarageWashed`).
+
+`TreeSeasons` says what the year does to a part of a plant (`Foliage.gdshader`'s `seasonal`): the crowns of the
+broadleaf trees blossom in the spring, turn orange and thin out in the autumn and are a lattice of bare twigs in the
+winter (`discard`, so no mesh changes), their small leaves, fruit and blossom fall, and the bark, the conifers (`cone`
+or a needle green) and the bushes stay. `FoliageOutline`'s `seasonal` shrinks the outline of a bare crown. `Blooms`
+hides the flowers, ferns and other small plants of `Vegetation` under a deep snow. Saved as `SaveData.Day.Season`
+(`-1` in a save from before the year turned, which keeps the dormouse's season or the summer; rule `HasInvalidYear`),
+checked by `year-checks` and `YearUnitChecks` in `unit-checks`, and staged by `YearCaptures` (views `year-spring`,
+`year-autumn`, `year-winter`, `year-village-winter` and `year-mud`).
 
 ### `IChallenge` and generators in `Mathematics` and `Letters`
 

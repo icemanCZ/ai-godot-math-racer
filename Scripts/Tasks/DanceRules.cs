@@ -132,21 +132,22 @@ internal static class DanceRules
                 return tasks.ToArray();
             }
             case DanceLessonKind.Steps:
-                return new[] { 3, 5, 7 }
-                    .Select((count, i) => StepsTask(random, count, i < 2))
-                    .ToArray();
+                return new[] { 3, 5, 7 }.Select((count, i) => StepsTask(random, count, i < 2)).ToArray();
             case DanceLessonKind.Face:
             {
                 var hands = BothSides(4);
                 var steps = Shuffled(new[] { DanceSide.Heart, DanceSide.Pencil });
                 return hands
-                    .Select((side, i) => new DanceTask(DanceTaskKind.Hand)
-                    {
-                        Side = side,
-                        Facing = i >= 2,
-                        Thing = DanceThing.ShoeLeft,
-                        Gold = i == 0,
-                    })
+                    .Select(
+                        (side, i) =>
+                            new DanceTask(DanceTaskKind.Hand)
+                            {
+                                Side = side,
+                                Facing = i >= 2,
+                                Thing = DanceThing.ShoeLeft,
+                                Gold = i == 0,
+                            }
+                    )
                     .Concat(steps.Select(side => new DanceTask(DanceTaskKind.Step) { Side = side, Facing = true }))
                     .ToArray();
             }

@@ -58,6 +58,7 @@ internal static class UnitChecks
             MarketUnitChecks.Run(Check);
             DanceUnitChecks.Run(Check);
             SeasonsUnitChecks.Run(Check);
+            YearUnitChecks.Run(Check);
             SideUnitChecks.Run(Check);
         }
         catch (Exception error)

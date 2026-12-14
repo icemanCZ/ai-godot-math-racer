@@ -6,6 +6,7 @@ render_mode cull_disabled;
 // UV.x runs across from -1 to 1, UV.y along in metres from the house; COLOR.r is 1 over the road and COLOR.g is the
 // half width in metres divided by four.
 #include "res://Shaders/Gravel.gdshaderinc"
+#include "res://Shaders/Season.gdshaderinc"
 
 const float STONE = 0.46;
 
@@ -78,7 +79,8 @@ void fragment() {
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
     vec3 gaps = gravel(p, 0.7, footprint).rgb * 1.1;
     vec3 color = mix(stone, gaps, joint);
-    ALBEDO = color * mix(vec3(1.0), vec3(0.7, 0.73, 0.77), road_wetness);
+    color *= mix(vec3(1.0), vec3(0.7, 0.73, 0.77), road_wetness);
+    ALBEDO = snowed(color, p, snow_cover(p, 1.0) * 0.9);
     ROUGHNESS = mix(0.9, 0.55, road_wetness);
     SPECULAR = 0.2;
 }

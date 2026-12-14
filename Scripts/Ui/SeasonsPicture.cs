@@ -930,7 +930,17 @@ public partial class SeasonsPicture : Control
             _ => ("bfe0ff", "5fae3e", "3f8a34"),
         };
         DrawRect(new Rect2(c.X - s * .4f, c.Y - s * .3f, s * .8f, s * .6f), new Color(sky));
-        DrawCircle(c + new Vector2(-s * .1f, s * .5f), s * .5f, new Color(hill));
+        // The hill is the top of a circle, cut at the bottom and the left of the frame, which it would hang out of: the
+        // arc above the bottom edge, from where the circle crosses it on the left to where it crosses it on the right.
+        var hillPoints = new Vector2[17];
+        float rise = Mathf.Asin(.4f);
+        for (int i = 0; i < hillPoints.Length; i++)
+        {
+            float a = Mathf.Pi + rise + i * (Mathf.Pi - 2 * rise) / (hillPoints.Length - 1);
+            var p = c + new Vector2(-s * .1f, s * .5f) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * s * .5f;
+            hillPoints[i] = new Vector2(Mathf.Clamp(p.X, c.X - s * .4f, c.X + s * .4f), p.Y);
+        }
+        DrawColoredPolygon(hillPoints, new Color(hill));
         DrawRect(new Rect2(c.X - s * .4f, c.Y + s * .14f, s * .8f, s * .16f), new Color(hill));
         DrawRect(new Rect2(c.X + s * .18f, c.Y - s * .02f, s * .04f, s * .14f), Bark);
         DrawCircle(c + new Vector2(s * .2f, -s * .06f), s * .1f, new Color(top));

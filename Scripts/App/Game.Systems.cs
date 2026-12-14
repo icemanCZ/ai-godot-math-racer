@@ -56,6 +56,7 @@ public partial class Game
         Register("market", TickMarket);
         Register("dance", TickDance);
         Register("seasons", TickSeasons);
+        Register("year", delta => TickYear((float)delta));
         Register("duo", TickDuo);
         Register("football", TickFootball);
         Register("maze", TickMaze);

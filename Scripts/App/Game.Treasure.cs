@@ -29,8 +29,7 @@ public partial class Game
 
     private float TreasureDistance() => TreasureDistance(vehicle.Position);
 
-    private float TreasureDistance(Vector3 car) =>
-        new Vector2(car.X - treasureSpot.X, car.Z - treasureSpot.Z).Length();
+    private float TreasureDistance(Vector3 car) => new Vector2(car.X - treasureSpot.X, car.Z - treasureSpot.Z).Length();
 
     internal void OpenTreasurer(Character captain)
     {

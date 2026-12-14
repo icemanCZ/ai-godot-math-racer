@@ -36,8 +36,7 @@ internal static class SideTexts
         $"{name} chce, abys {Instruction}. {Question(question)}";
 
     /// <summary>After a wrong answer: the heart and the pencil once more, and the new question.</summary>
-    public static string Missed(SideChallenge question) =>
-        $"Ajaj, to není správně. {Reminder} {Question(question)}";
+    public static string Missed(SideChallenge question) => $"Ajaj, to není správně. {Reminder} {Question(question)}";
 
     /// <summary>How the button of a choice is read aloud: what it shows, never on which side it lies.</summary>
     public static string Choice(SideChallenge question, int choice) =>

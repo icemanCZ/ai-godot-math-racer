@@ -217,10 +217,7 @@ public partial class DanceChecks : Node
             Check(game.State == GameState.DanceStatus && Has("DanceStripCards"), "the dancer's panel is the strip");
             foreach (var card in cards)
                 game.AddDanceCard((int)card);
-            Check(
-                game.DanceLessonNow?.Strip.SequenceEqual(cards) == true,
-                "the cards tapped in are on the strip"
-            );
+            Check(game.DanceLessonNow?.Strip.SequenceEqual(cards) == true, "the cards tapped in are on the strip");
             game.GoDance();
             Check(game.State == GameState.Exploring, "the panel shuts while the pup walks");
             Stand(DancePlans.PupStep * (cards.Length + 2));
@@ -297,7 +294,8 @@ public partial class DanceChecks : Node
         var heart = flags!.FindChild("HeartFlag", true, false) as Node3D;
         var pencil = flags.FindChild("PencilFlag", true, false) as Node3D;
         Check(
-            heart != null && pencil != null
+            heart != null
+                && pencil != null
                 && (heart.GlobalPosition - car.GlobalPosition).Dot(left) > .3f
                 && (pencil.GlobalPosition - car.GlobalPosition).Dot(left) < -.3f,
             "the heart flag is on the car's left and the pencil flag on its right"

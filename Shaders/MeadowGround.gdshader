@@ -27,8 +27,34 @@ void fragment() {
     float close_detail = 1.0 - smoothstep(22.0, 65.0, distance(ground_position, CAMERA_POSITION_WORLD));
     float grain = ground_noise(p * 3.2) - 0.5;
     // Subtle mottling joins the meadow blades and stays quiet on distant hills.
-    ALBEDO = season_tint(COLOR.rgb, 0.9, 0.25) * (0.97 + patch * 0.065 + grain * close_detail * 0.035);
-    ROUGHNESS = 1.0;
+    vec3 ground = season_tint(COLOR.rgb, 0.9, 0.25) * (0.97 + patch * 0.065 + grain * close_detail * 0.035);
+    // The spring: the meadow is dotted with flowers near the camera.
+    if (valley_season.x > 0.0 && close_detail > 0.0) {
+        vec2 cells = p * 1.7;
+        vec2 cell = floor(cells);
+        float pick = season_hash(cell);
+        float dot_size = length(fract(cells) - (0.3 + vec2(pick, fract(pick * 7.3)) * 0.4));
+        float petal = (1.0 - smoothstep(0.07, 0.11, dot_size)) * step(0.45, pick) * season_green(COLOR.rgb);
+        ground = mix(ground, spring_flower(fract(pick * 17.1)), petal * close_detail * valley_season.x);
+    }
+    // The autumn: fallen leaves lie in the grass, yellow, orange and red.
+    if (valley_season.y > 0.0 && close_detail > 0.0) {
+        vec2 cells = p * 2.2;
+        vec2 cell = floor(cells);
+        float pick = season_hash(cell + 31.0);
+        vec2 offset = fract(cells) - (0.3 + vec2(pick, fract(pick * 5.3)) * 0.4);
+        float turn = pick * 6.28;
+        offset = vec2(cos(turn) * offset.x - sin(turn) * offset.y, sin(turn) * offset.x + cos(turn) * offset.y);
+        float leaf = (1.0 - smoothstep(0.13, 0.17, length(offset * vec2(1.0, 1.8)))) * step(0.35, pick);
+        vec3 leaf_color = pick < 0.6 ? vec3(0.93, 0.62, 0.16) : pick < 0.8 ? vec3(0.82, 0.3, 0.14) : vec3(0.95, 0.8, 0.25);
+        ground = mix(ground, leaf_color, leaf * close_detail * valley_season.y * (1.0 - valley_snow));
+    }
+    // Rain makes the bare earth dark mud, and the snow covers everything that is not too steep.
+    ground = muddied(ground, p, (1.0 - season_green(COLOR.rgb)) * 0.6 + 0.12);
+    vec3 world_normal = (INV_VIEW_MATRIX * vec4(FRONT_FACING ? NORMAL : -NORMAL, 0.0)).xyz;
+    float snow = snow_cover(p, world_normal.y);
+    ALBEDO = snowed(ground, p, snow);
+    ROUGHNESS = 1.0 - valley_mud * 0.3;
     // The skirts under the edges of the coarse outland are seen from behind through the seams; lit like the ground
     // above them instead of from below, they do not show as dark lines.
     if (!FRONT_FACING) {

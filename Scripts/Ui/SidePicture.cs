@@ -167,10 +167,7 @@ public partial class SidePicture : Control
             DrawLine(new Vector2(x * 28, 96), new Vector2(x * 66, 136), Shirt, 16, true);
             DrawCircle(new Vector2(x * 68, 138), 10, Skin);
         }
-        DrawColoredPolygon(
-            new Vector2[] { new(-32, 88), new(32, 88), new(40, 158), new(-40, 158) },
-            Shirt
-        );
+        DrawColoredPolygon(new Vector2[] { new(-32, 88), new(32, 88), new(40, 158), new(-40, 158) }, Shirt);
         DrawHeart(new Vector2(left * 40, 104), 9);
         if (Back)
         {

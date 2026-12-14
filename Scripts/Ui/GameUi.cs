@@ -143,6 +143,7 @@ public partial class GameUi : CanvasLayer
         missFace.OffsetBottom = 208;
         SetupEvents();
         SetupCoins();
+        SetupValleyTime();
         SetupSplitScreen();
         SetupLamps();
         SetupTreasure();

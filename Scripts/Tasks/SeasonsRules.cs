@@ -116,12 +116,15 @@ internal static class SeasonsRules
                 var cold = Shuffled(new[] { DressWeather.Frost, DressWeather.Rain });
                 var warm = Shuffled(new[] { DressWeather.Sun, DressWeather.Wind });
                 return new[] { cold[0], warm[0], cold[1], warm[1] }
-                    .Select((weather, i) => new SeasonsTask(SeasonsTaskKind.Dress)
-                    {
-                        Dress = weather,
-                        Season = SeasonsPlans.QuarterOf(weather),
-                        Gold = i == 0,
-                    })
+                    .Select(
+                        (weather, i) =>
+                            new SeasonsTask(SeasonsTaskKind.Dress)
+                            {
+                                Dress = weather,
+                                Season = SeasonsPlans.QuarterOf(weather),
+                                Gold = i == 0,
+                            }
+                    )
                     .ToArray();
             }
             case SeasonsLessonKind.Week:
@@ -158,11 +161,7 @@ internal static class SeasonsRules
                 return new[]
                 {
                     new SeasonsTask(SeasonsTaskKind.Basket) { Thing = spring },
-                    new SeasonsTask(SeasonsTaskKind.Dress)
-                    {
-                        Dress = DressWeather.Sun,
-                        Season = Season.Summer,
-                    },
+                    new SeasonsTask(SeasonsTaskKind.Dress) { Dress = DressWeather.Sun, Season = Season.Summer },
                     new SeasonsTask(SeasonsTaskKind.Animal) { Animal = animal },
                     new SeasonsTask(SeasonsTaskKind.Sky) { Sky = sky },
                     new SeasonsTask(SeasonsTaskKind.TreeJob) { Season = Season.Winter },

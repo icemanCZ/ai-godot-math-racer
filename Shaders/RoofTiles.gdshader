@@ -17,6 +17,7 @@ const float SLOPE = 1.2;
 varying vec3 local_position;
 
 global uniform float road_wetness;
+#include "res://Shaders/Season.gdshaderinc"
 
 float tile_hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -72,7 +73,16 @@ void fragment() {
         // A light lip right at the rounded foot, then the shadow under it on the tile below.
         color *= 1.0 + (1.0 - smoothstep(0.0, 0.04, rim)) * 0.12;
         color *= 1.0 - shadow * 0.32;
-        ALBEDO = color * mix(1.0, 0.78, wet);
+        color *= mix(1.0, 0.78, wet);
+        // The winter: snow lies on the roof, the rows of tiles still showing through as soft ridges.
+        if (valley_snow > 0.0) {
+            float patchy = tile_hash(floor(vec2(along * 0.7, down * 1.4)));
+            float lying = clamp((valley_snow * 1.5 - patchy * 0.4) * 2.5, 0.0, 1.0);
+            vec3 white = SNOW_COLOR * (0.9 + (1.0 - shadow) * 0.08 + (1.0 - across * across) * 0.02);
+            color = mix(color, white, lying);
+            wet *= 1.0 - lying;
+        }
+        ALBEDO = color;
         ROUGHNESS = mix(0.72, 0.45, wet);
     }
     SPECULAR = 0.3;

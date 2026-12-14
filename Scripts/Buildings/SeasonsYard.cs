@@ -106,15 +106,17 @@ internal sealed partial class SeasonsYard : Node3D
         BuildWeek();
         var pile = SeasonsPlans.OnCircle(2.6f, SeasonsPlans.AngleOf(Season.Autumn));
         var fromTrunk = pile - SeasonsPlans.Middle;
-        Tree = new SeasonTree(new Vector3(fromTrunk.X, 0, fromTrunk.Y))
-        {
-            Position = At(SeasonsPlans.Middle),
-        };
+        Tree = new SeasonTree(new Vector3(fromTrunk.X, 0, fromTrunk.Y)) { Position = At(SeasonsPlans.Middle) };
         Solid.AddChild(Tree);
         Obstacles.Trunk(Solid, At(SeasonsPlans.Middle), .7f, 3);
         for (int i = 0; i < heaps.Length; i++)
         {
-            heaps[i] = new Node3D { Name = $"Heap{i}", Position = At(SeasonsPlans.HeapAt(i)), Visible = false };
+            heaps[i] = new Node3D
+            {
+                Name = $"Heap{i}",
+                Position = At(SeasonsPlans.HeapAt(i)),
+                Visible = false,
+            };
             for (int k = 0; k < 4; k++)
                 Art.Ball(
                     heaps[i],
@@ -543,18 +545,15 @@ internal sealed partial class SeasonsYard : Node3D
             return glow;
         }
         foreach (var spot in SeasonsPlans.AllSpots())
-            glows[spot] = Glowing(
-                $"Glow{spot.Kind}{spot.Index}",
-                s => Disc(s, SeasonsPlans.PadOf(spot), 0, SeasonsPlans.PadRadius, "ffffff", .13f)
+            glows[spot] = Glowing($"Glow{spot.Kind}{spot.Index}", s =>
+                Disc(s, SeasonsPlans.PadOf(spot), 0, SeasonsPlans.PadRadius, "ffffff", .13f)
             );
         float ringIn = SeasonsPlans.RingRadius - SeasonsPlans.RingHalf;
         foreach (var season in SeasonsPlans.Seasons)
         {
             float a = SeasonsPlans.AngleOf(season);
-            quarterGlows[(int)season] = Glowing(
-                $"GlowQuarter{season}",
-                s =>
-                    Sector(s, ringIn - 1.2f, ringIn - .3f, a - Mathf.Pi / 4 + .05f, a + Mathf.Pi / 4 - .05f, "ffffff", .13f)
+            quarterGlows[(int)season] = Glowing($"GlowQuarter{season}", s =>
+                Sector(s, ringIn - 1.2f, ringIn - .3f, a - Mathf.Pi / 4 + .05f, a + Mathf.Pi / 4 - .05f, "ffffff", .13f)
             );
         }
     }

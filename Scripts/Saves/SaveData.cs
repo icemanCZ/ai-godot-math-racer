@@ -511,6 +511,13 @@ public sealed class HuntSave
 public sealed class DaySave
 {
     public float Clock { get; set; }
+
+    /// <summary>
+    /// The season of the year (<see cref="Year"/>; 0 summer, 1 spring, 2 autumn, 3 winter), which turns with
+    /// each morning. -1 in a save from before the year turned: such a save keeps the season of the valley the dormouse
+    /// chose (<see cref="SeasonsSave.Valley"/>), or the summer.
+    /// </summary>
+    public int Season { get; set; } = -1;
 }
 
 /// <summary>

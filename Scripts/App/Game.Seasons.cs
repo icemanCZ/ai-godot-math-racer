@@ -24,7 +24,6 @@ namespace MathRacer.App;
 public partial class Game
 {
     private bool[] seasonsStamps = new bool[SeasonsPlans.Lessons];
-    private ValleySeason valleySeason;
     private SeasonsLesson? seasonsLesson;
     private ValleySeasonLook? valleyLook;
 
@@ -73,7 +72,7 @@ public partial class Game
     /// <summary>The calendar, the season of the valley and the lesson under way, for the checks.</summary>
     internal bool[] SeasonsStamps => (bool[])seasonsStamps.Clone();
 
-    internal ValleySeason ValleySeasonNow => valleySeason;
+    internal ValleySeason ValleySeasonNow => Weather.Year.Season;
 
     internal SeasonsLesson? SeasonsLessonNow => seasonsLesson;
 
@@ -124,7 +123,7 @@ public partial class Game
             Enumerable.Range(0, SeasonsPlans.Lessons).Select(SeasonsLessonOpen).ToArray(),
             SeasonsFree && seasonsLesson == null,
             SeasonsCalendarFull,
-            valleySeason,
+            Weather.Year.Season,
             world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.DormouseKit)
         );
     }
@@ -183,9 +182,11 @@ public partial class Game
         {
             valleyLook = new ValleySeasonLook();
             world.AddChild(valleyLook);
-            valleyLook.Set(valleySeason, true);
+            valleyLook.Set(Weather.Year.Season, true);
         }
-        valleyLook.Tick(dt, vehicle.Position);
+        if (valleyLook.Season != Weather.Year.Season)
+            valleyLook.Set(Weather.Year.Season, false);
+        valleyLook.Tick(dt, vehicle.Position, Weather.WindStrength, Weather.Snowing ? Weather.Precipitation : 0);
         if (world.SeasonsYard is not { } yard)
             return;
         yard.Sounded ??= SaySeasonsSound;
@@ -400,7 +401,10 @@ public partial class Game
             SeasonsTaskKind.Dress => new SeasonsSketch(SeasonsPictureKind.Dress) { Dress = task.Dress },
             SeasonsTaskKind.Day => new SeasonsSketch(SeasonsPictureKind.Day)
             {
-                Number = task.Ask == DayAsk.Walk ? task.Day : task.FromDay < 0 ? 6 : task.FromDay,
+                Number =
+                    task.Ask == DayAsk.Walk ? task.Day
+                    : task.FromDay < 0 ? 6
+                    : task.FromDay,
             },
             _ => new SeasonsSketch(SeasonsPictureKind.Schoolbag),
         };
@@ -423,43 +427,49 @@ public partial class Game
     }
 
     /// <summary>
-    /// A picture of the valley in the dormouse's panel: the season of the whole valley. Only a full calendar chooses it,
-    /// and the choice is saved.
+    /// A picture of the valley in the dormouse's panel: the season of the whole valley, as the witch can call it too.
+    /// Only a full calendar offers it here; the seasons go on turning from it, one each morning.
     /// </summary>
     internal void SetValleySeason(int season)
     {
-        if (
-            State != GameState.SeasonsStatus
-            || !SeasonsCalendarFull
-            || season is < (int)ValleySeason.Summer or > (int)ValleySeason.Winter
-        )
+        if (State != GameState.SeasonsStatus || !SeasonsCalendarFull || !Year.IsKnown(season))
             return;
-        valleySeason = (ValleySeason)season;
-        valleyLook?.Set(valleySeason, false);
+        Weather.SetSeason((ValleySeason)season);
+        valleyLook?.Set(Weather.Year.Season, false);
         ShowSeasons();
-        Speak(SeasonsTexts.Valley(valleySeason), world.Dormouse);
+        Speak(SeasonsTexts.Valley(Weather.Year.Season), world.Dormouse);
         SaveProgress();
     }
 
-    /// <summary>Puts the calendar and the season of the valley back from a save, before the pets are.</summary>
-    private void RestoreSeasons(SeasonsSave save)
+    /// <summary>
+    /// Puts the calendar and the season of the valley back from a save, before the pets are. The season is the one of
+    /// the year (<c>Day.Season</c>); a save from before the year turned by itself has none, and keeps the season the
+    /// dormouse chose with a full calendar, or the summer.
+    /// </summary>
+    private void RestoreSeasons(SeasonsSave save, int yearSeason)
     {
         EndSeasonsLesson(null);
         seasonsStamps = new bool[SeasonsPlans.Lessons];
         for (int i = 0; i < seasonsStamps.Length && i < save.Stamps.Length; i++)
             seasonsStamps[i] = save.Stamps[i];
-        // A season of the valley is only kept with a full calendar, which alone chooses it.
-        valleySeason =
-            SeasonsCalendarFull && save.Valley is >= (int)ValleySeason.Summer and <= (int)ValleySeason.Winter
-                ? (ValleySeason)save.Valley
-                : ValleySeason.Summer;
-        valleyLook?.Set(valleySeason, true);
+        var season =
+            Year.IsKnown(yearSeason) ? (ValleySeason)yearSeason
+            : SeasonsCalendarFull && Year.IsKnown(save.Valley) ? (ValleySeason)save.Valley
+            : ValleySeason.Summer;
+        if (season != Weather.Year.Season)
+            Weather.SetSeason(season, instant: true);
+        valleyLook?.Set(season, true);
         seasonsFlashTime = 0;
         RefreshSeasonsWorld();
     }
 
+    /// <summary>The calendar; its season of the valley is the season now, which a calendar that is not full never chose.</summary>
     private SeasonsSave CaptureSeasons() =>
-        new() { Stamps = (bool[])seasonsStamps.Clone(), Valley = (int)valleySeason };
+        new()
+        {
+            Stamps = (bool[])seasonsStamps.Clone(),
+            Valley = SeasonsCalendarFull ? (int)Weather.Year.Season : (int)ValleySeason.Summer,
+        };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool SeasonsHudShown => ui.SeasonsHudShown;

@@ -308,9 +308,13 @@ internal sealed class DanceLesson
                     var (to, toFacing) = walk.Path[k + 1];
                     float f = Mathf.Clamp(at - k, 0, 1);
                     // It turns first, then walks.
-                    var direction = f < .35f
-                        ? DancePlans.DirectionOf(facing).Lerp(DancePlans.DirectionOf(toFacing), f / .35f).Normalized()
-                        : DancePlans.DirectionOf(toFacing);
+                    var direction =
+                        f < .35f
+                            ? DancePlans
+                                .DirectionOf(facing)
+                                .Lerp(DancePlans.DirectionOf(toFacing), f / .35f)
+                                .Normalized()
+                            : DancePlans.DirectionOf(toFacing);
                     float walked = Mathf.Clamp((f - .35f) / .65f, 0, 1);
                     return (from.Lerp(DancePlans.TileAt(to), walked), direction);
                 }
@@ -632,8 +636,14 @@ internal sealed class DanceLesson
         if (x < DancePlans.MirrorFrom || x > DancePlans.MirrorTo)
             return;
         Cargo = load.Thing is DanceThing.Number or DanceThing.Wing
-            ? load with { Mirrored = !load.Mirrored }
-            : load with { Thing = DancePlans.Mirrored(load.Thing) };
+            ? load with
+            {
+                Mirrored = !load.Mirrored,
+            }
+            : load with
+            {
+                Thing = DancePlans.Mirrored(load.Thing),
+            };
         events.Add(new(DanceEventKind.MirrorPassed, Cargo.Value.Number, Thing: Cargo.Value.Thing));
     }
 

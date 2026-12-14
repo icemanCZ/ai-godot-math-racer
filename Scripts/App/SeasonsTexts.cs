@@ -246,9 +246,12 @@ internal static class SeasonsTexts
     public static string AskTree(Season season) =>
         season switch
         {
-            Buildings.Season.Spring => "Je jaro, ptáčci hledají domov. Vezmi budku z košíku a zavez ji ke stromu na jarní straně.",
-            Buildings.Season.Summer => "Je léto a strom má jablka. Zastav pod stromem na letní straně, nalož jablka a zavez je do košíku.",
-            Buildings.Season.Autumn => "Je podzim a padá listí. Posbírej tři hromádky listí na podzimní cestě a zavez je pod strom na podzimní stranu.",
+            Buildings.Season.Spring =>
+                "Je jaro, ptáčci hledají domov. Vezmi budku z košíku a zavez ji ke stromu na jarní straně.",
+            Buildings.Season.Summer =>
+                "Je léto a strom má jablka. Zastav pod stromem na letní straně, nalož jablka a zavez je do košíku.",
+            Buildings.Season.Autumn =>
+                "Je podzim a padá listí. Posbírej tři hromádky listí na podzimní cestě a zavez je pod strom na podzimní stranu.",
             _ => "Je zima a ptáčci mají hlad. Vezmi zrní z košíku a zavez ho do krmítka na stromě na zimní straně.",
         };
 
@@ -262,11 +265,9 @@ internal static class SeasonsTexts
     public const string AskSpring = "Zima už byla dlouhá. Jeď na jaro a zastav tam, ať se všichni probudí!";
 
     public static string AskSky(SkyWeather sky, bool gold) =>
-        sky == SkyWeather.Snow
-            ? "Podívej, sněží! Jeď k tabuli počasí a zastav u obrázku, který to ukazuje."
-            : gold
-                ? $"Podívej se na nebe! Jeď k tabuli počasí u bílé budky a zastav u obrázku, který ukazuje {Sky(sky)}."
-                : "Podívej se na nebe. Jaké je počasí? Zastav u správného obrázku na tabuli.";
+        sky == SkyWeather.Snow ? "Podívej, sněží! Jeď k tabuli počasí a zastav u obrázku, který to ukazuje."
+        : gold ? $"Podívej se na nebe! Jeď k tabuli počasí u bílé budky a zastav u obrázku, který ukazuje {Sky(sky)}."
+        : "Podívej se na nebe. Jaké je počasí? Zastav u správného obrázku na tabuli.";
 
     public static string AskThermometer(bool warm) =>
         warm

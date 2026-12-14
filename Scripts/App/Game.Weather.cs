@@ -1,7 +1,9 @@
 using System;
 using Godot;
+using MathRacer.Buildings;
 using MathRacer.Foundation;
 using MathRacer.Valley;
+using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
@@ -60,7 +62,7 @@ public partial class Game
         Speak(Texts.TedProsimVyberPocasi, nearby);
     }
 
-    private void ShowWeatherChoice() => ui.WeatherChoice(world.Witch, SelectWeather);
+    private void ShowWeatherChoice() => ui.WeatherChoice(world.Witch, SelectWeather, Weather.Year.Season);
 
     internal void SelectWeather(WeatherKind kind)
     {
@@ -69,5 +71,66 @@ public partial class Game
         Weather.Begin(kind);
         world.Witch.Celebrate();
         CloseInteraction();
+    }
+
+    /// <summary>
+    /// A season of the witch's panel: the whole valley turns to it at once, with the season's own weather, and the
+    /// seasons go on turning from there, one each morning.
+    /// </summary>
+    internal void SelectSeason(int season)
+    {
+        if (State != GameState.WeatherChoice || !Year.IsKnown(season))
+            return;
+        Weather.SetSeason((ValleySeason)season);
+        ValleyLook?.Set(Weather.Year.Season, false);
+        world.Witch.Celebrate();
+        CloseInteraction();
+        Speak(Texts.SeasonCalled((ValleySeason)season), world.Witch);
+    }
+
+    /// <summary>A morning brought the next season.</summary>
+    private void SayNewSeason(ValleySeason season)
+    {
+        if (State is GameState.Title)
+            return;
+        Speak(Texts.SeasonCame(season), null, false);
+    }
+
+    /// <summary>The banks of snow beside the roads, made the first time snow lies in the valley.</summary>
+    private SnowDrifts? drifts;
+
+    internal SnowDrifts? Drifts => drifts;
+
+    /// <summary>
+    /// What the season does to the ground under the cars: ruts in the snow, dark tracks and mud on the coachwork after
+    /// rain, and the banks of snow beside the roads in the winter.
+    /// </summary>
+    private void TickYear(float dt)
+    {
+        if (State is GameState.Title)
+            return;
+        if (State == GameState.Paused)
+            dt = 0;
+        float rain = Weather.Snowing ? 0 : Weather.Precipitation;
+        foreach (var car in secondCar == null ? new[] { firstCar } : new[] { firstCar, secondCar })
+        {
+            car.Tracks.Snow = Weather.Snow;
+            car.Tracks.Mud = Weather.Mud;
+            car.Mud.Tick(dt, car, Weather.Mud, rain);
+        }
+        if (drifts == null && Weather.Snow > .01f)
+        {
+            drifts = new SnowDrifts { Name = "SnowDrifts" };
+            world.AddChild(drifts);
+            drifts.Generate(world);
+        }
+        drifts?.Show(Weather.Snow);
+        world.Plants.Blooms.Snowed(Weather.Snow > .5f);
+        ui.ValleyTime(
+            Weather.Year.Season,
+            Weather.Clock / Weather.DayLength,
+            ClockPlans.HourOfValley(Weather.Clock),
+            Weather.Darkness > .5f
+        );
     }
 }

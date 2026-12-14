@@ -829,6 +829,13 @@ public partial class SaveFixtureChecks : Node
         var expected = JsonSerializer.Deserialize<SaveData>(JsonSerializer.Serialize(data))!;
         expected.Quiz.Types = data.Quiz.EnabledTypes();
         expected.Quiz.Offered = QuizType.All;
+        // A save from before the year turned by itself gets the season it is loaded in: the dormouse's with a full
+        // calendar, else the summer.
+        if (expected.Day.Season == -1)
+            expected.Day.Season =
+                data.Seasons.Stamps.Length == SeasonsPlans.Lessons && data.Seasons.Stamps.All(stamp => stamp)
+                    ? data.Seasons.Valley
+                    : (int)ValleySeason.Summer;
         Check(
             JsonSerializer.Serialize(expected) == JsonSerializer.Serialize(game.CaptureProgress()),
             $"{name}: restoring and capturing again gives the same save"

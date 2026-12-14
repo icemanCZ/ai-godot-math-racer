@@ -279,9 +279,10 @@ public partial class SeasonsChecks : Node
                     Check(game.State == GameState.SeasonsStatus && Has("SeasonsClothes"), "the wardrobe opens");
                     foreach (var slot in SeasonsPlans.SlotsFor(task.Dress))
                         game.ToggleSeasonsClothes(
-                            (int)SeasonsPlans.AllClothes.First(c =>
-                                SeasonsPlans.SlotOf(c) == slot && SeasonsPlans.Fits(c, task.Dress)
-                            )
+                            (int)
+                                SeasonsPlans.AllClothes.First(c =>
+                                    SeasonsPlans.SlotOf(c) == slot && SeasonsPlans.Fits(c, task.Dress)
+                                )
                         );
                     game.LoadSeasonsClothes();
                     Check(game.State == GameState.Exploring, "the wardrobe shuts when the clothes are loaded");
@@ -452,6 +453,8 @@ public partial class SeasonsChecks : Node
         {
             var old = JsonNode.Parse(JsonSerializer.Serialize(game.CaptureProgress()))!.AsObject();
             old.Remove("Seasons");
+            // Nor had the year turned by itself then: the season of the year is not in the file either.
+            old["Day"]!.AsObject().Remove("Season");
             string file = DiagnosticArtifacts.PathFor("seasons-checks/before-the-seasons.json");
             File.WriteAllText(file, old.ToJsonString());
             var read = SaveStore.Read(file);

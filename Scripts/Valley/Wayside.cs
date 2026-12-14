@@ -160,7 +160,7 @@ internal sealed partial class Wayside : Node3D
         );
 
     /// <summary>Off the roads and ways, out of the village, the river and the trees, and clear of the characters.</summary>
-    private static bool Fits(World world, Vector3 p, List<Vector3> spots)
+    internal static bool Fits(World world, Vector3 p, List<Vector3> spots)
     {
         if (
             FlatMath.Length(p.X, p.Z) > WorldTuning.CorePlayableRadius - 4
@@ -184,7 +184,7 @@ internal sealed partial class Wayside : Node3D
     }
 
     /// <summary>Beyond the old valley: off its roads and bridges, out of the water, off the beach and clear of the trees.</summary>
-    private static bool FitsOutland(World world, Vector3 p)
+    internal static bool FitsOutland(World world, Vector3 p)
     {
         var borders = WorldLayout.Plan.Borders;
         return FlatMath.Length(p.X, p.Z) > WorldTuning.CorePlayableRadius

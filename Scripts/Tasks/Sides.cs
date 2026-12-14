@@ -78,8 +78,7 @@ internal static class Sides
     }
 
     /// <summary>The seat (0–4 from the left) of the guest counted <paramref name="ordinal"/> (1–5) from a side.</summary>
-    internal static int SeatOf(int ordinal, bool fromLeft) =>
-        fromLeft ? ordinal - 1 : DancePlans.Seats - ordinal;
+    internal static int SeatOf(int ordinal, bool fromLeft) => fromLeft ? ordinal - 1 : DancePlans.Seats - ordinal;
 
     /// <summary>
     /// The pup walks a strip of cards: each card one tile straight on, to its heart side or to its pencil side, from where

@@ -5,6 +5,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled;
 // outer rim, green fades the verge out where a field way begins; the packed gravel thins out into scattered pebbles
 // and the band fades into the meadow.
 #include "res://Shaders/Gravel.gdshaderinc"
+#include "res://Shaders/Season.gdshaderinc"
 
 const float VERGE_WIDTH = 1.3;
 
@@ -27,7 +28,8 @@ void fragment() {
     float alpha = max(profile.x, pebbles.a * profile.y);
     // Never past the rim, however the noise wanders.
     alpha *= (1.0 - smoothstep(0.85, 1.0, COLOR.r)) * COLOR.g;
-    ALBEDO = color * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
+    color = muddied(color, p, 0.7) * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
+    ALBEDO = snowed(color, p, snow_cover(p, 1.0));
     ALPHA = clamp(alpha, 0.0, 1.0);
     ROUGHNESS = mix(0.95, 0.6, road_wetness);
     SPECULAR = 0.15;

@@ -240,7 +240,10 @@ public partial class Game
             _ => "oblečení",
         };
 
-    /// <summary>The sky the task wants: the weather of the valley, or the snow of the winter quarter.</summary>
+    /// <summary>
+    /// The sky the task wants: the weather of the valley, or the snow of the winter quarter. Its rain is rain even in a
+    /// winter of the valley, as the task shows it.
+    /// </summary>
     private void SetSeasonsSky(SkyWeather sky)
     {
         seasonsSky = true;
@@ -252,7 +255,8 @@ public partial class Game
                 SkyWeather.Storm => WeatherKind.Storm,
                 _ => WeatherKind.Clear,
             },
-            true
+            true,
+            rain: true
         );
     }
 

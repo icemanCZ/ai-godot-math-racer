@@ -174,6 +174,7 @@ internal static class LegacySaves
         ("Fireflies", "Caught"),
         ("Quiz", "Offered"),
         ("Day", "Clock"),
+        ("Day", "Season"),
     };
 
     /// <summary>

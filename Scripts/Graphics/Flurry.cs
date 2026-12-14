@@ -46,15 +46,16 @@ internal sealed partial class Flurry : MultiMeshInstance3D
         flakes = new Vector3[count];
         speeds = new float[count];
         phases = new float[count];
-        Mesh mesh = kind == FlurryKind.Snow
-            ? new SphereMesh
-            {
-                Radius = .07f,
-                Height = .14f,
-                RadialSegments = 4,
-                Rings = 2,
-            }
-            : new BoxMesh { Size = new Vector3(.22f, .02f, .16f) };
+        Mesh mesh =
+            kind == FlurryKind.Snow
+                ? new SphereMesh
+                {
+                    Radius = .07f,
+                    Height = .14f,
+                    RadialSegments = 4,
+                    Rings = 2,
+                }
+                : new BoxMesh { Size = new Vector3(.22f, .02f, .16f) };
         Multimesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
@@ -117,11 +118,8 @@ internal sealed partial class Flurry : MultiMeshInstance3D
         {
             var p = flakes[i];
             float sway = Mathf.Sin(time * 1.3f + phases[i]);
-            var at = p + new Vector3(
-                sway * (Kind == FlurryKind.Snow ? .3f : .8f),
-                0,
-                Mathf.Cos(time + phases[i]) * .3f
-            );
+            var at =
+                p + new Vector3(sway * (Kind == FlurryKind.Snow ? .3f : .8f), 0, Mathf.Cos(time + phases[i]) * .3f);
             var basis =
                 Kind == FlurryKind.Snow
                     ? Basis.Identity

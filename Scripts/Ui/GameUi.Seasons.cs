@@ -180,7 +180,13 @@ public partial class GameUi
             row.AddThemeConstantOverride("separation", 18);
             content.AddChild(row);
             foreach (
-                var season in new[] { ValleySeason.Spring, ValleySeason.Summer, ValleySeason.Autumn, ValleySeason.Winter }
+                var season in new[]
+                {
+                    ValleySeason.Spring,
+                    ValleySeason.Summer,
+                    ValleySeason.Autumn,
+                    ValleySeason.Winter,
+                }
             )
             {
                 int value = (int)season;

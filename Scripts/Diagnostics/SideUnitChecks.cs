@@ -78,7 +78,9 @@ internal static class SideUnitChecks
             Enum.GetValues<SideTask>()
                 .Where(task => task != SideTask.Row)
                 .All(task =>
-                    new[] { true, false }.All(left => onScreen.Count(seen => seen.Item1 == task && seen.Item2 == left) >= 2)
+                    new[] { true, false }.All(left =>
+                        onScreen.Count(seen => seen.Item1 == task && seen.Item2 == left) >= 2
+                    )
                 ),
             "SideChallengeGenerator: a shoe or an arrow of the side asked lies at more than one place, and the girl is "
                 + "seen from the front and from the back"

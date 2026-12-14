@@ -63,6 +63,7 @@ internal static class SaveRules
         ("dance meadow and its card", OutlandRules.HasInvalidDance),
         ("wheel of the year and its calendar", OutlandRules.HasInvalidSeasons),
         ("time of day", HasInvalidDay),
+        ("season of the year", HasInvalidYear),
         ("decorations and the mayor's shop", HasInvalidDecorations),
         ("glass lamps and the lamp maker's shop", HasInvalidLamps),
         ("buildings and trailer", HasInvalidBuildState),
@@ -630,6 +631,9 @@ internal static class SaveRules
     /// <summary>The clock of the day is a number of seconds within one day.</summary>
     private static bool HasInvalidDay(SaveData data) =>
         !float.IsFinite(data.Day.Clock) || data.Day.Clock < 0 || data.Day.Clock >= Weather.DayLength;
+
+    /// <summary>The season of the year is one of the four, or -1 in a save from before the year turned by itself.</summary>
+    internal static bool HasInvalidYear(SaveData data) => data.Day.Season != -1 && !Year.IsKnown(data.Day.Season);
 
     /// <summary>The progress of the playground, 0 to 6 deliveries.</summary>
     /// <summary>Only known decorations, each at most once, and the shop is open only beside the mayor.</summary>

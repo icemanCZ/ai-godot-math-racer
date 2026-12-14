@@ -112,7 +112,7 @@ internal static class DanceUnitChecks
                             && task.Seat is >= 0 and < DancePlans.Seats,
                         DanceTaskKind.Steps => StripHolds(task),
                         DanceTaskKind.Program => Sides.Walk(task.StartTile, task.StartFacing, task.Cards, task.Pots)
-                                is { End: DanceWalkEnd.Walked } walk
+                            is { End: DanceWalkEnd.Walked } walk
                             && walk.Last == task.GoalTile
                             && !task.Pots.Contains(task.GoalTile)
                             && task.Cards.Length <= DancePlans.LessonCards,

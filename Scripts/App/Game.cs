@@ -105,6 +105,7 @@ public partial class Game : Node3D
         camera.Snap();
         world.AddChild(Weather);
         Weather.Setup(world, firstCar, camera);
+        Weather.SeasonTurned += SayNewSeason;
         SetupFlutters();
         world.Sparks.Setup(firstCar);
         world.HuntGrounds.Setup(firstCar);
@@ -336,7 +337,10 @@ public partial class Game : Node3D
             return;
         EnterInteraction(GameState.Garage);
         ShowGarage();
-        Speak(Texts.GarazVyberSiAutoDruhyUkolu);
+        // The garage washes off the mud of the roads.
+        bool muddy = vehicle.Mud.Level > .1f;
+        vehicle.Mud.Wash(vehicle);
+        Speak(muddy ? Texts.GarageWashed + "\n" + Texts.GarazVyberSiAutoDruhyUkolu : Texts.GarazVyberSiAutoDruhyUkolu);
     }
 
     internal void ConfigureCar(CarReward reward)

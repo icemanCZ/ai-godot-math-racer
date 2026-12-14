@@ -87,8 +87,7 @@ internal static class SeasonsUnitChecks
             "Calendar: against the arrows is −1, and a car inside the gardens goes through no gate"
         );
         check(
-            Calendar.InOrder(new[] { Season.Spring, Season.Summer })
-                && !Calendar.InOrder(new[] { Season.Summer }),
+            Calendar.InOrder(new[] { Season.Spring, Season.Summer }) && !Calendar.InOrder(new[] { Season.Summer }),
             "Calendar: the looks of the tree begin with the spring"
         );
         var pads = SeasonsPlans.AllSpots().Select(SeasonsPlans.PadOf).ToArray();
@@ -147,10 +146,10 @@ internal static class SeasonsUnitChecks
         bool dressed = true;
         foreach (var weather in Enum.GetValues<DressWeather>())
         {
-            dressed &= SeasonsPlans.SlotsFor(weather)
-                .All(
-                    slot =>
-                        SeasonsPlans.AllClothes.Any(c => SeasonsPlans.SlotOf(c) == slot && SeasonsPlans.Fits(c, weather))
+            dressed &= SeasonsPlans
+                .SlotsFor(weather)
+                .All(slot =>
+                    SeasonsPlans.AllClothes.Any(c => SeasonsPlans.SlotOf(c) == slot && SeasonsPlans.Fits(c, weather))
                 );
             dressed &=
                 SeasonsPlans.AllClothes.Count(c => SeasonsPlans.Fits(c, weather)) <= SeasonsPlans.ClothesLoad + 1;
@@ -192,13 +191,12 @@ internal static class SeasonsUnitChecks
                 }
                 if (kind == SeasonsLessonKind.Animals)
                     ok &= Enum.GetValues<WinterPlace>()
-                        .All(
-                            place =>
-                                tasks.Any(t => t.Kind == SeasonsTaskKind.Animal && SeasonsPlans.PlaceOf(t.Animal) == place)
+                        .All(place =>
+                            tasks.Any(t => t.Kind == SeasonsTaskKind.Animal && SeasonsPlans.PlaceOf(t.Animal) == place)
                         );
                 if (kind == SeasonsLessonKind.Gardens)
-                    ok &= SeasonsPlans.Seasons.All(
-                        season => tasks.Any(t => t.Kind == SeasonsTaskKind.Visit && t.Season == season)
+                    ok &= SeasonsPlans.Seasons.All(season =>
+                        tasks.Any(t => t.Kind == SeasonsTaskKind.Visit && t.Season == season)
                     );
                 if (!ok)
                 {
@@ -217,11 +215,7 @@ internal static class SeasonsUnitChecks
         a.Length == b.Length
         && a.Zip(b)
             .All(pair =>
-                pair.First with
-                {
-                    Shuffled = pair.Second.Shuffled,
-                }
-                    == pair.Second
+                pair.First with { Shuffled = pair.Second.Shuffled } == pair.Second
                 && pair.First.Shuffled.SequenceEqual(pair.Second.Shuffled)
             );
 
@@ -465,8 +459,7 @@ internal static class SeasonsUnitChecks
         internal Driver Visit(SeasonsSpot spot) => StopAt(SeasonsPlans.PadOf(spot));
 
         /// <summary>Stops in a quarter between its pads, in the garden at the middle of the quarter.</summary>
-        internal Driver StopIn(Season season) =>
-            StopAt(SeasonsPlans.OnCircle(8, SeasonsPlans.AngleOf(season) + .35f));
+        internal Driver StopIn(Season season) => StopAt(SeasonsPlans.OnCircle(8, SeasonsPlans.AngleOf(season) + .35f));
 
         /// <summary>Rides the ring from one angle to another at its middle radius.</summary>
         internal Driver Ride(float from, float to)

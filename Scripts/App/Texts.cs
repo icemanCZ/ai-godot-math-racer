@@ -442,6 +442,45 @@ internal static class Texts
     public const string Vecer = "Večer";
     public const string Noc = "Hvězdná noc";
 
+    // The year of the valley (Valley.Year): the witch's seasons, the morning that brings a new one, the garage's wash.
+    /// <summary>What the badge of the season and the clock says to a screen reader: "Jaro, 7 hodin".</summary>
+    public static string ValleyTime(ValleySeason season, int hour) =>
+        $"{SeasonName(season)}, {hour} "
+        + (
+            hour == 1 ? "hodina"
+            : hour is >= 2 and <= 4 ? "hodiny"
+            : "hodin"
+        );
+
+    public static string SeasonName(ValleySeason season) =>
+        season switch
+        {
+            ValleySeason.Spring => "Jaro",
+            ValleySeason.Autumn => "Podzim",
+            ValleySeason.Winter => "Zima",
+            _ => "Léto",
+        };
+
+    public static string SeasonCalled(ValleySeason season) =>
+        season switch
+        {
+            ValleySeason.Spring => "Čáry máry, ať je jaro! Celé údolí kvete.",
+            ValleySeason.Autumn => "Čáry máry, ať je podzim! Bude pršet a na cestách bude bláto.",
+            ValleySeason.Winter => "Čáry máry, ať je zima! Sněží a všude jsou závěje.",
+            _ => "Čáry máry, ať je léto! Sluníčko hřeje.",
+        };
+
+    public static string SeasonCame(ValleySeason season) =>
+        season switch
+        {
+            ValleySeason.Spring => "Ráno přišlo jaro. Sníh taje a všechno kvete!",
+            ValleySeason.Autumn => "Ráno přišel podzim. Listí žloutne a bude hodně pršet.",
+            ValleySeason.Winter => "Ráno přišla zima. Sněží! Auto bude dělat koleje.",
+            _ => "Ráno přišlo léto. Je teplo a sluníčko svítí.",
+        };
+
+    public const string GarageWashed = "Autíčko bylo samé bláto, tak jsme ho v garáži umyli.";
+
     // GameUi.Works
     public const string Pole = "Pole";
     public const string Hliniste = "Hliniště";

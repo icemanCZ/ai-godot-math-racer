@@ -22,8 +22,7 @@ internal static class DanceTexts
     public const string Repeated = "Lekce je zopakovaná!";
     public const string RepeatedSpoken = "Výborně, zase o kousek líp!";
     public const string BallAgain = "Bál je u konce, ale bylo moc chyb. Zkus to ještě jednou!";
-    public const string CardSpoken =
-        "Taneční průkaz je plný! A podívej, kdo k tobě cupitá: stonožčátko Cupitko!";
+    public const string CardSpoken = "Taneční průkaz je plný! A podívej, kdo k tobě cupitá: stonožčátko Cupitko!";
     public const string FreeEnd = "To byl krásný tanec! Přijeď zase.";
     public const string FreeSpoken = "Volný tanec s Cupitkem.";
     public const string Flags =
@@ -41,8 +40,7 @@ internal static class DanceTexts
     public const string StepWrong = "Jejda, tahle karta říká něco jiného. Zkus ten krok znovu.";
     public const string Step = "Hop!";
     public const string StepsDone = "Celý tanec! Krásně.";
-    public const string TurnedBack =
-        "Otočím se k tobě zády. Teď máme srdíčko i tužku na stejné straně. Zkus to znovu!";
+    public const string TurnedBack = "Otočím se k tobě zády. Teď máme srdíčko i tužku na stejné straně. Zkus to znovu!";
     public const string ProgramOpen = "Poskládej Cupitkovi karty a zmáčkni zelenou.";
     public const string WalkStart = "Cupitko jde!";
     public const string Walked = "Cupitko došel ke kytičce!";
@@ -124,9 +122,8 @@ internal static class DanceTexts
     public static string Loaded(DanceThing thing, bool gold) =>
         thing switch
         {
-            DanceThing.Sock or DanceThing.Cap =>
-                $"Máš {ThingName(thing)}. Ta nemá levou ani pravou. Kam s ní?"
-                    + (gold ? " Do koše pro obě strany." : ""),
+            DanceThing.Sock or DanceThing.Cap => $"Máš {ThingName(thing)}. Ta nemá levou ani pravou. Kam s ní?"
+                + (gold ? " Do koše pro obě strany." : ""),
             _ => $"Máš {ThingName(thing)}. Je levá, nebo pravá?"
                 + (
                     gold

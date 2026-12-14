@@ -3,6 +3,7 @@ render_mode cull_disabled;
 
 #include "res://Shaders/Gravel.gdshaderinc"
 #include "res://Shaders/RoadDirt.gdshaderinc"
+#include "res://Shaders/Season.gdshaderinc"
 
 // Blue of the vertex colour: how far into the road a point is, 0 at its edge and 1 from this many metres in.
 const float EDGE_DEPTH = 1.2;
@@ -37,7 +38,11 @@ void fragment() {
     vec4 pebbles = gravel(p, profile.y, footprint);
     color = mix(color, mix(GRAVEL_BED * (0.94 + patches * 0.1), pebbles.rgb, pebbles.a), profile.x);
     color = mix(color, pebbles.rgb, pebbles.a * (1.0 - profile.x) * profile.y);
-    ALBEDO = color * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
-    ROUGHNESS = mix(0.96, 0.65, road_wetness);
+    color = muddied(color, p, 1.0 - profile.x * 0.6);
+    color *= mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
+    // The winter: packed snow on the road, pressed grey in the two lines where the wheels go.
+    float packed = snow_cover(p, 1.0) * (0.82 - tracks * 0.3);
+    ALBEDO = mix(color, mix(SNOW_COLOR, vec3(0.72, 0.76, 0.84), tracks * 0.6), packed);
+    ROUGHNESS = mix(0.96, 0.65, max(road_wetness, valley_mud));
     SPECULAR = 0.15;
 }

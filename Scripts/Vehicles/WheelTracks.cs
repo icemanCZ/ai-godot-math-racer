@@ -10,7 +10,10 @@ namespace MathRacer.Vehicles;
 /// <summary>Bounded, world-space tyre ribbons, sampled by distance rather than speed.</summary>
 public partial class WheelTracks : MeshInstance3D
 {
+    /// <summary>How long a plain mark stays, a muddy one and a rut in the snow, in seconds.</summary>
     private const float Lifetime = 25;
+    private const float MudLifetime = 40;
+    private const float RutLifetime = 60;
 
     // At most two segments per physics tick: retain the whole fade interval
     // even at full speed instead of abruptly deleting still-visible tracks.
@@ -22,6 +25,10 @@ public partial class WheelTracks : MeshInstance3D
     private const float NeverBorn = -1000;
 
     private static readonly StringName TrackTime = "track_time";
+    private static readonly StringName SnowParameter = "snow";
+    private static readonly StringName MudParameter = "mud";
+    private static readonly StringName FadeStart = "fade_start";
+    private static readonly StringName FadeEnd = "fade_end";
 
     private readonly record struct Segment(
         Vector3 A,
@@ -102,13 +109,46 @@ public partial class WheelTracks : MeshInstance3D
         return node;
     }
 
+    /// <summary>How deep the snow is under the wheels, 0 to 1 (the season of the valley, <see cref="Weather.Snow"/>).</summary>
+    internal float Snow { get; set; }
+
+    /// <summary>How muddy the ground is under the wheels, 0 to 1 (<see cref="Weather.Mud"/>).</summary>
+    internal float Mud { get; set; }
+
+    /// <summary>In deep snow the wheels cut ruts, whatever trail the garage gave the car.</summary>
+    internal bool Ruts => Snow > .25f;
+
+    private (float Snow, float Mud) drawn = (-1, -1);
+
+    /// <summary>The look of the marks follows the ground: plain, dark and muddy, or ruts in the snow.</summary>
+    private float Ground()
+    {
+        float snow = Ruts ? 1 : 0,
+            mud = Mathf.Clamp((Mud - .15f) / .5f, 0, 1);
+        float lifetime =
+            snow > 0 ? RutLifetime
+            : mud > 0 ? Mathf.Lerp(Lifetime, MudLifetime, mud)
+            : Lifetime;
+        if (drawn != (snow, mud))
+        {
+            drawn = (snow, mud);
+            material.SetShaderParameter(SnowParameter, snow);
+            material.SetShaderParameter(MudParameter, mud);
+            material.SetShaderParameter(FadeStart, lifetime * .72f);
+            material.SetShaderParameter(FadeEnd, lifetime);
+        }
+        return lifetime;
+    }
+
     internal void Update(float dt, Vehicle car, Terrain terrain, Roads roads)
     {
         time += dt;
         material.SetShaderParameter(TrackTime, time);
-        // A trail of flowers, hearts or stars from the garage takes the place of the tyre marks.
+        float lifetime = Ground();
+        // A trail of flowers, hearts or stars from the garage takes the place of the tyre marks, but not in deep snow,
+        // where the wheels cut ruts.
         stamps ??= AddStamps();
-        string trail = car.Appearance.CurrentTrailId;
+        string trail = Ruts ? CarTrail.Plain.Id : car.Appearance.CurrentTrailId;
         stamps.Update(dt, car, terrain, roads, trail);
         if (trail != CarTrail.Plain.Id)
         {
@@ -120,7 +160,7 @@ public partial class WheelTracks : MeshInstance3D
             }
             return;
         }
-        while (segments.Count > 0 && time - segments.Peek().Born > Lifetime)
+        while (segments.Count > 0 && time - segments.Peek().Born > lifetime)
             segments.Dequeue();
 
         // Actual displacement prevents marks when the accelerator is held against a wall.
@@ -128,7 +168,7 @@ public partial class WheelTracks : MeshInstance3D
             Break();
         else
         {
-            var side = car.GlobalBasis.X * (car.Appearance.BigWheels ? .15f : .13f);
+            var side = car.GlobalBasis.X * (car.Appearance.BigWheels ? .15f : .13f) * (Ruts ? 1.5f : 1);
             var (rearX, rearZ) = car.Appearance.RearWheel;
             var left = car.ToGlobal(new Vector3(-rearX, 0, rearZ));
             var right = car.ToGlobal(new Vector3(rearX, 0, rearZ));

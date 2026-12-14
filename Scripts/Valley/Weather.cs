@@ -1,4 +1,6 @@
+using System;
 using Godot;
+using MathRacer.Buildings;
 using MathRacer.Graphics;
 using MathRacer.Settlement;
 using MathRacer.Vehicles;
@@ -60,6 +62,35 @@ public partial class Weather : Node3D
         nextBolt,
         flash;
     private float clock;
+
+    /// <summary>How deep the snow lies (0 to 1), how muddy the ground is (0 to 1) and whether what falls is snow (0 or 1).</summary>
+    private float snow,
+        mud,
+        snowMode;
+
+    /// <summary>The weather was asked for as rain, which falls as rain even in the winter (a lesson of the dormouse).</summary>
+    private bool liquid;
+
+    /// <summary>The season of the valley and how the seasons turn; a new season comes with each morning.</summary>
+    internal Year Year { get; } = new();
+
+    /// <summary>Raised when a morning brings the next season.</summary>
+    internal event Action<ValleySeason>? SeasonTurned;
+
+    /// <summary>How deep the snow lies over the valley, 0 to 1: it lies down in the winter and melts in the spring.</summary>
+    internal float Snow => snow;
+
+    /// <summary>How muddy the ground is, 0 to 1: wet ground after rain, most of all in the autumn and in the thaw.</summary>
+    internal float Mud => mud;
+
+    /// <summary>How hard it rains or snows now, 0 to 1.</summary>
+    internal float Precipitation => rainfall;
+
+    /// <summary>What falls from the sky is snow: rain and storms of the winter are snowfall and blizzards.</summary>
+    internal bool Snowing => snowMode > .5f;
+
+    /// <summary>How wet the ground is, 0 to 1; the puddles and the wet roads follow it.</summary>
+    internal float Wetness => wetness;
 
     /// <summary>The sky's weather: clear, rain, wind or a storm. The time of day goes on beside it.</summary>
     internal WeatherKind Current { get; private set; }
@@ -129,6 +160,70 @@ public partial class Weather : Node3D
         Begin(WeatherKind.Clear);
         RenderingServer.GlobalShaderParameterSet("weather_wind", Vector2.Zero);
         RenderingServer.GlobalShaderParameterSet("road_wetness", 0f);
+        RenderingServer.GlobalShaderParameterSet(SnowUniform, 0f);
+        RenderingServer.GlobalShaderParameterSet(MudUniform, 0f);
+    }
+
+    private const string SnowUniform = "valley_snow";
+    private const string MudUniform = "valley_mud";
+
+    /// <summary>
+    /// Turns the valley to <paramref name="season"/> (the witch's or the dormouse's choice, a loaded game): the season's
+    /// own weather begins, and the snow lies down or melts over the next minute; with <paramref name="instant"/> the
+    /// ground is at once as the season leaves it, and the sky stays as it is.
+    /// </summary>
+    internal void SetSeason(ValleySeason season, bool instant = false)
+    {
+        Year.Set(season);
+        if (!instant)
+        {
+            Begin(Year.Welcome(Year.Season));
+            return;
+        }
+        FallsAsSnow();
+        snow = Year.Snows(Year.Season) ? 1 : 0;
+        wetness = Year.Damp(Year.Season);
+        mud = wetness * Year.Mud(Year.Season);
+        RenderingServer.GlobalShaderParameterSet("road_wetness", wetness);
+        RenderingServer.GlobalShaderParameterSet(SnowUniform, snow);
+        RenderingServer.GlobalShaderParameterSet(MudUniform, mud);
+    }
+
+    public override void _ExitTree()
+    {
+        // The valley of the next game, or of the title, starts with no snow and no mud.
+        RenderingServer.GlobalShaderParameterSet(SnowUniform, 0f);
+        RenderingServer.GlobalShaderParameterSet(MudUniform, 0f);
+    }
+
+    /// <summary>Whether what falls is snow now, 1 or 0, told to the drops at once when it changes.</summary>
+    private float FallsAsSnow()
+    {
+        float snowing = Year.Snows(Year.Season) && !liquid ? 1 : 0;
+        if (snowing != snowMode)
+            rainMaterial.SetShaderParameter("snow", snowMode = snowing);
+        return snowing;
+    }
+
+    /// <summary>The morning brings the next season and its own weather.</summary>
+    private void TurnSeason()
+    {
+        Begin(Year.Welcome(Year.Turn()));
+        SeasonTurned?.Invoke(Year.Season);
+    }
+
+    /// <summary>
+    /// Keeps the snow and the mud as a test wants them, for the checks and the screenshots: the weather moves them on
+    /// from there.
+    /// </summary>
+    internal void SetGround(float snowCover, float mudCover, float wet)
+    {
+        snow = Mathf.Clamp(snowCover, 0, 1);
+        mud = Mathf.Clamp(mudCover, 0, 1);
+        wetness = Mathf.Clamp(wet, 0, 1);
+        RenderingServer.GlobalShaderParameterSet("road_wetness", wetness);
+        RenderingServer.GlobalShaderParameterSet(SnowUniform, snow);
+        RenderingServer.GlobalShaderParameterSet(MudUniform, mud);
     }
 
     /// <summary>
@@ -136,15 +231,18 @@ public partial class Weather : Node3D
     /// clear the sky. The sky changes over several seconds, or at once with <paramref name="instant"/> (a screenshot
     /// should not wait for it).
     /// </summary>
-    internal void Begin(WeatherKind kind, bool instant = false)
+    internal void Begin(WeatherKind kind, bool instant = false, bool rain = false)
     {
+        liquid = rain;
+        FallsAsSnow();
         if (kind is WeatherKind.Evening or WeatherKind.Night)
         {
             clock = StartOf(kind == WeatherKind.Evening ? DayTime.Evening : DayTime.Night);
             kind = WeatherKind.Clear;
         }
         Current = kind;
-        remaining = kind == WeatherKind.Clear ? random.RandfRange(240, 420) : random.RandfRange(35, 60);
+        var (shortest, longest) = Year.Spell(Year.Season, kind == WeatherKind.Clear);
+        remaining = random.RandfRange(shortest, longest);
         nextBolt = random.RandfRange(4, 7);
         flash = 0;
         bolt.Hide();
@@ -171,18 +269,13 @@ public partial class Weather : Node3D
 
     internal void Tick(float dt)
     {
+        bool morning = clock + dt >= DayLength;
         clock = Mathf.PosMod(clock + dt, DayLength);
         remaining -= dt;
-        if (remaining <= 0)
-        {
-            float roll = random.Randf();
-            Begin(
-                Current != WeatherKind.Clear ? WeatherKind.Clear
-                : roll < .15f ? WeatherKind.Storm
-                : roll < .60f ? WeatherKind.Rain
-                : WeatherKind.Wind
-            );
-        }
+        if (morning)
+            TurnSeason();
+        else if (remaining <= 0)
+            Begin(Current != WeatherKind.Clear ? WeatherKind.Clear : Year.Roll(Year.Season, random.Randf()));
 
         float windTarget = Current switch
         {
@@ -208,7 +301,26 @@ public partial class Weather : Node3D
         nightfall = Mathf.MoveToward(nightfall, NightTarget, dt * .12f);
         wind = Mathf.MoveToward(wind, windTarget, dt * .45f);
         rainfall = Mathf.MoveToward(rainfall, rainTarget, dt * .35f);
-        wetness = Mathf.MoveToward(wetness, rainTarget > 0 ? 1 : 0, dt * (rainTarget > 0 ? .075f : .028f));
+        // In the winter what falls is snow, which lies down and leaves the ground dry and frozen; otherwise the snow
+        // melts away, the rain wets the ground and the autumn stays damp between its rains.
+        var season = Year.Season;
+        float snowing = FallsAsSnow();
+        bool raining = rainTarget > 0 && snowing == 0;
+        float previousSnow = snow,
+            previousMud = mud;
+        snow = Mathf.MoveToward(snow, Year.Snows(season) ? 1 : 0, dt * Year.SnowRate(season, rainfall));
+        float dryTarget =
+            snowing > 0 ? 0
+            : snow > .05f ? Mathf.Max(Year.Damp(season), .6f)
+            : Year.Damp(season);
+        wetness = Mathf.MoveToward(wetness, raining ? 1 : dryTarget, dt * (raining ? .075f : Year.Drying(season)));
+        // Wet earth is mud, and so is the ground where the snow melts.
+        float mudTarget = Mathf.Max(wetness * Year.Mud(season), snowing > 0 ? 0 : Mathf.Min(snow, 1) * .6f);
+        mud = Mathf.MoveToward(mud, mudTarget, dt * .1f);
+        if (snow != previousSnow)
+            RenderingServer.GlobalShaderParameterSet(SnowUniform, snow);
+        if (mud != previousMud)
+            RenderingServer.GlobalShaderParameterSet(MudUniform, mud);
 
         rain.Visible = rainfall > .001f;
         if (rain.Visible)
@@ -224,10 +336,11 @@ public partial class Weather : Node3D
             RenderingServer.GlobalShaderParameterSet("weather_wind", windDirection * wind);
         if (wetness != previousWetness)
             RenderingServer.GlobalShaderParameterSet("road_wetness", wetness);
-        puddles.Tick(dt, car, secondCar, wetness, rainfall);
+        puddles.Tick(dt, car, secondCar, wetness, raining ? rainfall : 0);
 
         flash = Mathf.MoveToward(flash, 0, dt * 4);
-        if (Current == WeatherKind.Storm && (nextBolt -= dt) <= 0)
+        // A storm of the winter is a blizzard, with no lightning.
+        if (Current == WeatherKind.Storm && snowing == 0 && (nextBolt -= dt) <= 0)
         {
             Strike();
             nextBolt = random.RandfRange(9, 16);
@@ -251,7 +364,14 @@ public partial class Weather : Node3D
             WeatherKind.Rain => .62f,
             WeatherKind.Storm => 1,
             WeatherKind.Wind => .18f,
-            _ => EveningTarget * .22f,
+            // The autumn sky is grey even between its rains, and the winter one pale.
+            _ => EveningTarget * .22f
+                + Year.Season switch
+                {
+                    ValleySeason.Autumn => .16f,
+                    ValleySeason.Winter => .1f,
+                    _ => 0,
+                },
         };
 
     /// <summary>How dark it is, from 0 by day to 1 at night: the car's lights and the fireflies follow it.</summary>

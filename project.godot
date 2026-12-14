@@ -39,3 +39,11 @@ valley_season={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+valley_snow={
+"type": "float",
+"value": 0.0
+}
+valley_mud={
+"type": "float",
+"value": 0.0
+}

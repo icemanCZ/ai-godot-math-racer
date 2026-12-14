@@ -247,8 +247,11 @@ public partial class Vegetation : Node3D
     /// </summary>
     private Dictionary<string, Mesh>? batchMeshes;
     private Dictionary<string, Mesh>? farBatchMeshes;
-    private readonly Dictionary<(string Color, bool Tree, bool Leaves), ShaderMaterial> foliageMaterials = new();
-    private readonly Dictionary<bool, ShaderMaterial> foliageOutlines = new();
+    private readonly Dictionary<(string, bool, bool, bool, int), ShaderMaterial> foliageMaterials = new();
+    private readonly Dictionary<(bool Tree, bool Seasonal), ShaderMaterial> foliageOutlines = new();
+
+    /// <summary>The flowers, berries, toadstools, ferns and other small plants, which a deep snow covers.</summary>
+    internal Blooms Blooms { get; } = new();
 
     /// <summary>Draws the parts placed since the last call, each batch as a near and (for most) a far MultiMesh.</summary>
     private void BuildBatches()
@@ -302,13 +305,14 @@ public partial class Vegetation : Node3D
         };
         var foliageShader = GD.Load<Shader>("res://Shaders/Foliage.gdshader");
         // Trees and bushes get a soft outline that sways with them; small leaves, bark marks and pads do not.
-        ShaderMaterial Outline(bool tree)
+        ShaderMaterial Outline(bool tree, bool seasonal)
         {
-            if (!foliageOutlines.TryGetValue(tree, out var outline))
+            if (!foliageOutlines.TryGetValue((tree, seasonal), out var outline))
             {
                 outline = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/FoliageOutline.gdshader") };
                 outline.SetShaderParameter("tree_motion", tree);
-                foliageOutlines[tree] = outline;
+                outline.SetShaderParameter("seasonal", seasonal);
+                foliageOutlines[(tree, seasonal)] = outline;
             }
             return outline;
         }
@@ -329,15 +333,19 @@ public partial class Vegetation : Node3D
                 Trampling.Bind(trampled, mm);
             Material material = Art.Mat(pair.Key.Color);
             bool leaves = pair.Key.Shape is "canopy" or "sprig" or "cone";
+            bool conifer = pair.Key.Shape == "cone" || TreeSeasons.Needles(pair.Key.Color);
+            int seasonal = TreeSeasons.Part(pair.Key.Shape, pair.Key.Color, pair.Key.Tree, conifer);
             if (pair.Key.Tree || leaves)
             {
-                var materialKey = (pair.Key.Color, pair.Key.Tree, leaves);
+                var materialKey = (pair.Key.Color, pair.Key.Tree, leaves, conifer, seasonal);
                 if (!foliageMaterials.TryGetValue(materialKey, out var foliage))
                 {
                     foliage = new ShaderMaterial { Shader = foliageShader };
                     foliage.SetShaderParameter("leaf_color", new Color(pair.Key.Color).SrgbToLinear());
                     foliage.SetShaderParameter("tree_motion", pair.Key.Tree);
                     foliage.SetShaderParameter("painted_leaves", leaves);
+                    foliage.SetShaderParameter("conifer", conifer);
+                    foliage.SetShaderParameter("seasonal", seasonal);
                     foliageMaterials[materialKey] = foliage;
                 }
                 material = foliage;
@@ -352,7 +360,7 @@ public partial class Vegetation : Node3D
             {
                 Multimesh = mm,
                 MaterialOverride = material,
-                MaterialOverlay = (pair.Key.Tree || leaves) && !small ? Outline(pair.Key.Tree) : null,
+                MaterialOverlay = (pair.Key.Tree || leaves) && !small ? Outline(pair.Key.Tree, seasonal > 0) : null,
                 // Small leaves and bark marks only matter near the camera.
                 VisibilityRangeEnd =
                     small ? 85
@@ -367,6 +375,8 @@ public partial class Vegetation : Node3D
             parent.AddChild(near);
             if (outlandPass)
                 outlandNear.Add(near);
+            if (tiny || (!pair.Key.Tree && pair.Key.Shape is "detail" or "sprig"))
+                Blooms.Add(near);
             if (small || tiny)
                 continue;
             // The same plants once more for the far blocks: simpler shapes and no outline, which has thinned out to

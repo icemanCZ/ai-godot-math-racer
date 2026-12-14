@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://Shaders/RoadDirt.gdshaderinc"
+#include "res://Shaders/Season.gdshaderinc"
 
 // A field path: two bare wheel ruts with a grassy hump between them and grassy verges.
 // COLOR.g is 1 on loading yards, which are trodden bare all over. COLOR.b rises to 1 in the rounded mouth where the
@@ -49,7 +50,7 @@ void fragment() {
     float mouth = COLOR.b;
     rut = max(max(rut, COLOR.g), smoothstep(0.2, 0.6, mouth));
     float tufts = noise(p * 5.5);
-    vec3 grass = grass_color.rgb * (0.85 + patches * 0.2 + (tufts - 0.5) * 0.25 * detail);
+    vec3 grass = season_tint(grass_color.rgb, 0.8, 0.25) * (0.85 + patches * 0.2 + (tufts - 0.5) * 0.25 * detail);
     // Grass reaches into the ruts in small tufts.
     float bare = smoothstep(0.15, 0.6, rut - (tufts - 0.5) * 0.5);
     vec3 color = mix(grass, dirt, bare);
@@ -66,7 +67,8 @@ void fragment() {
     if (rim > tufts_edge * 0.95 + 0.04) {
         discard;
     }
-    ALBEDO = color * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
+    color = muddied(color, p, bare) * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
+    ALBEDO = snowed(color, p, snow_cover(p, 1.0) * (1.0 - bare * 0.3));
     ROUGHNESS = mix(0.98, 0.7, road_wetness);
     SPECULAR = 0.1;
 }

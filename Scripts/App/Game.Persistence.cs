@@ -277,7 +277,7 @@ public partial class Game
                 Carrying = Hunt.CarryingName,
                 Hut = world.Pen?.Stage ?? 0,
             },
-            Day = new DaySave { Clock = Weather.Clock },
+            Day = new DaySave { Clock = Weather.Clock, Season = (int)Weather.Year.Season },
             Decorations = new DecorationsSave { Owned = world.Village.OwnedDecorationIds },
             Lamps = new LampsSave
             {
@@ -416,7 +416,7 @@ public partial class Game
         RestoreShapes(data.Shapes);
         RestoreMarket(data.Market);
         RestoreDance(data.Dance);
-        RestoreSeasons(data.Seasons);
+        RestoreSeasons(data.Seasons, data.Day.Season);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.

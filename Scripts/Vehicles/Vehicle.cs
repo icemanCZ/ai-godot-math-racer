@@ -108,8 +108,16 @@ public partial class Vehicle : CharacterBody3D
         AddChild(model);
         // Shared axles preserve wheel rotation when swapping coachwork.
         VehicleModel.BuildDisplay(model, Appearance, wheels);
+        Mud.Attach(model);
         Reset();
     }
+
+    /// <summary>How muddy the car is, and the mud on its coachwork.</summary>
+    internal CarMud Mud { get; } = new();
+
+    /// <summary>The wheels are in water, in the ford or at the edge of the sea, which washes the mud off.</summary>
+    internal bool Wading =>
+        ford is { Passable: true } crossing && crossing.Contains(Position.X, Position.Z) || WaterAhead(Position) > 0;
 
     public void Reset()
     {

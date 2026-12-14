@@ -41,6 +41,7 @@ internal static class SeasonsCaptures
             "seasons-valley-autumn" => (int)ValleySeason.Autumn,
             _ => 0,
         };
+        data.Day.Season = data.Seasons.Valley;
         game.RestoreProgress(data);
         void Frames(int count)
         {
