@@ -187,14 +187,14 @@ public partial class Wildlife : Node3D
     private float outlineCheck;
 
     /// <summary>
-    /// Outlines the animals near the car and takes the outline off those that are left behind: there are hundreds of
-    /// them, and the outline is drawn as a second pass of every part.
+    /// Outlines the animals near either car and takes the outline off those that are left behind: there are hundreds
+    /// of them, and the outline is drawn as a second pass of every part.
     /// </summary>
-    private void UpdateOutlines(Vector3 carPosition)
+    private void UpdateOutlines()
     {
         foreach (var animal in animals)
         {
-            bool near = Flat(animal.Position - carPosition).Length() < OutlineDistance;
+            bool near = Flat(animal.Position - Nearest(animal.Position).Position).Length() < OutlineDistance;
             if (near == outlined.Contains(animal))
                 continue;
             if (near)
@@ -221,23 +221,40 @@ public partial class Wildlife : Node3D
 
     private static readonly float[] ProbeAngles = [0f, .55f, -.55f, 1.1f, -1.1f, 1.65f, -1.65f, Mathf.Pi];
 
-    /// <summary>How long each sleeping animal need not be looked at, as the car cannot reach it sooner.</summary>
+    /// <summary>How long each sleeping animal need not be looked at, as no car can reach it sooner.</summary>
     private float[] asleep = [];
     private bool[] shown = [];
     private Vector3? lastCarPosition;
+    private Vector3? lastSecondPosition;
+
+    /// <summary>
+    /// The second car of the game for two, or null: the animals near it wake, show and run from it as from the first.
+    /// </summary>
+    internal Vehicle? SecondCar { get; set; }
+
+    /// <summary>The car nearer to <paramref name="point"/>, the one an animal there watches.</summary>
+    private Vehicle Nearest(Vector3 point)
+    {
+        if (SecondCar is not { } second)
+            return car;
+        float toSecond = Flat(second.Position - point).LengthSquared();
+        return toSecond < Flat(car.Position - point).LengthSquared() ? second : car;
+    }
+
+    /// <summary>Whether a car moved farther in a tick than any car can drive.</summary>
+    private static bool Jumped(Vector3? position, Vector3? last, float dt) =>
+        position is { } now && last is { } before && Flat(now - before).Length() > FastestApproach * dt;
 
     public override void _PhysicsProcess(double delta)
     {
-        if (!car.Active)
+        if (!car.Active && SecondCar is not { Active: true })
             return;
         float dt = (float)delta;
-        var carPosition = car.Position;
-        var carVelocity = car.Velocity;
         outlineCheck -= dt;
         if (outlineCheck <= 0)
         {
             outlineCheck = .5f;
-            UpdateOutlines(carPosition);
+            UpdateOutlines();
         }
         if (asleep.Length != animals.Count)
         {
@@ -246,9 +263,13 @@ public partial class Wildlife : Node3D
             for (int i = 0; i < animals.Count; i++)
                 shown[i] = animals[i].Visible;
         }
-        if (lastCarPosition is { } last && Flat(carPosition - last).Length() > FastestApproach * dt)
+        var secondPosition = SecondCar?.Position;
+        // A second car that has just come wakes every animal to be looked at again, as a car that jumped does.
+        bool secondCame = secondPosition != null && lastSecondPosition == null;
+        if (secondCame || Jumped(car.Position, lastCarPosition, dt) || Jumped(secondPosition, lastSecondPosition, dt))
             Array.Clear(asleep);
-        lastCarPosition = carPosition;
+        lastCarPosition = car.Position;
+        lastSecondPosition = secondPosition;
         ReadFriends();
         for (int i = 0; i < animals.Count; i++)
         {
@@ -258,7 +279,8 @@ public partial class Wildlife : Node3D
                 continue;
             }
             var animal = animals[i];
-            float distance = Flat(animal.Position - carPosition).Length();
+            var threat = Nearest(animal.Position);
+            float distance = Flat(animal.Position - threat.Position).Length();
             // Sleep distant fauna, and hide it: its parts are not drawn beyond 140 m anyway, and there are some twenty
             // thousand of them for the renderer to look through every frame. A sleeping animal does not move, so it is
             // not looked at again until the car could have come near.
@@ -280,7 +302,7 @@ public partial class Wildlife : Node3D
                 asleep[i] = (distance - WakeDistance) / FastestApproach;
                 continue;
             }
-            Move(animal, dt, carPosition, carVelocity);
+            Move(animal, dt, threat.Position, threat.Velocity);
         }
     }
 

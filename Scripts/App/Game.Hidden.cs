@@ -1,6 +1,7 @@
 using Godot;
 using MathRacer.Foundation;
 using MathRacer.Valley;
+using MathRacer.Vehicles;
 
 namespace MathRacer.App;
 
@@ -14,7 +15,21 @@ public partial class Game
     private void TickHidden(float delta)
     {
         bool running = State is not (GameState.Paused or GameState.Title);
-        world.Hidden.Animate(delta, running, vehicle.Position);
+        world.Hidden.Animate(delta, running, vehicle.Position, OtherCar?.Position);
+    }
+
+    /// <summary>
+    /// The other car of the game for two finds the friend beside it with its own talk key, without taking the lead,
+    /// even while the leading car is on a task; returns whether one was found.
+    /// </summary>
+    private bool CollectHiddenBy(Vehicle car)
+    {
+        if (State != GameState.Exploring || CelebrationShowing || world.Hidden.Nearby(car.Position) is not { } friend)
+            return false;
+        friend.MarkFound(true);
+        FoundHidden(friend);
+        SaveProgress();
+        return true;
     }
 
     /// <summary>The friend still hiding close enough to the car to be found by pressing E or the space bar.</summary>

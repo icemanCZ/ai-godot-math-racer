@@ -264,7 +264,7 @@ public partial class World
         Ants = ants;
         var pet = new CollectorPet(WorldPetCatalog.Ant, ants, () => meadow.Stamps, DuoPlans.Lessons, worldPets.Count);
         var seat = site.Local(DuoPlans.PetSpot);
-        pet.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        pet.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(pet);
         AddWorldPet(pet);
     }

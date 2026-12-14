@@ -116,6 +116,42 @@ public partial class Terrain
 
     private float OutlandAt(int x, int z) => outland![Math.Clamp(x, 0, OutlandCells), Math.Clamp(z, 0, OutlandCells)];
 
+    /// <summary>
+    /// Where a yard is painted on the ground (a floor, a street, a plaza), or null; set by the world once its places
+    /// are planned, before the far land is built.
+    /// </summary>
+    internal Func<Vector3, bool>? Paved { get; set; }
+
+    /// <summary>
+    /// The height of a point of the far land, which lies <see cref="FarSink"/> under the fine ground. A coarse triangle
+    /// spans a dip of the fine ground as a chord, which can stand higher than that; on grass nobody sees it, but it
+    /// showed as green wedges through the paint of a yard. Near a paved yard a point keeps under the lowest fine point
+    /// within a far cell of it, so no coarse triangle there rises over the fine ground.
+    /// </summary>
+    private float FarHeight(int x, int z)
+    {
+        float height = OutlandAt(x, z);
+        if (Paved is { } paved && NearPaved(x, z, paved))
+            for (int dz = -FarStride; dz <= FarStride; dz++)
+            for (int dx = -FarStride; dx <= FarStride; dx++)
+                height = Math.Min(height, OutlandAt(x + dx, z + dz));
+        return height - FarSink;
+    }
+
+    /// <summary>Whether a paved yard lies within a far cell of the point of the outland grid.</summary>
+    private static bool NearPaved(int x, int z, Func<Vector3, bool> paved)
+    {
+        for (int dz = -1; dz <= 1; dz++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            float px = (x + dx * FarStride) * Step - WorldTuning.OutlandRadius,
+                pz = (z + dz * FarStride) * Step - WorldTuning.OutlandRadius;
+            if (paved(new Vector3(px, 0, pz)))
+                return true;
+        }
+        return false;
+    }
+
     private void ComputeOutland()
     {
         var grid = new float[OutlandCells + 1, OutlandCells + 1];
@@ -202,7 +238,7 @@ public partial class Terrain
                 startZ,
                 endX,
                 endZ,
-                (x, z) => OutlandAt(x * FarStride, z * FarStride) - FarSink,
+                (x, z) => FarHeight(x * FarStride, z * FarStride),
                 (x, z) => !InCore(x * FarStride, z * FarStride),
                 true
             );

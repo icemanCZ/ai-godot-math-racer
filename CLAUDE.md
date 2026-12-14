@@ -63,6 +63,8 @@ gets a check where it can. What holds the rules today:
 - Git runs `.githooks/pre-commit` (build, then `repo`, `contract` and `unit`) before a commit; there is no hook
   before a push, because the whole run (`./build.ps1 -Test`) is made before a task is finished. `build.ps1` sets
   `core.hooksPath` to `.githooks` in a clone that has none. A failing hook is mended, never skipped with `--no-verify`.
+  The hook runs `repo-checks` without CSharpier (`--no-format`), which Windows blocks on the author's machine; there
+  the C# code is formatted by hand to CSharpier's rules (`docs/LESSONS.md`).
 
 ## Saved games must never break
 

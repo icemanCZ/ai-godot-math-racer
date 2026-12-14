@@ -25,6 +25,15 @@ public partial class Game
         {
             var velocity = vehicle.Velocity;
             trampling.Touch(vehicle.Position, -vehicle.Transform.Basis.Z, CarFootprint.X, CarFootprint.Y, velocity);
+            // The other car of the game for two treads them down as well.
+            if (OtherCar is { } other)
+                trampling.Touch(
+                    other.Position,
+                    -other.Transform.Basis.Z,
+                    CarFootprint.X,
+                    CarFootprint.Y,
+                    other.Velocity
+                );
             if (trailer.Attached)
                 trampling.Touch(
                     trailer.Position,

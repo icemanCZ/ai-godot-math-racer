@@ -524,6 +524,8 @@ public partial class Game
     public override void _ExitTree()
     {
         SaveProgress();
+        // The eye of a divided screen belongs to this game; another game loaded in the same window starts whole.
+        Viewpoints.Other = null;
         // Collects the garbage while the engine still stands: a collection that comes later, while Godot tears its
         // objects down, crashed the game at quit (-1073741795, -1073741819) once the valley had enough of them
         // (docs/LESSONS.md, A crash at quit after the check passed).

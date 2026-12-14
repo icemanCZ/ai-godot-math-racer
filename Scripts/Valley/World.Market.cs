@@ -213,7 +213,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(MarketPlans.PupSpot);
-        pup.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        pup.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(pup);
         AddWorldPet(pup);
     }

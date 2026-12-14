@@ -307,7 +307,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(RecyclingPlans.RecyclerSpot + new Vector2(1.6f, .8f));
-        cub.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        cub.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(cub);
         AddWorldPet(cub);
     }

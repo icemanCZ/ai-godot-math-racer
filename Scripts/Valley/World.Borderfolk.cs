@@ -73,7 +73,7 @@ public partial class World
         PlanDragon();
         // The balloon station stands on high ground beside a road far from the village, cleared in the same way.
         PlanBalloon();
-        Plants.OutlandCleared = InBorderfolkZone;
+        Plants.OutlandCleared = PlantCleared;
         GD.Print(
             $"BORDERFOLK homes={BorderHomes.Count(h => h != null)} lighthouse={LighthousePlace != null} quarry={QuarryPlace != null}"
         );
@@ -247,6 +247,57 @@ public partial class World
         AddChild(gull);
         AddWorldPet(gull);
     }
+
+    /// <summary>How far over the ground a small animal stands in a yard: on its painted floor, not in it.</summary>
+    private const float YardPaint = .1f;
+
+    /// <summary>
+    /// The height a pet or another small animal stands at where the ground is <paramref name="ground"/> high: on the
+    /// top of the deck of the football pitch or the garden maze, and a little over the paint of a yard.
+    /// </summary>
+    internal float StandOn(float x, float z, float ground)
+    {
+        float top = DeckTop(x, z) is { } deck ? Mathf.Max(ground, deck) : ground;
+        return InPavedYard(new Vector3(x, top, z)) ? top + YardPaint : top;
+    }
+
+    /// <summary>Where a pet waiting at its home in a yard stands, as <see cref="StandOn"/> says.</summary>
+    internal Vector3 StandAt(float x, float z) => new(x, StandOn(x, z, Ground.Height(x, z)), z);
+
+    /// <summary>How far round a yard no plant beyond the old valley is built, so that no crown hangs over it.</summary>
+    private const float YardCanopy = 4.5f;
+
+    /// <summary>
+    /// Whether a plant of the land beyond the old valley is left out: inside a cleared zone, or so near a yard that its
+    /// crown would hang over the fence; the zones themselves stay as they were, so that no later site moves.
+    /// </summary>
+    private bool PlantCleared(Vector3 p)
+    {
+        if (InBorderfolkZone(p))
+            return true;
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.Pi / 4;
+            if (InPavedYard(p + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * YardCanopy))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The yards that lie painted on the ground or on a deck over it: the traffic park, the collection yard, the clock
+    /// plaza, the rescue station, the shape yard, the ants' meadow, the football pitch, the garden maze and the market.
+    /// </summary>
+    internal bool InPavedYard(Vector3 p) =>
+        InTrafficParkZone(p)
+        || InRecyclingZone(p)
+        || InClockZone(p)
+        || InRescueZone(p)
+        || InShapeYardZone(p)
+        || InDuoZone(p)
+        || InFootballZone(p)
+        || InMazeZone(p)
+        || InMarketZone(p);
 
     /// <summary>
     /// Whether a point lies on a homestead and the turning space before it, on the lighthouse's ground, on the coast

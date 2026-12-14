@@ -1,7 +1,9 @@
 #!/bin/sh
 # Before a commit: build, import and run the quick suites (repo, contract, unit), about two minutes in all.
 # repo-checks reads the index, so it refuses a commit that changes a file of Tests/Saves or Tests/Worlds.
+# CSharpier is left out (--no-format): Smart App Control blocks it on the author's machine, and the code is formatted
+# by hand there; the whole run (./build.ps1 -Test) still asks it wherever it can run (docs/LESSONS.md).
 # build.ps1 turns these hooks on (git config core.hooksPath .githooks); docs/LESSONS.md says why they exist.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-echo "pre-commit: ./test.ps1 -Build -Suite repo, contract, unit"
-exec powershell -NoProfile -ExecutionPolicy Bypass -Command "./test.ps1 -Build -Suite repo, contract, unit"
+echo "pre-commit: ./test.ps1 -Build -Suite repo, contract, unit -Argument '--no-format'"
+exec powershell -NoProfile -ExecutionPolicy Bypass -Command "./test.ps1 -Build -Suite repo, contract, unit -Argument '--no-format'"

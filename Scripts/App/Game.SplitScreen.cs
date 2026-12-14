@@ -117,6 +117,11 @@ public partial class Game
         camera.Snap();
         secondCamera = camera;
         world.Plants.BuildOutlandAround(position);
+        // The valley answers the second car as it does the first: the grass bends under it, the animals wake and run
+        // from it, and it has its own headlights, rain and fireflies.
+        world.Grass.SecondCar = car;
+        world.Wildlife.SecondCar = car;
+        Weather.FollowSecond(car, camera);
         ApplySplitControls();
         splitScreen.Open(firstCamera, camera);
         TickSplitScreen();
@@ -152,6 +157,10 @@ public partial class Game
         firstCar.Device = DriveDevice.Any;
         firstCamera.Current = true;
         world.Grass.SecondFocus = null;
+        world.Grass.SecondCar = null;
+        world.Wildlife.SecondCar = null;
+        Weather.FollowSecond(null, null);
+        Viewpoints.Other = null;
         ui.SplitScreen(null);
         UpdatePostGuides();
         if (save)
@@ -182,6 +191,7 @@ public partial class Game
         // The window's camera is the leading car's; the other car's view grows its own.
         var otherView = (secondLeads ? firstCamera : secondCamera).GlobalPosition;
         world.Grass.SecondFocus = otherView;
+        Viewpoints.Other = otherView;
         world.Plants.StreamOutland(otherView, second: true);
     }
 

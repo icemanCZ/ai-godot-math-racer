@@ -45,6 +45,9 @@ internal sealed partial class FireflyField : Node3D
     private OmniLight3D lanternLight = null!;
     private Node3D fireflies = null!;
     private Vehicle car = null!;
+
+    /// <summary>The other car of the game for two, which catches fireflies too; null on a whole screen.</summary>
+    internal Vehicle? Helper { get; set; }
     private float time;
     private float shown;
     private float flash;
@@ -203,10 +206,13 @@ internal sealed partial class FireflyField : Node3D
             return 0;
         }
         int caught = 0;
-        var carPosition = car.GlobalPosition;
         var lanternTop = lanternGlow.GlobalPosition;
-        foreach (var spark in sparks)
+        // In the game for two every other firefly flies about the other car, which catches them into the same lantern.
+        Vector3? help = Helper is { } other && IsInstanceValid(other) ? other.GlobalPosition : null;
+        for (int i = 0; i < sparks.Length; i++)
         {
+            var spark = sparks[i];
+            var carPosition = help is { } helper && i % 2 == 1 ? helper : car.GlobalPosition;
             if (!spark.Placed || FlatDistance(spark.Home, carPosition) > StrayDistance)
                 Spawn(spark, carPosition);
             if (!spark.Placed)

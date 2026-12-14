@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 
 namespace MathRacer.Valley;
@@ -168,7 +169,10 @@ public partial class WorldCoins : Node3D
     /// <summary>Shows the glint of a far coin at a steady size on screen; near the car the coin itself is seen.</summary>
     private static void Glint(Coin coin, Camera3D? camera, float pixelsPerMetre)
     {
-        float distance = camera == null ? 0 : camera.GlobalPosition.DistanceTo(coin.Glint.GlobalPosition);
+        float distance =
+            camera == null
+                ? 0
+                : Mathf.Sqrt(Viewpoints.DistanceSquared(camera.GlobalPosition, coin.Glint.GlobalPosition));
         float show =
             Mathf.SmoothStep(GlintNear, GlintFull, distance)
             * (1 - Mathf.SmoothStep(GlintFar * .8f, GlintFar, distance));

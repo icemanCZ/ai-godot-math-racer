@@ -42,6 +42,21 @@ public partial class Game
     /// Whether the leading car is on something of its own: a panel, a task, a trip, a lesson, a run or a ride. The lead
     /// stays with it until that ends. A new feature with a run of its own adds it here.
     /// </summary>
+    /// <summary>
+    /// Where the car nearer to a point is, measured over the ground: the leading car, or in the game for two the other
+    /// one, so that either child can find what is hidden or picked up there.
+    /// </summary>
+    private Vector3 NearerCar(Vector3 point)
+    {
+        var lead = vehicle.Position;
+        if (OtherCar is not { } other)
+            return lead;
+        var help = other.Position;
+        float toLead = new Vector2(lead.X - point.X, lead.Z - point.Z).LengthSquared();
+        float toHelp = new Vector2(help.X - point.X, help.Z - point.Z).LengthSquared();
+        return toHelp < toLead ? help : lead;
+    }
+
     private bool LeadBusy =>
         State != GameState.Exploring
         || CelebrationShowing
@@ -155,6 +170,8 @@ public partial class Game
     {
         if (OtherCar is not { } other || !DriveControls.IsPressed(e, other.Device, "talk"))
             return false;
+        if (CollectHiddenBy(other))
+            return true;
         if (LeadBusy)
         {
             ulong now = Time.GetTicksMsec();

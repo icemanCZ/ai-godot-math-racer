@@ -14,6 +14,7 @@ public partial class Puddles : Node3D
     private readonly ShaderMaterial water = new() { Shader = GD.Load<Shader>("res://Shaders/Puddle.gdshader") };
     private readonly CpuParticles3D[] spray = new CpuParticles3D[12];
     private readonly float[] wheelTimers = new float[16];
+    private readonly float[] secondWheelTimers = new float[16];
     private int nextSpray;
     private World world = null!;
 
@@ -120,19 +121,28 @@ public partial class Puddles : Node3D
         }
     }
 
-    internal void Tick(float dt, Vehicle car, float wetness, float rainfall)
+    internal void Tick(float dt, Vehicle car, Vehicle? second, float wetness, float rainfall)
     {
         Visible = wetness > .01f;
         if (!Visible)
             return;
         water.SetShaderParameter("wetness", wetness);
         water.SetShaderParameter("rain_amount", rainfall);
+        Splash(dt, car, wheelTimers, wetness);
+        // The second car of the game for two throws up the water as the first does.
+        if (second != null)
+            Splash(dt, second, secondWheelTimers, wetness);
+    }
+
+    /// <summary>The wheels of <paramref name="car"/> that run through a puddle throw up the water.</summary>
+    private void Splash(float dt, Vehicle car, float[] timers, float wetness)
+    {
         var motion = new Vector3(car.Velocity.X, 0, car.Velocity.Z);
         float speed = motion.Length();
-        for (int i = 0; i < System.Math.Min(car.Wheels.Count, wheelTimers.Length); i++)
+        for (int i = 0; i < System.Math.Min(car.Wheels.Count, timers.Length); i++)
         {
-            wheelTimers[i] -= dt;
-            if (wheelTimers[i] > 0 || speed < 1.6f || !car.IsOnFloor() || wetness < .16f)
+            timers[i] -= dt;
+            if (timers[i] > 0 || speed < 1.6f || !car.IsOnFloor() || wetness < .16f)
                 continue;
             var wheel = car.Wheels[i];
             // The tyres of a car that has put on a toy's wheels, and the propeller, throw no spray.
@@ -153,7 +163,7 @@ public partial class Puddles : Node3D
             emitter.InitialVelocityMax = 3f + speed * .15f;
             emitter.Restart();
             emitter.Emitting = true;
-            wheelTimers[i] = Mathf.Lerp(.24f, .14f, speed / Settings.MaxSpeed);
+            timers[i] = Mathf.Lerp(.24f, .14f, speed / Settings.MaxSpeed);
         }
     }
 

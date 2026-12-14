@@ -214,6 +214,29 @@ one, and the button takes it away again. Its place and its look (paint, model, t
 missing or broken one to the defaults, so it can never stop a save from loading. `split-screen-checks` covers it; the
 capture view is `split`.
 
+The second car is a car as the first is: the grass bends under it and keeps its trail (the shader's `car2_` uniforms,
+`Grass.SecondCar`), it tramples the outland plants, the wild animals notice and flee the nearer car
+(`Wildlife.SecondCar`), it has headlights, rain and fireflies of its own and splashes the puddles
+(`Weather.FollowSecond`), and what is drawn or animated by its distance from the eye (the characters' stillness, the
+dragon, the task markers, the glint of the coins, the glow of the lamps) asks the nearer of the two eyes
+(`Foundation/Viewpoints`, set by `Game.TickSplitScreen`). It helps with the tasks of the leading car without taking the
+lead: it picks up what an expedition collects (`Expedition.Helper`, loaded on the leading car's trailer), the treasure
+detector listens to the nearer car, its own talk key finds a hidden friend beside it even while the leading car is on a
+task, and it picks shells, follows tracking prints, spots the explorer's landmarks, catches fireflies (half of them fly
+about it) and finds lost sheep, which wait where they graze until the leading car comes (`SheepHerd.Spot`).
+
+### `GroundCover`, `GroundRun`, `GroundTilt` and `World.StandOn`: the yards on the ground
+
+The yards beyond the old valley that need a flat place (the traffic park, the collection yard, the clock plaza, the
+rescue station, the shape yard, the ants' meadow and the market) lie on the ground as it is. Their paint is cut along
+the triangles of the ground's grid (`GroundCover.Polygon`, `GroundCover.Rect`), so it follows the ground exactly and
+never dips under it; a fence or a long flower box is pieces pitched from post to post (`GroundRun.Boxes`), and a pad,
+a crate, a stall or a bed stands tilted to the slope under it (`GroundTilt.At`). The coarse far land, drawn under the
+near land, sinks under a yard to the lowest ground round it (`Terrain.Paved`, `World.InPavedYard`), and no plant whose
+crown would hang over a yard is built (`World.PlantCleared`, a margin round the zones that leaves the zones and so the
+searches of later places as they were). Pets and the golem stand on the deck of the football pitch and the garden maze
+and a little over the paint of a yard (`World.StandOn`). `YardGroundChecks`, run by `traffic-park-checks`, holds it.
+
 ### The leading car (`Game.Lead`)
 
 Either car of the game for two talks to the characters and leads tasks. `vehicle` in `Game` is the leading car, the

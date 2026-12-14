@@ -8,6 +8,11 @@ uniform float car_speed = 0.0;
 uniform float grass_time = 0.0;
 // x/z position, remaining recovery, ground height. Fixed storage, including on long drives.
 uniform vec4 trail[8];
+// The second car of the game for two and its trail; far away while the game is for one.
+uniform vec3 car2_position = vec3(1000000.0, 0.0, 1000000.0);
+uniform vec3 car2_forward = vec3(0.0, 0.0, -1.0);
+uniform float car2_speed = 0.0;
+uniform vec4 trail2[8];
 varying float tint;
 varying float tip_height;
 varying float meadow_tint;
@@ -15,6 +20,29 @@ varying float meadow_tint;
 // Darker and less yellow than the first meadow, which was bright enough to draw the eye from the road.
 uniform vec4 grass_low : source_color = vec4(0.30, 0.49, 0.21, 1.0);
 uniform vec4 grass_high : source_color = vec4(0.46, 0.58, 0.29, 1.0);
+
+// How hard the body of a car at `position` facing `heading` presses the tuft at `root`, and which way it pushes it.
+float body_contact(vec3 root, vec3 position, vec3 heading, out vec2 push) {
+    vec2 away = root.xz - position.xz;
+    vec2 forward = normalize(heading.xz);
+    vec2 side = vec2(-forward.y, forward.x);
+    float body_distance = length(vec2(dot(away, side) / 1.5, dot(away, forward) / 2.6));
+    float contact = (1.0 - smoothstep(0.55, 1.25, body_distance)) *
+        (1.0 - smoothstep(1.0, 2.8, abs(root.y - position.y)));
+    push = normalize(away + side * 0.01) * contact;
+    return contact;
+}
+
+// A mark of a car's trail keeps the tuft at `root` down while it recovers, if it presses harder than what came before.
+void press_wake(vec3 root, vec4 mark, inout float flatten, inout vec2 push) {
+    vec2 delta = root.xz - mark.xy;
+    float wake = (1.0 - smoothstep(0.5, 2.1, length(delta))) * mark.z *
+        (1.0 - smoothstep(1.0, 2.8, abs(root.y - mark.w)));
+    if (wake > flatten) {
+        flatten = wake;
+        push = normalize(delta + vec2(0.01, 0.0)) * wake;
+    }
+}
 
 void vertex() {
     vec3 root = MODEL_MATRIX[3].xyz;
@@ -27,25 +55,27 @@ void vertex() {
     vec2 wind = vec2(0.85, 0.53) * (0.08 + gust * 0.19 + wave * 0.09);
     wind += vec2(sin(TIME * 3.8 + root.z), cos(TIME * 3.1 + root.x)) * 0.025;
     wind += weather_wind * (0.31 + gust * 0.26 + wave * 0.13);
-    vec2 away = root.xz - car_position.xz;
-    vec2 forward = normalize(car_forward.xz);
-    vec2 side = vec2(-forward.y, forward.x);
-    float body_distance = length(vec2(dot(away, side) / 1.5, dot(away, forward) / 2.6));
-    float contact = (1.0 - smoothstep(0.55, 1.25, body_distance)) *
-        (1.0 - smoothstep(1.0, 2.8, abs(root.y - car_position.y)));
-    vec2 push = normalize(away + side * 0.01) * contact;
-    float flatten = contact;
+    // The grass under either car of the game for two bends: the one that presses a tuft harder wins.
+    vec2 push;
+    float flatten = body_contact(root, car_position, car_forward, push);
+    float speed = car_speed;
+    vec2 second_push;
+    float second = body_contact(root, car2_position, car2_forward, second_push);
+    if (second > flatten) {
+        flatten = second;
+        push = second_push;
+        speed = car2_speed;
+    }
     // Distant LODs keep wind but skip car/wake work outside the interaction area.
     if (distance(root.xz, car_position.xz) < 40.0) {
-    for (int i = 0; i < 8; i++) {
-        vec2 delta = root.xz - trail[i].xy;
-        float wake = (1.0 - smoothstep(0.5, 2.1, length(delta))) * trail[i].z *
-            (1.0 - smoothstep(1.0, 2.8, abs(root.y - trail[i].w)));
-        if (wake > flatten) {
-            flatten = wake;
-            push = normalize(delta + vec2(0.01, 0.0)) * wake;
+        for (int i = 0; i < 8; i++) {
+            press_wake(root, trail[i], flatten, push);
         }
     }
+    if (distance(root.xz, car2_position.xz) < 40.0) {
+        for (int i = 0; i < 8; i++) {
+            press_wake(root, trail2[i], flatten, push);
+        }
     }
     // Every tuft keeps its original shape. Extra density gradually sinks into the ground
     // per root over broad distance bands, instead of replacing entire 16 m tiles.
@@ -65,7 +95,7 @@ void vertex() {
         : vec2(0.0);
     float base = root.y + dot(VERTEX.xz - root.xz, slope);
     VERTEX.y = base + (VERTEX.y - base) * fade * (1.0 - flatten * 0.88);
-    VERTEX.xz += (wind * (1.0 - flatten) + push * (0.48 + min(car_speed, 20.0) * 0.008)) * weight * fade;
+    VERTEX.xz += (wind * (1.0 - flatten) + push * (0.48 + min(speed, 20.0) * 0.008)) * weight * fade;
 }
 
 void fragment() {

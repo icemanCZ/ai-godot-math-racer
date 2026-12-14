@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Valley;
 
 namespace MathRacer.Settlement;
@@ -218,11 +219,13 @@ public partial class LampField : Node3D
         if (!on && !changed)
             return;
         float energy = Mathf.Clamp((darkness - .25f) / .55f, 0, 1) * 1.8f;
+        // The lamps nearest to the car are lit, or to either car's half of the screen in the game for two.
+        float FromEyes(Vector3 lamp) => Mathf.Sqrt(Viewpoints.DistanceSquared(focus ?? Vector3.Zero, lamp));
         var near = on
             ? placed
                 .Concat(displays)
                 .Where(lamp => lamp.Light != null)
-                .Select(lamp => (lamp, d: lamp.Node.GlobalPosition.DistanceTo(focus ?? Vector3.Zero)))
+                .Select(lamp => (lamp, d: FromEyes(lamp.Node.GlobalPosition)))
                 .Where(pair => pair.d < LightRange)
                 .OrderBy(pair => pair.d)
                 .Take(LitLamps)

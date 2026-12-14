@@ -675,6 +675,7 @@ public partial class Game : Node3D
         nearby = NearestActor(vehicle);
         if (Delivery != null)
         {
+            Delivery.Helper = OtherCar;
             Delivery.Tick(delta);
             ui.DeliveryDirection(Delivery.Destination, vehicle);
             if (lastCollected != Delivery.Collected)

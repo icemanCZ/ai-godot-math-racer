@@ -27,8 +27,10 @@ public partial class Game
     internal bool TreasureDigAvailable =>
         treasure.Active && State == GameState.Exploring && TreasureDistance() <= TreasureHunt.DigRadius;
 
-    private float TreasureDistance() =>
-        new Vector2(vehicle.Position.X - treasureSpot.X, vehicle.Position.Z - treasureSpot.Z).Length();
+    private float TreasureDistance() => TreasureDistance(vehicle.Position);
+
+    private float TreasureDistance(Vector3 car) =>
+        new Vector2(car.X - treasureSpot.X, car.Z - treasureSpot.Z).Length();
 
     internal void OpenTreasurer(Character captain)
     {
@@ -118,14 +120,16 @@ public partial class Game
     private void TickTreasure(float delta)
     {
         bool running = State is not (GameState.Paused or GameState.Title);
-        world.Treasure.Tick(delta, vehicle.Position, running);
+        // In the game for two the detector listens for the nearer car, so that either child can find the spot.
+        var finder = NearerCar(treasureSpot);
+        world.Treasure.Tick(delta, finder, running);
         if (!treasure.Active || State != GameState.Exploring)
         {
             if (State != GameState.Paused)
                 ui.TreasureHud(false, "", 0, "", 0);
             return;
         }
-        float distance = TreasureDistance();
+        float distance = TreasureDistance(finder);
         var warmth = TreasureHunt.WarmthAt(distance);
         beepTimer -= delta;
         pulse = Mathf.Max(0, pulse - delta * 3);

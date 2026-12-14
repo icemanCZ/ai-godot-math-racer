@@ -109,6 +109,7 @@ public partial class Game
         }
         if (running && fireflyNoteTime > 0 && (fireflyNoteTime -= delta) <= 0)
             fireflyNote = "";
+        world.Sparks.Helper = OtherCar;
         int caught = world.Sparks.Tick(delta, fireflies.Active, fireflies.Lantern, exploring);
         for (int i = 0; i < caught; i++)
             CatchFirefly();

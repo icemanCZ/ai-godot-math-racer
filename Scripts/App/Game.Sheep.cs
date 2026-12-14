@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MathRacer.Buildings;
@@ -187,6 +188,18 @@ public partial class Game
                 Speak(message);
                 UpdatePostGuides();
                 SaveProgress();
+            }
+            // The other car of the game for two finds lost sheep too; they wait for the leading car where they graze.
+            var spotted = OtherCar is { } helper ? herd.Spot(helper.Position) : new List<int>();
+            if (spotted.Count > 0)
+            {
+                int first = spotted[0];
+                string message = OutlandTexts.SheepSpotted(SheepPlans.Name(first));
+                CelebrateAt(flock.PositionOf(first) + Vector3.Up * 1.6f, message);
+                Speak(message);
+                UpdatePostGuides();
+                SaveProgress();
+                sheepWaiting += spotted.Count;
             }
             int waiting = herd.WaitingCount;
             if (waiting > sheepWaiting)

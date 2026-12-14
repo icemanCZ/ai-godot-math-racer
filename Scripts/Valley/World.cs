@@ -156,6 +156,8 @@ public partial class World : Node3D
         PlanOutlandRoads();
         OutlineScenery();
         Ground.BuildMeshes();
+        // The far land keeps under the paint of the yards, which are planned before it is built.
+        Ground.Paved = InPavedYard;
         FarParts.Add("outland ground", Ground.BuildOutlandLand());
         BuildOutlandRoads();
         // The homesteads of the borders are chosen from the roads to them; the plants keep off them when they are built.

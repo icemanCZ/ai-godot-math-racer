@@ -71,9 +71,17 @@ internal sealed partial class HiddenFriends : Node3D
             friend.Ping(seconds);
     }
 
-    internal void Animate(float delta, bool running, Vector3 car)
+    /// <summary>Each friend peeks out at the nearer car; the second is there only in the game for two.</summary>
+    internal void Animate(float delta, bool running, Vector3 car, Vector3? second = null)
     {
         foreach (var friend in friends)
-            friend.Animate(delta, running, car);
+            friend.Animate(delta, running, second is { } other && Closer(friend, other, car) ? other : car);
+    }
+
+    private static bool Closer(HiddenFriend friend, Vector3 a, Vector3 b)
+    {
+        var at = friend.GlobalPosition;
+        float toA = new Vector2(a.X - at.X, a.Z - at.Z).LengthSquared();
+        return toA < new Vector2(b.X - at.X, b.Z - at.Z).LengthSquared();
     }
 }

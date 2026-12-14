@@ -224,7 +224,7 @@ public partial class Weather : Node3D
             RenderingServer.GlobalShaderParameterSet("weather_wind", windDirection * wind);
         if (wetness != previousWetness)
             RenderingServer.GlobalShaderParameterSet("road_wetness", wetness);
-        puddles.Tick(dt, car, wetness, rainfall);
+        puddles.Tick(dt, car, secondCar, wetness, rainfall);
 
         flash = Mathf.MoveToward(flash, 0, dt * 4);
         if (Current == WeatherKind.Storm && (nextBolt -= dt) <= 0)
@@ -242,6 +242,7 @@ public partial class Weather : Node3D
         )
             atmosphere.ApplyWeather(cover, flash, evening, nightfall);
         TickNight(dt);
+        TickSecond();
     }
 
     private float CoverTarget =>
@@ -305,8 +306,13 @@ public partial class Weather : Node3D
             }
         );
         AddChild(night);
-        // The car's front is -Z, as for the camera that looks over its roof from +Z.
-        headlights = new SpotLight3D
+        headlights = Headlights();
+        car.AddChild(headlights);
+    }
+
+    /// <summary>The headlights of a car; its front is -Z, as for the camera that looks over its roof from +Z.</summary>
+    private static SpotLight3D Headlights() =>
+        new()
         {
             Name = "Headlights",
             Position = new(0, .95f, -1.55f),
@@ -318,7 +324,65 @@ public partial class Weather : Node3D
             LightEnergy = 0,
             Visible = false,
         };
-        car.AddChild(headlights);
+
+    private Vehicle? secondCar;
+    private Camera3D? secondView;
+    private SpotLight3D? secondHeadlights;
+    private MultiMeshInstance3D? secondRain;
+    private Node3D? secondNight;
+
+    /// <summary>The car that carries the second headlights and whether they shine as the first car's, for the checks.</summary>
+    internal (Node? Car, bool LikeFirst) SecondLights =>
+        secondHeadlights is { } lights && IsInstanceValid(lights)
+            ? (lights.GetParent(), lights.Visible == headlights.Visible)
+            : (null, false);
+
+    /// <summary>
+    /// The second car of the game for two and the camera of its half, or nulls when it goes: it has headlights of its
+    /// own, the rain falls and the fireflies glow round it as round the first car, and its wheels splash the puddles.
+    /// </summary>
+    internal void FollowSecond(Vehicle? second, Camera3D? view)
+    {
+        secondView = view;
+        if (second == secondCar)
+            return;
+        if (secondHeadlights != null && IsInstanceValid(secondHeadlights))
+            secondHeadlights.QueueFree();
+        secondRain?.QueueFree();
+        secondNight?.QueueFree();
+        (secondHeadlights, secondRain, secondNight) = (null, null, null);
+        secondCar = second;
+        if (second == null)
+            return;
+        secondHeadlights = Headlights();
+        second.AddChild(secondHeadlights);
+        // The copies share the drops, the specks and their materials with the first car's.
+        secondRain = (MultiMeshInstance3D)rain.Duplicate();
+        AddChild(secondRain);
+        secondNight = (Node3D)night.Duplicate();
+        AddChild(secondNight);
+    }
+
+    /// <summary>What the first car has of the rain and the night, the second car gets the same.</summary>
+    private void TickSecond()
+    {
+        if (secondRain != null)
+        {
+            secondRain.Visible = rain.Visible;
+            if (rain.Visible && secondView != null)
+                secondRain.GlobalPosition = secondView.GlobalPosition;
+        }
+        if (secondNight != null)
+        {
+            secondNight.Visible = night.Visible;
+            if (night.Visible && secondCar != null)
+                secondNight.GlobalPosition = secondCar.GlobalPosition;
+        }
+        if (secondHeadlights != null)
+        {
+            secondHeadlights.Visible = headlights.Visible;
+            secondHeadlights.LightEnergy = headlights.LightEnergy;
+        }
     }
 
     private void CreateRain()

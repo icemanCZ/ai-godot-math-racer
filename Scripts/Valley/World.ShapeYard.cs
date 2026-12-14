@@ -225,7 +225,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(ShapePlans.CalfSpot);
-        calf.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        calf.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(calf);
         AddWorldPet(calf);
     }

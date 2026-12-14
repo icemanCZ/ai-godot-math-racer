@@ -326,7 +326,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(ClockPlans.CatSpot + new Vector2(-1.6f, .8f));
-        cuckoo.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        cuckoo.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(cuckoo);
         AddWorldPet(cuckoo);
     }

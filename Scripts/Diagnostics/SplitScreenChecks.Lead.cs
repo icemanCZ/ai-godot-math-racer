@@ -54,6 +54,7 @@ public partial class SplitScreenChecks
             "the second car sets out with a delivery and both cars drive again"
         );
         Check(HasCargo(second) && !HasCargo(car), "the cargo rides on the second car");
+        Check(game.Delivery!.Helper == car, "the first car helps to pick up what the second car's task collects");
 
         PlaceAt(car, world.Animals[1]);
         await Frames(3);

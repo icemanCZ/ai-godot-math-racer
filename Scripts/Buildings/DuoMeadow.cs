@@ -192,15 +192,17 @@ public partial class DuoMeadow : Node3D
                 var p = from.Lerp(to, i / (float)count);
                 Art.Cylinder(Solid, At(p, .6f), .1f, .12f, 1.2f, "7a5434");
             }
-            var d = to - from;
-            float yaw = Mathf.Atan2(d.X, d.Y);
-            var middle = (from + to) / 2;
-            foreach (float h in new[] { .45f, .95f })
-            {
-                var rail = Art.Block(Solid, At(middle, h), new Vector3(.08f, .1f, length), "9b7046");
-                rail.Rotation = new Vector3(0, yaw, 0);
-            }
-            Obstacles.Box(Solid, At(middle, .6f), new Vector3(.35f, 1.2f, length), new Basis(Vector3.Up, yaw));
+            GroundRun.Boxes(
+                Solid,
+                At,
+                from,
+                to,
+                count,
+                new[] { .45f, .95f },
+                new Vector2(.08f, .1f),
+                "9b7046",
+                new Vector2(.35f, 1.2f)
+            );
         }
         Run(new(-A, DuoPlans.FenceNear), new(-DuoPlans.GateHalf, DuoPlans.FenceNear));
         Run(new(DuoPlans.GateHalf, DuoPlans.FenceNear), new(A, DuoPlans.FenceNear));
@@ -241,20 +243,28 @@ public partial class DuoMeadow : Node3D
             {
                 var p = DuoPlans.Leaf(tik, n);
                 string rim = tik ? DuoPlans.TikColor : DuoPlans.TakColor;
-                var leaf = Art.Cylinder(this, At(p, .1f), DuoPlans.LeafRadius, DuoPlans.LeafRadius, .1f, "6fb84f");
+                // The leaf lies on the slope of the ground, not level, which would sink it on the uphill side.
+                var pad = new Node3D
+                {
+                    Name = $"Leaf{(tik ? "Tik" : "Tak")}{n}",
+                    Position = At(p),
+                    Basis = GroundTilt.At(Floor, p, DuoPlans.LeafRadius * .8f),
+                };
+                AddChild(pad);
+                var leaf = Art.Cylinder(pad, new(0, .1f, 0), DuoPlans.LeafRadius, DuoPlans.LeafRadius, .1f, "6fb84f");
                 leaf.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 var edge = Art.Mesh(
-                    this,
+                    pad,
                     new TorusMesh { InnerRadius = DuoPlans.LeafRadius - .2f, OuterRadius = DuoPlans.LeafRadius + .1f },
-                    At(p, .14f),
+                    new(0, .14f, 0),
                     new Vector3(1, .3f, 1),
                     rim
                 );
                 edge.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-                Art.Block(this, At(p, .17f), new Vector3(.12f, .02f, DuoPlans.LeafRadius * 1.6f), "4f8f38");
+                Art.Block(pad, new(0, .17f, 0), new Vector3(.12f, .02f, DuoPlans.LeafRadius * 1.6f), "4f8f38");
                 var glow = Art.Cylinder(
-                    this,
-                    At(p, .2f),
+                    pad,
+                    new(0, .2f, 0),
                     DuoPlans.LeafRadius + .1f,
                     DuoPlans.LeafRadius + .1f,
                     .06f,
@@ -264,13 +274,13 @@ public partial class DuoMeadow : Node3D
                 glow.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 glow.Visible = false;
                 var mark = Art.Mesh(
-                    this,
+                    pad,
                     new TorusMesh
                     {
                         InnerRadius = DuoPlans.LeafRadius + .15f,
                         OuterRadius = DuoPlans.LeafRadius + .45f,
                     },
-                    At(p, .2f),
+                    new(0, .2f, 0),
                     new Vector3(1, .4f, 1),
                     rim
                 );

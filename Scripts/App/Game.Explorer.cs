@@ -237,11 +237,12 @@ public partial class Game
         bool exploring = State == GameState.Exploring;
         if (exploring)
         {
-            var car = vehicle.Position;
             foreach (var landmark in world.Landmarks)
             {
                 if (log.IsSpotted(landmark.Kind))
                     continue;
+                // Either car of the game for two spots a landmark.
+                var car = NearerCar(landmark.Center);
                 float reach = ExplorerPlans.Radius(landmark.Kind) + ExplorerPlans.SpotReach;
                 if (new Vector2(landmark.Center.X - car.X, landmark.Center.Z - car.Z).Length() > reach)
                     continue;

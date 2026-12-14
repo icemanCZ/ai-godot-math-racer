@@ -100,12 +100,31 @@ public partial class MarketYard : Node3D
         return ground.Height(p.X, p.Z) - Position.Y;
     }
 
+    /// <summary>Where the frame lies in the world and how it is turned.</summary>
+    private Transform3D Frame => new(basis, Position);
+
     private Vector3 At(float x, float z, float lift = 0) => new(x, Floor(x, z) + lift, z);
 
     private Vector3 At(Vector2 p, float lift = 0) => At(p.X, p.Y, lift);
 
     /// <summary>A point of the yard's frame in the world, on the ground.</summary>
     internal Vector3 WorldAt(Vector2 p, float lift = 0) => Position + basis * At(p.X, p.Y, lift);
+
+    /// <summary>
+    /// A node of the frame on the ground at <paramref name="at"/>, laid on the slope there (<see cref="GroundTilt"/>),
+    /// on which a box, a crate or a stall is built so that it sits on the ground and does not sink into it.
+    /// </summary>
+    private Node3D Tilted(string name, Vector2 at, float reach, float yaw = 0)
+    {
+        var node = new Node3D
+        {
+            Name = name,
+            Position = At(at),
+            Basis = GroundTilt.At(Floor, at, reach) * new Basis(Vector3.Up, yaw),
+        };
+        Solid.AddChild(node);
+        return node;
+    }
 
     // ---- What the lessons show ----
 
@@ -316,40 +335,12 @@ public partial class MarketYard : Node3D
         Rect(surface, pad.X - h.X + .2f, pad.Y - h.Y + .2f, pad.X + h.X - .2f, pad.Y + h.Y - .2f, color, .08f);
     }
 
-    /// <summary>A rectangle of the frame lying on the ground, cut into pieces of at most two metres.</summary>
-    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift)
-    {
-        var color = new Color(hex).SrgbToLinear();
-        // The layers stand well apart and above the ground, which bulges between the corners of the pieces on a slope
-        // and would show through the paint, as close layers fight each other from far away.
-        lift = .06f + lift * 3;
-        int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 2)),
-            nz = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / 2));
-        for (int i = 0; i < nx; i++)
-        for (int j = 0; j < nz; j++)
-        {
-            float ax = Mathf.Lerp(x0, x1, i / (float)nx),
-                bx = Mathf.Lerp(x0, x1, (i + 1) / (float)nx),
-                az = Mathf.Lerp(z0, z1, j / (float)nz),
-                bz = Mathf.Lerp(z0, z1, (j + 1) / (float)nz);
-            foreach (
-                var v in new[]
-                {
-                    At(ax, az, lift),
-                    At(bx, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, bz, lift),
-                }
-            )
-            {
-                surface.SetColor(color);
-                surface.SetNormal(Vector3.Up);
-                surface.AddVertex(v);
-            }
-        }
-    }
+    /// <summary>
+    /// A rectangle of the frame lying on the ground (<see cref="GroundCover"/>); the layers stand well apart, as close
+    /// layers fight each other from far away.
+    /// </summary>
+    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift) =>
+        GroundCover.Rect(surface, ground, Frame, x0, z0, x1, z1, new Color(hex).SrgbToLinear(), .06f + lift * 3);
 
     /// <summary>A gold patch over each pad, shown for those a lesson wants.</summary>
     private void BuildGlows()
@@ -396,15 +387,17 @@ public partial class MarketYard : Node3D
                 var p = from.Lerp(to, i / (float)count);
                 Art.Block(Solid, At(p, .6f), new Vector3(.18f, 1.2f, .18f), "c98a4b");
             }
-            var d = to - from;
-            float yaw = Mathf.Atan2(d.X, d.Y);
-            var middle = (from + to) / 2;
-            foreach (float h in new[] { .45f, .95f })
-            {
-                var rail = Art.Block(Solid, At(middle, h), new Vector3(.08f, .14f, length), "4f9a3c");
-                rail.Rotation = new Vector3(0, yaw, 0);
-            }
-            Obstacles.Box(Solid, At(middle, .6f), new Vector3(.4f, 1.2f, length), new Basis(Vector3.Up, yaw));
+            GroundRun.Boxes(
+                Solid,
+                At,
+                from,
+                to,
+                count,
+                new[] { .45f, .95f },
+                new Vector2(.08f, .14f),
+                "4f9a3c",
+                new Vector2(.4f, 1.2f)
+            );
         }
         Run(new(-A, MarketPlans.FenceNear), new(-MarketPlans.GateHalf, MarketPlans.FenceNear));
         Run(new(MarketPlans.GateHalf, MarketPlans.FenceNear), new(A, MarketPlans.FenceNear));
@@ -467,37 +460,61 @@ public partial class MarketYard : Node3D
             }
             Obstacles.Box(Solid, At(MarketPlans.TreeAt(t), 1.1f), new Vector3(.6f, 2.2f, .6f));
         }
-        // The beds: a frame of boards round the soil, which holds the plants.
+        // The beds: a frame of boards round the soil, which holds the plants; it lies on the slope of the ground.
         for (int i = 0; i < MarketPlans.Beds; i++)
         {
             var pad = MarketPlans.BedPad(i);
+            var tilt = GroundTilt.At(Floor, pad, 2);
+            var frame = new Node3D
+            {
+                Name = $"BedFrame{i}",
+                Position = At(pad),
+                Basis = tilt,
+            };
+            AddChild(frame);
             foreach (int side in new[] { -1, 1 })
             {
-                Art.Block(this, At(pad.X + side * 2.25f, pad.Y, .12f), new(.12f, .24f, 4.6f), MarketModels.Wood);
-                Art.Block(this, At(pad.X, pad.Y + side * 2.25f, .12f), new(4.6f, .24f, .12f), MarketModels.Wood);
+                Art.Block(frame, new(side * 2.25f, .12f, 0), new(.12f, .24f, 4.6f), MarketModels.Wood);
+                Art.Block(frame, new(0, .12f, side * 2.25f), new(4.6f, .24f, .12f), MarketModels.Wood);
             }
-            beds[i] = new Node3D { Name = $"Bed{i}", Position = At(pad, .15f) };
+            beds[i] = new Node3D
+            {
+                Name = $"Bed{i}",
+                Position = At(pad, .15f),
+                Basis = tilt,
+            };
             AddChild(beds[i]);
         }
-        // The box of four flowers, each before its pad.
-        Art.Block(Solid, At(17.25f, MarketPlans.FlowerAt(0).Y, .3f), new(24, .6f, 1.6f), MarketModels.Wood);
-        Obstacles.Box(Solid, At(17.25f, MarketPlans.FlowerAt(0).Y, .5f), new Vector3(24, 1, 1.6f));
+        // The box of four flowers, each before its pad, in pieces that follow the ground.
+        float flowerZ = MarketPlans.FlowerAt(0).Y;
+        GroundRun.Boxes(
+            Solid,
+            At,
+            new(5.25f, flowerZ),
+            new(29.25f, flowerZ),
+            6,
+            new[] { .3f },
+            new Vector2(1.6f, .6f),
+            MarketModels.Wood,
+            new Vector2(1.6f, 1)
+        );
         for (int i = 0; i < MarketPlans.Flowers; i++)
         {
             flowers[i] = new Node3D { Name = $"FlowerAt{i}", Position = At(MarketPlans.FlowerAt(i), .6f) };
             AddChild(flowers[i]);
         }
         ShowFlowers(new bool[MarketPlans.Flowers]);
-        // The three crates under one roof, with a board over each.
+        // The three crates under one roof, which runs from post to post with the ground, with a board over each.
         float roofZ = MarketPlans.CrateAt(0).Y;
         foreach (float x in new[] { 6f, 28.5f })
             Art.Block(Solid, At(x, roofZ, 1.5f), new(.16f, 3, .16f), "8a5a32");
-        Art.Block(Solid, At(17.25f, roofZ, 3), new(23.5f, .16f, 2.6f), "d8352a");
+        GroundRun.Boxes(Solid, At, new(5.5f, roofZ), new(29, roofZ), 1, new[] { 3f }, new(2.6f, .16f), "d8352a", null);
         for (int i = 0; i < MarketPlans.Crates; i++)
         {
             var at = MarketPlans.CrateAt(i);
-            Art.Block(Solid, At(at, .45f), new(2.6f, .9f, 1.8f), MarketModels.Wood);
-            Art.Block(Solid, At(at, .91f), new(2.3f, .04f, 1.5f), "5e3d22");
+            var crate = Tilted($"CrateBox{i}", at, 1.2f);
+            Art.Block(crate, new(0, .45f, 0), new(2.6f, .9f, 1.8f), MarketModels.Wood);
+            Art.Block(crate, new(0, .91f, 0), new(2.3f, .04f, 1.5f), "5e3d22");
             Obstacles.Box(Solid, At(at, .5f), new Vector3(2.6f, 1, 1.8f));
             crates[i] = new Node3D { Name = $"Crate{i}", Position = At(at, .92f) };
             AddChild(crates[i]);
@@ -562,7 +579,7 @@ public partial class MarketYard : Node3D
             var stall = MarketModels.Stall(MarketPlans.StallHex[i], MarketPlans.StallItems[i]);
             stall.Position = At(at);
             // It faces into the yard, +X of the frame.
-            stall.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
+            stall.Basis = GroundTilt.At(Floor, at, 1.5f) * new Basis(Vector3.Up, Mathf.Pi / 2);
             Solid.AddChild(stall);
             var seller = RescueModels.Animal(this, MarketPlans.StallSellers[i], 1.1f);
             seller.Position = At(at.X - 1.3f, at.Y);
@@ -572,10 +589,11 @@ public partial class MarketYard : Node3D
         // The child's own stall, facing the gate, under a cover until the last lesson.
         var own = MarketModels.Stall("f59ac0", MarketItem.Tomato, 3.2f);
         own.Position = At(MarketPlans.OwnStall);
-        own.Rotation = new Vector3(0, Mathf.Pi, 0);
+        own.Basis = GroundTilt.At(Floor, MarketPlans.OwnStall, 1.5f) * new Basis(Vector3.Up, Mathf.Pi);
         Solid.AddChild(own);
         Obstacles.Box(Solid, At(MarketPlans.OwnStall, 1), new Vector3(3.4f, 2, 1.4f));
         cover.Position = At(MarketPlans.OwnStall);
+        cover.Basis = own.Basis;
         AddChild(cover);
         Art.Block(cover, new(0, 2, 0), new(3.8f, 4.2f, 1.9f), "8a7a6a");
         Art.Block(cover, new(0, 4.15f, 0), new(4, .12f, 2.1f), "6e6052");
@@ -601,9 +619,10 @@ public partial class MarketYard : Node3D
         {
             var at = MarketPlans.BoxAt(i);
             int value = MarketPlans.Coins[i];
-            Art.Block(Solid, At(at, .6f), new(2.4f, 1.2f, 1.6f), "8a5a32");
-            Art.Block(Solid, At(at, 1.21f), new(2.5f, .04f, 1.7f), MarketModels.CoinHex(value));
-            Art.Block(Solid, At(at, 1.23f), new(.9f, .02f, .12f), "2a2c30");
+            var box = Tilted($"CoinBox{value}", at, 1.2f);
+            Art.Block(box, new(0, .6f, 0), new(2.4f, 1.2f, 1.6f), "8a5a32");
+            Art.Block(box, new(0, 1.21f, 0), new(2.5f, .04f, 1.7f), MarketModels.CoinHex(value));
+            Art.Block(box, new(0, 1.23f, 0), new(.9f, .02f, .12f), "2a2c30");
             var face = MarketModels.Coin(value, 3.2f);
             face.Position = At(at, 1.4f) + new Vector3(0, .7f, -.7f);
             face.RotationDegrees = new Vector3(-75, 0, 0);
@@ -613,7 +632,7 @@ public partial class MarketYard : Node3D
         // The hamster's own stall, with a till and a sack of coins, and the counter before it.
         var hamster = MarketModels.Stall("f2c933", MarketItem.Pear, 4.4f);
         hamster.Position = At(MarketPlans.HamsterStall);
-        hamster.Rotation = new Vector3(0, Mathf.Pi, 0);
+        hamster.Basis = GroundTilt.At(Floor, MarketPlans.HamsterStall, 2) * new Basis(Vector3.Up, Mathf.Pi);
         Solid.AddChild(hamster);
         Obstacles.Box(Solid, At(MarketPlans.HamsterStall, 1), new Vector3(4.6f, 2, 1.4f));
         var till = MarketModels.Coin(10, 3);

@@ -17,7 +17,6 @@ public partial class Grass : Node3D
     private readonly Dictionary<(Vector2I Key, int Lod), MultiMeshInstance3D> tiles = new();
     private readonly Queue<(Vector2I Key, int Lod)> pending = new();
     private readonly ShaderMaterial material = new() { Shader = GD.Load<Shader>("res://Shaders/Grass.gdshader") };
-    private readonly Vector4[] trail = new Vector4[TrailSize];
     private World world = null!;
     private Vehicle car = null!;
     private readonly Mesh[] tufts = new Mesh[3];
@@ -25,10 +24,16 @@ public partial class Grass : Node3D
 
     /// <summary>The camera of the second car in the game for two, round which the grass grows as well, or null.</summary>
     internal Vector3? SecondFocus { get; set; }
+
+    /// <summary>The second car of the game for two, under which the grass bends as under the first, or null.</summary>
+    internal Vehicle? SecondCar { get; set; }
+
+    /// <summary>Where the shader bends the grass under the second car, for the checks.</summary>
+    internal Vector3 SecondPressAt => (Vector3)material.GetShaderParameter("car2_position");
+
+    private readonly Wake firstWake = new(),
+        secondWake = new();
     private float refreshTimer;
-    private Vector3 previousCar;
-    private int trailIndex;
-    private float trailTimer;
     private float grassTime;
     internal int TileCount =>
         System.Linq.Enumerable.Count(
@@ -50,7 +55,6 @@ public partial class Grass : Node3D
     {
         this.world = world;
         this.car = car;
-        previousCar = car.GlobalPosition;
         for (int lod = 0; lod < 3; lod++)
             tufts[lod] = CreateTuft(lod);
         UpdateInteraction(0);
@@ -305,27 +309,69 @@ public partial class Grass : Node3D
 
     internal void UpdateInteraction(float dt)
     {
-        var position = car.GlobalPosition;
-        float distance = position.DistanceTo(previousCar);
+        Press(car, firstWake, dt, "car_position", "car_forward", "car_speed", "trail");
+        if (SecondCar is { } second)
+            Press(second, secondWake, dt, "car2_position", "car2_forward", "car2_speed", "trail2");
+        else if (secondWake.Shown)
+        {
+            // The second car went away: its body and its trail no longer press the grass.
+            System.Array.Clear(secondWake.Trail);
+            secondWake.Shown = false;
+            material.SetShaderParameter("car2_position", new Vector3(1e6f, 0, 1e6f));
+            material.SetShaderParameter("car2_speed", 0f);
+            material.SetShaderParameter("trail2", secondWake.Trail);
+        }
+    }
+
+    /// <summary>
+    /// The grass under <paramref name="vehicle"/> is pressed down by its body and stays down a while behind it, along
+    /// its trail; the shader reads both from the parameters named after it.
+    /// </summary>
+    private void Press(
+        Vehicle vehicle,
+        Wake wake,
+        float dt,
+        string position,
+        string forward,
+        string speed,
+        string marks
+    )
+    {
+        var at = vehicle.GlobalPosition;
+        float distance = wake.Shown ? at.DistanceTo(wake.Previous) : float.PositiveInfinity;
+        var trail = wake.Trail;
         if (distance > 8)
         {
             System.Array.Clear(trail);
-            trailTimer = 0;
+            wake.Timer = 0;
         }
         for (int i = 0; i < TrailSize; i++)
             trail[i].Z = Mathf.Max(0, trail[i].Z - dt / 1.6f);
-        trailTimer += dt;
-        if (car.Active && distance > .01f && distance < 8 && trailTimer >= .15f && car.IsOnFloor())
+        wake.Timer += dt;
+        if (vehicle.Active && distance > .01f && distance < 8 && wake.Timer >= .15f && vehicle.IsOnFloor())
         {
-            trail[trailIndex] = new Vector4(position.X, position.Z, 1, position.Y);
-            trailIndex = (trailIndex + 1) % TrailSize;
-            trailTimer = 0;
+            trail[wake.Index] = new Vector4(at.X, at.Z, 1, at.Y);
+            wake.Index = (wake.Index + 1) % TrailSize;
+            wake.Timer = 0;
         }
-        previousCar = position;
-        material.SetShaderParameter("car_position", position);
-        material.SetShaderParameter("car_forward", -car.GlobalBasis.Z);
-        material.SetShaderParameter("car_speed", car.Active ? Mathf.Abs(car.Speed) : 0);
-        material.SetShaderParameter("trail", trail);
+        wake.Previous = at;
+        wake.Shown = true;
+        material.SetShaderParameter(position, at);
+        material.SetShaderParameter(forward, -vehicle.GlobalBasis.Z);
+        material.SetShaderParameter(speed, vehicle.Active ? Mathf.Abs(vehicle.Speed) : 0);
+        material.SetShaderParameter(marks, trail);
+    }
+
+    /// <summary>The grass one car has pressed: the marks of its trail, where it was and when it left a mark.</summary>
+    private sealed class Wake
+    {
+        internal readonly Vector4[] Trail = new Vector4[TrailSize];
+        internal Vector3 Previous;
+        internal int Index;
+        internal float Timer;
+
+        /// <summary>Whether the shader has been told of this car since it came (or since the game began).</summary>
+        internal bool Shown;
     }
 
     private static Mesh CreateTuft(int lod)

@@ -123,6 +123,9 @@ public partial class RescueStation : Node3D
         return ground.Height(p.X, p.Z) - Position.Y;
     }
 
+    /// <summary>Where the frame lies in the world and how it is turned.</summary>
+    private Transform3D Frame => new(basis, Position);
+
     private Vector3 At(float x, float z, float lift = 0) => new(x, Floor(x, z) + lift, z);
 
     private Vector3 At(Vector2 p, float lift = 0) => At(p.X, p.Y, lift);
@@ -270,37 +273,9 @@ public partial class RescueStation : Node3D
         Rect(surface, pad.X - h.X + .2f, pad.Y - h.Y + .2f, pad.X + h.X - .2f, pad.Y + h.Y - .2f, color, .08f);
     }
 
-    /// <summary>A rectangle of the frame lying on the ground, cut into pieces of at most two metres.</summary>
-    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift)
-    {
-        var color = new Color(hex).SrgbToLinear();
-        int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 2)),
-            nz = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / 2));
-        for (int i = 0; i < nx; i++)
-        for (int j = 0; j < nz; j++)
-        {
-            float ax = Mathf.Lerp(x0, x1, i / (float)nx),
-                bx = Mathf.Lerp(x0, x1, (i + 1) / (float)nx),
-                az = Mathf.Lerp(z0, z1, j / (float)nz),
-                bz = Mathf.Lerp(z0, z1, (j + 1) / (float)nz);
-            foreach (
-                var v in new[]
-                {
-                    At(ax, az, lift),
-                    At(bx, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, bz, lift),
-                }
-            )
-            {
-                surface.SetColor(color);
-                surface.SetNormal(Vector3.Up);
-                surface.AddVertex(v);
-            }
-        }
-    }
+    /// <summary>A rectangle of the frame lying on the ground (<see cref="GroundCover"/>).</summary>
+    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift) =>
+        GroundCover.Rect(surface, ground, Frame, x0, z0, x1, z1, new Color(hex).SrgbToLinear(), lift);
 
     /// <summary>A gold patch over each pad, shown for the pad a lesson wants.</summary>
     private void BuildGlows()
@@ -350,15 +325,17 @@ public partial class RescueStation : Node3D
                 var p = from.Lerp(to, i / (float)posts);
                 Art.Block(Solid, At(p, .7f), new Vector3(.18f, 1.4f, .18f), "f4f2ec");
             }
-            var d = to - from;
-            float yaw = Mathf.Atan2(d.X, d.Y);
-            var middle = (from + to) / 2;
-            foreach (float h in new[] { .55f, 1.15f })
-            {
-                var rail = Art.Block(Solid, At(middle, h), new Vector3(.08f, .14f, length), "d8352a");
-                rail.Rotation = new Vector3(0, yaw, 0);
-            }
-            Obstacles.Box(Solid, At(middle, .7f), new Vector3(.4f, 1.4f, length), new Basis(Vector3.Up, yaw));
+            GroundRun.Boxes(
+                Solid,
+                At,
+                from,
+                to,
+                posts,
+                new[] { .55f, 1.15f },
+                new Vector2(.08f, .14f),
+                "d8352a",
+                new Vector2(.4f, 1.4f)
+            );
         }
         Run(new(-A, RescuePlans.FenceNear), new(-RescuePlans.GateHalf, RescuePlans.FenceNear));
         Run(new(RescuePlans.GateHalf, RescuePlans.FenceNear), new(A, RescuePlans.FenceNear));

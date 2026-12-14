@@ -361,7 +361,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(RescuePlans.PuppySpot);
-        puppy.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        puppy.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(puppy);
         AddWorldPet(puppy);
     }

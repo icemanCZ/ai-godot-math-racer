@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 
 namespace MathRacer.Characters;
@@ -155,7 +156,7 @@ internal sealed partial class Dragon : Node3D
                 !Flying
                 && sneeze <= 0
                 && GetViewport()?.GetCamera3D() is { } camera
-                && camera.GlobalPosition.DistanceSquaredTo(GlobalPosition) > StillDistance * StillDistance;
+                && Viewpoints.DistanceSquared(camera.GlobalPosition, GlobalPosition) > StillDistance * StillDistance;
         }
         TickRings(delta);
         if (still)

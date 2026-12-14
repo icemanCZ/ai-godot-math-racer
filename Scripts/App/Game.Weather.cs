@@ -14,6 +14,9 @@ public partial class Game
 
     private bool fluttersReady;
 
+    /// <summary>The butterflies and leaves round the second car while the game is for two.</summary>
+    private Flutters? secondFlutters;
+
     private void SetupFlutters()
     {
         world.AddChild(flutters);
@@ -29,7 +32,24 @@ public partial class Game
         float calm = Weather.Current is WeatherKind.Rain or WeatherKind.Storm
             ? 0
             : 1 - Mathf.Clamp(Weather.Darkness / .35f, 0, 1);
-        flutters.Tick(dt, vehicle.Position, calm, Weather.Wind);
+        flutters.Tick(dt, firstCar.Position, calm, Weather.Wind);
+        // The second car of the game for two has butterflies and leaves of its own.
+        if (secondCar != null)
+        {
+            if (secondFlutters == null)
+            {
+                secondFlutters = new Flutters { Name = "SecondFlutters" };
+                world.AddChild(secondFlutters);
+                secondFlutters.Setup(world.Ground);
+            }
+            secondFlutters.Tick(dt, secondCar.Position, calm, Weather.Wind);
+        }
+        else if (secondFlutters != null)
+        {
+            world.RemoveChild(secondFlutters);
+            secondFlutters.QueueFree();
+            secondFlutters = null;
+        }
     }
 
     internal void OfferWeatherChoice()

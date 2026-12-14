@@ -211,7 +211,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(MazePlans.KidSpot);
-        pet.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        pet.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(pet);
         AddWorldPet(pet);
     }

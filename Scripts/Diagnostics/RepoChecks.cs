@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Godot;
+using MathRacer.Foundation;
 
 namespace MathRacer.Diagnostics;
 
@@ -50,7 +51,12 @@ internal static class RepoChecks
         string root = ProjectSettings.GlobalizePath("res://").TrimEnd('/', '\\');
         try
         {
-            Formatting(root);
+            // The git hook leaves CSharpier out (`--no-format`): Smart App Control blocks it on the author's machine
+            // (docs/LESSONS.md), and the code is formatted by hand there.
+            if (LaunchOptions.Has("--no-format"))
+                GD.Print("SKIP: the C# formatting (--no-format)");
+            else
+                Formatting(root);
             FileLength(root);
             MarkdownWidth(root);
             PlanStatus(root);

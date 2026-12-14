@@ -208,6 +208,9 @@ internal static class OutlandTexts
     public static string SheepJoined(string name, int following) =>
         following == 1 ? $"Bé! {name} jde za tebou." : $"Bé! {name} jde za tebou. Za autem: {SheepCount(following)}";
 
+    public static string SheepSpotted(string name) =>
+        $"Bé! Druhé autíčko našlo ovečku {name}. Čeká, až pro ni přijedeš.";
+
     public static string SheepGoBack(string name) => $"Ovečka {name} čeká pozadu. Vrať se pro ni!";
 
     public static string SheepPenned(int penned, int home, int all) => $"Hop, hop, přes ohradu! Doma {home} / {all}";

@@ -190,7 +190,7 @@ public partial class World
             worldPets.Count
         );
         var seat = site.Local(TrafficParkPlans.WardenSpot + new Vector2(-1.6f, .8f));
-        snail.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        snail.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(snail);
         AddWorldPet(snail);
     }

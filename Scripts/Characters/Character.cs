@@ -1,4 +1,5 @@
 using Godot;
+using MathRacer.Foundation;
 using MathRacer.Graphics;
 using MathRacer.Ui;
 
@@ -292,7 +293,7 @@ public partial class Character : Node3D
             stillCheck = .5f;
             still =
                 GetViewport()?.GetCamera3D() is { } camera
-                && camera.GlobalPosition.DistanceSquaredTo(GlobalPosition) > StillDistance * StillDistance;
+                && Viewpoints.DistanceSquared(camera.GlobalPosition, GlobalPosition) > StillDistance * StillDistance;
         }
         markerBlend = Mathf.Lerp(markerBlend, markerDistanceBlend, 1 - Mathf.Exp(-dt * 8));
         float markerSize = Mathf.Lerp(.5f, 1, markerBlend);

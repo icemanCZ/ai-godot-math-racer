@@ -409,6 +409,7 @@ public partial class SplitScreenChecks : Node
             "driven with the keyboard just before and no controller connected, the first car keeps the arrows"
         );
 
+        await TogetherChecks();
         await LeadChecks();
 
         // A loaded game is for one, and the second car waits in the save.

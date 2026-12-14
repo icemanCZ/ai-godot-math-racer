@@ -204,7 +204,7 @@ public partial class World
         Referee = referee;
         var pet = new CollectorPet(WorldPetCatalog.Chick, referee, () => pitch.Matches, 1, worldPets.Count);
         var seat = site.Local(FootballPlans.ChickSpot);
-        pet.SetHome(Ground.At(seat.X, seat.Z), site.Yaw + Mathf.Pi);
+        pet.SetHome(StandAt(seat.X, seat.Z), site.Yaw + Mathf.Pi);
         AddChild(pet);
         AddWorldPet(pet);
     }

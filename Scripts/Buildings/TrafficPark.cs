@@ -95,6 +95,9 @@ public partial class TrafficPark : Node3D
         return ground.Height(p.X, p.Z) - Position.Y;
     }
 
+    /// <summary>Where the frame lies in the world and how it is turned.</summary>
+    private Transform3D Frame => new(basis, Position);
+
     /// <summary>A point of the park on the ground, lifted by <paramref name="lift"/>.</summary>
     private Vector3 At(float x, float z, float lift = 0) => new(x, Floor(x, z) + lift, z);
 
@@ -267,42 +270,14 @@ public partial class TrafficPark : Node3D
     }
 
     /// <summary>
-    /// How high the white lines lie over the ground: well over the asphalt (.1), whose pieces of two metres rise and fall
-    /// with the ground differently from the narrow pieces of a line and would cut through a line lying closer.
+    /// How high the white lines lie over the ground: over the asphalt (.1), which lies on the ground's own triangles as
+    /// they do (<see cref="GroundCover"/>), far enough not to fight it from far away.
     /// </summary>
-    private const float Lines = .2f;
+    private const float Lines = .13f;
 
-    /// <summary>A rectangle of the frame lying on the ground, cut into pieces of at most two metres so it follows it.</summary>
-    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift)
-    {
-        var color = new Color(hex).SrgbToLinear();
-        int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 2)),
-            nz = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / 2));
-        for (int i = 0; i < nx; i++)
-        for (int j = 0; j < nz; j++)
-        {
-            float ax = Mathf.Lerp(x0, x1, i / (float)nx),
-                bx = Mathf.Lerp(x0, x1, (i + 1) / (float)nx),
-                az = Mathf.Lerp(z0, z1, j / (float)nz),
-                bz = Mathf.Lerp(z0, z1, (j + 1) / (float)nz);
-            foreach (
-                var v in new[]
-                {
-                    At(ax, az, lift),
-                    At(bx, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, bz, lift),
-                }
-            )
-            {
-                surface.SetColor(color);
-                surface.SetNormal(Vector3.Up);
-                surface.AddVertex(v);
-            }
-        }
-    }
+    /// <summary>A rectangle of the frame lying on the ground (<see cref="GroundCover"/>).</summary>
+    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift) =>
+        GroundCover.Rect(surface, ground, Frame, x0, z0, x1, z1, new Color(hex).SrgbToLinear(), lift);
 
     // ---- The arrows and the flag ----
 

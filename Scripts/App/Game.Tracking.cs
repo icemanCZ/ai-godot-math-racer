@@ -172,7 +172,11 @@ public partial class Game
             ui.TrackingHud(false, null, 0, false);
             return;
         }
-        if (exploring && hunt.Step(vehicle.Position))
+        // Either car of the game for two follows the prints; the second only moves the hunt on.
+        bool stepped = exploring && hunt.Step(vehicle.Position);
+        if (exploring && OtherCar is { } helper && hunt.Step(helper.Position))
+            stepped = true;
+        if (stepped)
         {
             prints.Show(trail, hunt.Progress);
             SaveProgress();

@@ -46,7 +46,7 @@ public partial class Game
         world.CrossingSurface(
             point.X,
             point.Z,
-            world.Routes.SurfaceHeight(point, world.Ground.Height(point.X, point.Z))
+            world.StandOn(point.X, point.Z, world.Routes.SurfaceHeight(point, world.Ground.Height(point.X, point.Z)))
         );
 
     private void TickGolem(float delta)

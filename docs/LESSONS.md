@@ -70,6 +70,11 @@ run (`./build.ps1 -Test`) is made before a task is finished anyway, and running 
 (removed 2026-12-09). `build.ps1` points `core.hooksPath` at `.githooks` the first time it runs in a clone, so a
 fresh clone has them after its first build. A hook that fails is mended, never skipped with `--no-verify`.
 
+The hook leaves CSharpier out (`-Argument '--no-format'`, 2026-12-14): Windows Smart App Control blocks the unsigned
+`CSharpier.dll` on the author's machine, from a shell and from Godot alike, so `repo-checks` failed every commit on
+the formatting alone. There the C# code is formatted by hand to the rules CSharpier would apply (120 columns, one
+argument per line once a call does not fit); `repo-checks` without the flag still asks CSharpier wherever it runs.
+
 ### A check of the game for two keeps the second car from leading
 
 `split-screen-checks` failed on some seeds without any fault of the game (2026-12-09): the second car took the lead
@@ -164,6 +169,25 @@ and cells 2 cm apart, the first captures showed green patches of grass through t
 between the corners, and brown shards of the frame fighting the cells from far away. `ShapeYard.Rect` now lifts every
 layer 6 cm above the ground and keeps the layers 6 cm apart; look at a new floor in a capture from above and from the
 gate before calling it done.
+
+### Paint follows the triangles of the ground, and the far land sinks under a yard
+
+Lifting the layers was not enough (2026-12-14): the floors of the rescue station, the collection yard, the traffic park
+and the clock plaza still showed patches and wedges of grass. The ground is flat only within each triangle of its
+2.5 m grid, so paint cut into pieces of its own size cuts across the triangles' folds. `GroundCover` now clips every
+piece of paint along the grid's lines and its diagonals and lays each corner at the ground's own height there, which
+puts it exactly over the ground. The wedges that stayed were the coarse far land (a point every 10 m, drawn under the
+near land): its chords run straight over a hollow and poke through a yard. The far land now takes the lowest ground
+round a point of a yard (`Terrain.FarHeight`). The world fingerprints hash the heights of the ground, not the far mesh
+drawn from them, so none changed. A level prop on a slope (a fence rail, a pad, a crate) clips the same way; it is cut
+into pieces from post to post or tilted to the ground under it (`GroundRun`, `GroundTilt`).
+
+### A crown hangs over a fence a zone keeps clear
+
+The zone of a yard keeps the foot of a tree off it, but the collection yard's zone ends 2 m behind its fence, and two
+crowns stood inside it (2026-12-14). Widening the zones would have moved the places searched after them, which ask the
+same zones, and so the fingerprints. Only the plants now keep a margin of 4.5 m round the yards
+(`World.PlantCleared`); the zones are as they were.
 
 ### A level place cannot dig into the ground beyond the old valley
 

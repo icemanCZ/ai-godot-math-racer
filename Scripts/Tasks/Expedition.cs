@@ -58,6 +58,12 @@ public partial class Expedition : Node3D
     public bool Arrived { get; set; }
     private readonly World world;
     private Vehicle car;
+
+    /// <summary>
+    /// The other car of the game for two, which picks up the things to collect as well, so that two children find
+    /// them sooner; what it picks up is loaded on the trailer of the car that leads the task.
+    /// </summary>
+    internal Vehicle? Helper { get; set; }
     private Node3D? load;
     private bool cargoDetached;
     private WildAnimal? transportedAnimal;
@@ -348,8 +354,9 @@ public partial class Expedition : Node3D
         if (Collection && !CanDeliver)
         {
             bool changed = false;
+            float reach = SpecialCollection ? 2.8f : 4;
             for (int i = 0; i < picked.Length; i++)
-                if (!picked[i] && car.Position.DistanceTo(PickupPositions[i]) < (SpecialCollection ? 2.8f : 4))
+                if (!picked[i] && (Near(car, PickupPositions[i], reach) || Near(Helper, PickupPositions[i], reach)))
                 {
                     picked[i] = true;
                     pickupModels[i].Hide();
@@ -362,6 +369,9 @@ public partial class Expedition : Node3D
         }
         guide.Tick(delta);
     }
+
+    private static bool Near(Vehicle? who, Vector3 spot, float reach) =>
+        who != null && GodotObject.IsInstanceValid(who) && who.Position.DistanceTo(spot) < reach;
 
     private static void AnimateFarmAnimal(WildAnimal? animal, float delta)
     {

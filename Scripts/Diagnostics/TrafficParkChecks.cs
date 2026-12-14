@@ -104,6 +104,7 @@ public partial class TrafficParkChecks : Node
             world.InteractionActors.All(actor => actor == warden || !world.InTrafficParkZone(actor.Position)),
             "no other character stands in the park"
         );
+        YardGroundChecks.Run(world, Check);
         int trees = 0;
         foreach (float x in TrafficParkPlans.Columns)
             for (float y = TrafficParkPlans.FenceNear - 3; y <= TrafficParkPlans.Rows[2]; y += 2)

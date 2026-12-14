@@ -211,6 +211,30 @@ internal sealed class SheepHerd
         return joined;
     }
 
+    /// <summary>
+    /// The other car of the game for two comes near lost sheep: they are found and wait where they graze until the
+    /// leading car comes for them, as a sheep left behind does. Returns the sheep found now.
+    /// </summary>
+    public List<int> Spot(Vector3 helper)
+    {
+        var found = new List<int>();
+        if (!Started)
+            return found;
+        for (int sheep = 0; sheep < spots.Length; sheep++)
+        {
+            if (status[sheep] != SheepStatus.Lost)
+                continue;
+            var at = spots[sheep];
+            if (FlatMath.Length(at.X - helper.X, at.Z - helper.Z) >= FindRadius)
+                continue;
+            order.Add(sheep);
+            status[sheep] = SheepStatus.Waiting;
+            waitAt[sheep] = at;
+            found.Add(sheep);
+        }
+        return found;
+    }
+
     /// <summary>The sheep that walk behind the car go into the fold. Returns them, in the order they joined.</summary>
     public List<int> Pen()
     {

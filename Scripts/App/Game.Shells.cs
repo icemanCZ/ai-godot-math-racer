@@ -88,7 +88,9 @@ public partial class Game
             {
                 if (log.IsPicked(shell.Number) || !models.Shown(shell.Number))
                     continue;
-                if (FlatMath.Length(shell.Position.X - car.X, shell.Position.Z - car.Z) > ShellPlans.PickReach)
+                // Either car of the game for two picks a shell up.
+                var picker = NearerCar(shell.Position);
+                if (FlatMath.Length(shell.Position.X - picker.X, shell.Position.Z - picker.Z) > ShellPlans.PickReach)
                     continue;
                 PickShell(shell);
                 models.Refresh(log.IsPicked, sea, 0);

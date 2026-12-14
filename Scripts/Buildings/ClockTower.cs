@@ -126,6 +126,9 @@ public partial class ClockTower : Node3D
         return ground.Height(p.X, p.Z) - Position.Y;
     }
 
+    /// <summary>Where the frame lies in the world and how it is turned.</summary>
+    private Transform3D Frame => new(basis, Position);
+
     /// <summary>A point of the plaza on the ground, lifted by <paramref name="lift"/>.</summary>
     private Vector3 At(float x, float z, float lift = 0) => new(x, Floor(x, z) + lift, z);
 
@@ -355,7 +358,7 @@ public partial class ClockTower : Node3D
         }
     }
 
-    /// <summary>A part of a ring lying on the ground, cut into pieces of at most two metres so it follows it.</summary>
+    /// <summary>A part of a ring lying on the ground, cut into pieces of at most two metres along its arc.</summary>
     private void Sector(SurfaceTool surface, float r0, float r1, float a0, float a1, string hex, float lift)
     {
         var color = new Color(hex).SrgbToLinear();
@@ -368,61 +371,23 @@ public partial class ClockTower : Node3D
                 rb = Mathf.Lerp(r0, r1, (i + 1) / (float)nr),
                 aa = Mathf.Lerp(a0, a1, j / (float)na),
                 ab = Mathf.Lerp(a0, a1, (j + 1) / (float)na);
-            var p00 = At(ClockPlans.OnCircle(ra, aa), lift);
-            var p01 = At(ClockPlans.OnCircle(ra, ab), lift);
-            var p10 = At(ClockPlans.OnCircle(rb, aa), lift);
-            var p11 = At(ClockPlans.OnCircle(rb, ab), lift);
-            foreach (var v in new[] { p00, p10, p11, p00, p11, p01 })
+            var corners = new[]
             {
-                surface.SetColor(color);
-                surface.SetNormal(Vector3.Up);
-                surface.AddVertex(v);
-            }
+                ClockPlans.OnCircle(ra, aa),
+                ClockPlans.OnCircle(rb, aa),
+                ClockPlans.OnCircle(rb, ab),
+                ClockPlans.OnCircle(ra, ab),
+            };
+            GroundCover.Polygon(surface, ground, Frame, corners, color, lift);
         }
     }
 
-    /// <summary>A rectangle of the frame lying on the ground, cut into pieces of at most two metres.</summary>
-    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift)
-    {
-        var color = new Color(hex).SrgbToLinear();
-        int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 2)),
-            nz = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / 2));
-        for (int i = 0; i < nx; i++)
-        for (int j = 0; j < nz; j++)
-        {
-            float ax = Mathf.Lerp(x0, x1, i / (float)nx),
-                bx = Mathf.Lerp(x0, x1, (i + 1) / (float)nx),
-                az = Mathf.Lerp(z0, z1, j / (float)nz),
-                bz = Mathf.Lerp(z0, z1, (j + 1) / (float)nz);
-            foreach (
-                var v in new[]
-                {
-                    At(ax, az, lift),
-                    At(bx, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, az, lift),
-                    At(bx, bz, lift),
-                    At(ax, bz, lift),
-                }
-            )
-            {
-                surface.SetColor(color);
-                surface.SetNormal(Vector3.Up);
-                surface.AddVertex(v);
-            }
-        }
-    }
+    /// <summary>A rectangle of the frame lying on the ground (<see cref="GroundCover"/>).</summary>
+    private void Rect(SurfaceTool surface, float x0, float z0, float x1, float z1, string hex, float lift) =>
+        GroundCover.Rect(surface, ground, Frame, x0, z0, x1, z1, new Color(hex).SrgbToLinear(), lift);
 
-    private void Triangle(SurfaceTool surface, Vector2 a, Vector2 b, Vector2 c, string hex)
-    {
-        var color = new Color(hex).SrgbToLinear();
-        foreach (var p in new[] { a, b, c })
-        {
-            surface.SetColor(color);
-            surface.SetNormal(Vector3.Up);
-            surface.AddVertex(At(p, .14f));
-        }
-    }
+    private void Triangle(SurfaceTool surface, Vector2 a, Vector2 b, Vector2 c, string hex) =>
+        GroundCover.Polygon(surface, ground, Frame, new[] { a, b, c }, new Color(hex).SrgbToLinear(), .14f);
 
     // ---- The hedge, the stones and the arch ----
 
