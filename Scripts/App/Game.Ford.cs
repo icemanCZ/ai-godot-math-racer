@@ -118,6 +118,7 @@ public partial class Game
             && !RescueUsesTrailer
             && !ShapesUseTrailer
             && !MarketUsesTrailer
+            && !DanceUsesTrailer
             && !trailerParade
             && trailer.Attached
             && !trailer.Dumping

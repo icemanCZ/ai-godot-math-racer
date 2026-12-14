@@ -50,6 +50,7 @@ public partial class Game
         && rescueLesson == null
         && shapeLesson == null
         && marketLesson == null
+        && danceLesson == null
         && duoLesson == null
         && !footballMatch.Playing;
 

@@ -160,6 +160,8 @@ internal static class LegacySaves
         ("Market", "Wallet"),
         ("Market", "Beds"),
         ("Market", "Decor"),
+        ("Dance", "Stamps"),
+        ("Dance", "Program"),
         ("SecondCar", "Placed"),
         ("SecondCar", "Position"),
         ("SecondCar", "Heading"),

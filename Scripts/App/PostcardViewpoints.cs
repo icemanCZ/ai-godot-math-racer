@@ -72,6 +72,7 @@ internal static class PostcardViewpoints
                         or RescuerRole
                         or CraneRole
                         or MarketRole
+                        or DanceRole
                         or DuoRole
                         or FootballRole
                         or MazeRole

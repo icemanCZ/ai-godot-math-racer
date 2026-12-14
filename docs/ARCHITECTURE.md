@@ -1304,6 +1304,37 @@ through the game's own entry points) and `unit-checks` (`MarketUnitChecks`: the 
 `market-full`, `market-close`, `market-panel`, `market-wallet`, `market-seed`, `market-bee`, `market-harvest`,
 `market-dish`, `market-change`, `market-list` and `market-stall` (`MarketCaptures`).
 
+### `DanceYard`, `DanceLesson`, `DanceRules`, `Sides`, `DancePlans`, `World.Dance` and `Game.Dance`
+
+The dance meadow of the centipede dancer Rozárka (`docs/DANCE_PLAN.md`): eight lessons of left and right for a child
+who cannot read, with no quiz. Left is the side of the heart and right the hand that holds the pencil; the car wears a
+heart flag on its left and a pencil flag on its right (`DanceFlags`, in `Vehicles`) during a lesson, and the dancer has
+a heart on her left and a pencil in her right hand (`Character.DressAsCentipede`). `World.PlanDance` runs after the
+market with random numbers of its own, so nothing planned before it moves, and finds a place as the market does
+(`DanceFits`, its market neighbour included); `InDanceZone` leaves the plants of the yard unbuilt and the wild animals
+hidden, and `Tests/Worlds/seed-N.dance.txt` holds the place and the plan.
+
+`DanceSite` is the frame (X across, Y inward from the road, +X is the left of a car driving in). `DancePlans` (in
+`Buildings`) holds the plan: the shoe shop and its racks and the mirror lane on the left, the dancer, her pup and the
+balloon cones on the right, the boards and the seats of the story row across the far end, the stage with the great
+mirror and the butterfly, and a floor of 5 by 5 tiles of 4 m. `DanceYard` builds and lights the yard (paint through
+`GroundCover`, fence through `GroundRun`, a heart sign on the left post of the gate and a pencil on the right one) and
+`DanceModels` the things in it.
+
+`Sides` (in `Tasks`) is the one place that says which side a point is on (`SideOf`: heart or pencil, seen from a car
+or a dancer facing a way) and how a card turns a facing (`Turn`). `DanceRules` makes the tasks of a lesson from a seed
+(a strip of steps always stays on the floor, the pup's way goes round its pots) and `DanceLesson` judges a lesson
+without a scene: it is fed the car's pose and answers with events (`Asked`, `Reset`, `ProgramOpen`, `Danced`); a wrong
+side puts the car back (`Reset`) and is said once. The lessons are `DanceLessonKind`: Sides (balloons and slalom),
+Shoes, Row, Mirror (crossing the mirror lane turns a shoe, a number or a wing over), Steps, Face (the dancer faces the
+car on the floor, so her left is on the car's right), Program (a strip of cards for the pup, `UiIntent.DanceCard`,
+`DanceCardBack` and `DanceGo`) and Ball (all of it, at most `BallMistakes` mistakes for the stamp), with free dances as
+a ninth kind without a stamp. `Game.Dance` and `Game.DanceEvents` hold the game's side (the trailer for every lesson
+but the free dances, `DanceStatus` and its panel, the corner panel `GameUi.Dance` with `DancePicture`), eight stamps
+bring the pup Stonožčátko Cupitko and the flag; saved as `SaveData.Dance` (`Stamps`, `Program`, the strip of the free
+dance; rule `HasInvalidDance`; a lesson under way is never saved), checked by `dance-checks` and `DanceUnitChecks` in
+`unit-checks`, placed on every seed by `content-checks`, and staged by `DanceCaptures` (views `dance` to `dance-walk`).
+
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 
 The mayor (`ActorIds.Mayor` 68, `MayorRole`, `GameState.MayorShop` 23) stands on the village square and sells eight

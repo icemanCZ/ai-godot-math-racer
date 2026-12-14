@@ -38,6 +38,7 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`FOOTBALL_PLAN.md`](FOOTBALL_PLAN.md) – fotbalové hřiště pro dva kohouta rozhodčího Kryštofa: hotovo.
 - [`MAZE_PLAN.md`](MAZE_PLAN.md) – zahradní bludiště pro dva kozla zahradníka Bertíka: hotovo.
 - [`MARKET_PLAN.md`](MARKET_PLAN.md) – zahrádka a trh křečice trhovkyně Madly: hotovo.
+- [`DANCE_PLAN.md`](DANCE_PLAN.md) – taneční parket stonožky tanečnice Rozárky (vlevo a vpravo): hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

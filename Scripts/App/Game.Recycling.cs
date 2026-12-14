@@ -52,7 +52,8 @@ public partial class Game
         && !ClockUsesTrailer
         && !RescueUsesTrailer
         && !ShapesUseTrailer
-        && !MarketUsesTrailer;
+        && !MarketUsesTrailer
+        && !DanceUsesTrailer;
 
     /// <summary>The raccoon shows his mark while the card is not full and no run is under way.</summary>
     private bool RecyclerAwaits =>

@@ -931,6 +931,8 @@ public partial class Game
             MazeCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("market"))
             MarketCaptures.Stage(this, world, vehicle, view);
+        if (view.StartsWith("dance"))
+            DanceCaptures.Stage(this, world, vehicle, view);
         if (view == "log-yard" && world.LogYard is { } logYard)
             vehicle.SetPose(world.Ground.At(logYard.Position.X, logYard.Position.Z, .15f), 0);
         if (view is "beaver" or "load-question" && world.Beaver != null)

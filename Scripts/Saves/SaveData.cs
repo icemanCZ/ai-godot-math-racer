@@ -145,6 +145,9 @@ public sealed class SaveData
     /// <summary>The market book, the wallet and the free garden of the hamster stallholder (<c>docs/MARKET_PLAN.md</c>).</summary>
     public MarketSave Market { get; set; } = new();
 
+    /// <summary>The dance card and the last free dance of the centipede dancer (<c>docs/DANCE_PLAN.md</c>).</summary>
+    public DanceSave Dance { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -239,6 +242,18 @@ public sealed class MarketSave
     public int[] Wallet { get; set; } = new int[Buildings.MarketPlans.Coins.Length];
     public int[] Beds { get; set; } = new int[Buildings.MarketPlans.Beds];
     public bool[] Decor { get; set; } = new bool[Buildings.MarketPlans.Decors];
+}
+
+/// <summary>
+/// The dance meadow of the centipede dancer: a stamp of the dance card for each of its
+/// <see cref="Buildings.DancePlans.Lessons"/> lessons, in their order, and the strip of cards of the last free dance
+/// (0 forward, 1 heart, 2 pencil; at most <see cref="Buildings.DancePlans.FreeCards"/>), which only a full card opens. A
+/// save from before the dance meadow has none. A lesson under way is not saved.
+/// </summary>
+public sealed class DanceSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.DancePlans.Lessons];
+    public int[] Program { get; set; } = System.Array.Empty<int>();
 }
 
 /// <summary>

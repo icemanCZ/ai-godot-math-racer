@@ -538,6 +538,27 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The dance meadow: a stamp for each lesson, each only after the one before it; the strip of the free dance only with
+    /// a full card, of at most <see cref="DancePlans.FreeCards"/> cards that are each forward, heart or pencil; the
+    /// dancer's panel only beside her, and no question of hers.
+    /// </summary>
+    internal static bool HasInvalidDance(SaveData data)
+    {
+        var dance = data.Dance;
+        var stamps = dance.Stamps;
+        if (
+            stamps.Length != DancePlans.Lessons
+            || Enumerable.Range(1, DancePlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || dance.Program.Length > DancePlans.FreeCards
+            || dance.Program.Any(card => card is < (int)DanceCard.Forward or > (int)DanceCard.Pencil)
+            || !stamps.All(stamped => stamped) && dance.Program.Length > 0
+            || (data.State == GameState.DanceStatus && !World.IsDancer(data.Nearby))
+        )
+            return true;
+        return World.IsDancer(data.Nearby) && data.State is not (GameState.Exploring or GameState.DanceStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

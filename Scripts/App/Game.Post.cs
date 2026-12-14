@@ -216,6 +216,7 @@ public partial class Game
         world.Rescuer?.Guide(RescuerAwaits);
         world.Crane?.Guide(CraneAwaits);
         world.Grocer?.Guide(GrocerAwaits);
+        world.Dancer?.Guide(DancerAwaits);
         ShowAntsMarker();
         ShowRefereeMarker();
         ShowMazeGardenerMarker();

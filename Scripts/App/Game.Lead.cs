@@ -73,6 +73,7 @@ public partial class Game
         || clockLesson != null
         || shapeLesson != null
         || marketLesson != null
+        || danceLesson != null
         || rescueLesson != null
         || duoLesson != null
         || footballMatch.Playing
@@ -138,6 +139,7 @@ public partial class Game
         world.Sparks.Follow(car);
         world.HuntGrounds.Follow(car);
         rescueLivery?.Follow(car);
+        danceFlags?.Follow(car);
         Delivery?.Follow(car);
         Haul?.Follow(car);
         letterTrip?.Follow(car);

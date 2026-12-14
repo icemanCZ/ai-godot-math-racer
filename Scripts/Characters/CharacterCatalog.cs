@@ -343,6 +343,18 @@ internal static class CharacterCatalog
             "e3a75c"
         );
 
+    /// <summary>
+    /// The centipede dancer of the dance meadow (<see cref="ActorIds.Dancer"/>), who teaches left and right and gives out
+    /// a dance card (<c>docs/DANCE_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Dancer { get; } =
+        new(
+            "Stonožka tanečnice Rozárka",
+            "Ahoj! Já jsem tanečnice Rozárka. Mám dvacet nožiček a chystám velký bál. Srdíčko mám vlevo a tužku nosím v pravé ruce. Naučíš se se mnou, kde je vlevo a kde vpravo?",
+            2,
+            "7cc24a"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

@@ -91,6 +91,7 @@ public partial class ContractChecks : Node
         ("FootballStatus", 49),
         ("MazeStatus", 50),
         ("MarketStatus", 51),
+        ("DanceStatus", 52),
     };
 
     public override void _Ready()
@@ -175,7 +176,8 @@ public partial class ContractChecks : Node
                 && ActorIds.Ants == 92
                 && ActorIds.Referee == 93
                 && ActorIds.MazeGardener == 94
-                && ActorIds.Grocer == 95,
+                && ActorIds.Grocer == 95
+                && ActorIds.Dancer == 96,
             "the actor ID ranges are the ones saved games use"
         );
 
@@ -229,6 +231,7 @@ public partial class ContractChecks : Node
                 : World.IsReferee(id) ? nameof(FootballRole)
                 : World.IsMazeGardener(id) ? nameof(MazeRole)
                 : World.IsGrocer(id) ? nameof(MarketRole)
+                : World.IsDancer(id) ? nameof(DanceRole)
                 : "(no actor may have this ID)";
             Check(actor.Role.GetType().Name == expected, $"ID {id} ({actor.DisplayName}) is a {expected}");
             if (actor.Role is HouseResidentRole house)
@@ -479,6 +482,7 @@ public partial class ContractChecks : Node
             "Valley/World.Football.cs",
             "Valley/World.Maze.cs",
             "Valley/World.Market.cs",
+            "Valley/World.Dance.cs",
             "Valley/World.Fireflies.cs",
             "Valley/World.Hunter.cs",
             "Valley/World.Outland.cs",

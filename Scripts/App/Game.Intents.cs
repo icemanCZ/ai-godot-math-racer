@@ -230,6 +230,18 @@ public partial class Game
             case UiIntent.MarketDecor decor:
                 BuyMarketDecor(decor.Decor);
                 break;
+            case UiIntent.DanceLesson lesson:
+                BeginDanceLesson(lesson.Lesson);
+                break;
+            case UiIntent.DanceCard card:
+                AddDanceCard(card.Card);
+                break;
+            case UiIntent.DanceCardBack:
+                RemoveDanceCard();
+                break;
+            case UiIntent.DanceGo:
+                GoDance();
+                break;
             case UiIntent.DuoLesson lesson:
                 BeginDuoLesson(lesson.Lesson);
                 break;

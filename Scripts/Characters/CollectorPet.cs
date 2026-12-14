@@ -116,6 +116,9 @@ internal enum CollectorPetKind
 
     // The hamster stallholder's pup, Grošík: owned once the market book has all eight stamps.
     HamsterPup,
+
+    // The centipede dancer's pup, Cupitko: owned once the dance card has all eight stamps.
+    CentipedeLet,
 }
 
 internal sealed partial class CollectorPet : Node3D

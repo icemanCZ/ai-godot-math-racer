@@ -1,0 +1,4 @@
+seed 7421
+dance yard road -777.34 16.49 49.36 inward 0.99 -0.00 -0.11 slope 6.0
+middle -743.55 16.49 45.54 talk -761.58 16.49 59.65
+dancer 96 Stonožka tanečnice Rozárka -761.58 15.56 59.65

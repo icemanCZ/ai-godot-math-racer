@@ -574,6 +574,27 @@ internal static class WorldFingerprint
         return lines;
     }
 
+    /// <summary>
+    /// What came after the garden and market (<c>docs/DANCE_PLAN.md</c>): the dance meadow beside a road and its
+    /// centipede dancer.
+    /// </summary>
+    internal static string DanceFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.dance.txt");
+
+    internal static List<string> DanceLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.DancePlace is not { } site)
+        {
+            lines.Add($"dance yard none {world.DancePlanNote}");
+            return lines;
+        }
+        lines.Add($"dance yard road {P(site.Road)} inward {P(site.Inward)} {world.DancePlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        if (world.Dancer is { } dancer)
+            lines.Add($"dancer {world.ActorId(dancer)} {dancer.DisplayName} {P(dancer.Position)}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)
@@ -734,6 +755,7 @@ public partial class WorldFingerprintWriter : Node
                     (WorldFingerprint.FootballFileFor(Settings.Seed), WorldFingerprint.FootballLines(world)),
                     (WorldFingerprint.MazeFileFor(Settings.Seed), WorldFingerprint.MazeLines(world)),
                     (WorldFingerprint.MarketFileFor(Settings.Seed), WorldFingerprint.MarketLines(world)),
+                    (WorldFingerprint.DanceFileFor(Settings.Seed), WorldFingerprint.DanceLines(world)),
                 }
             )
             {
@@ -863,6 +885,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No garden and market fingerprint for seed {Settings.Seed}: {marketPath}"
                 );
+            string dancePath = WorldFingerprint.DanceFileFor(Settings.Seed);
+            if (!File.Exists(dancePath))
+                throw new InvalidOperationException(
+                    $"No dance meadow fingerprint for seed {Settings.Seed}: {dancePath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -887,6 +914,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(footballPath))
                 .Concat(File.ReadAllLines(mazePath))
                 .Concat(File.ReadAllLines(marketPath))
+                .Concat(File.ReadAllLines(dancePath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -913,6 +941,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(WorldFingerprint.FootballLines(world))
                 .Concat(WorldFingerprint.MazeLines(world))
                 .Concat(WorldFingerprint.MarketLines(world))
+                .Concat(WorldFingerprint.DanceLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

@@ -148,6 +148,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.HamsterPup:
                 HamsterPupModel.Build(model);
                 break;
+            case CollectorPetKind.CentipedeLet:
+                CentipedeLetModel.Build(model);
+                break;
             case CollectorPetKind.Bridge:
                 BuildBridge();
                 break;

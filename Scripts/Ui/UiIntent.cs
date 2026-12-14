@@ -193,6 +193,18 @@ internal abstract record UiIntent
     /// <summary>A decoration of the child's stall bought with the koruny of the wallet.</summary>
     internal sealed record MarketDecor(int Decor) : UiIntent;
 
+    /// <summary>A green check mark of the centipede's dance card, or the free dances: the lesson begins at the gate.</summary>
+    internal sealed record DanceLesson(int Lesson) : UiIntent;
+
+    /// <summary>A card of dance steps tapped into the pup's strip (<c>DanceCard</c> as a number).</summary>
+    internal sealed record DanceCard(int Card) : UiIntent;
+
+    /// <summary>The last card of the pup's strip taken back.</summary>
+    internal sealed record DanceCardBack : UiIntent;
+
+    /// <summary>The green "go" of the strip: the pup walks it.</summary>
+    internal sealed record DanceGo : UiIntent;
+
     /// <summary>A green check mark of the ants' card for two, or the free play: the lesson begins at the gate.</summary>
     internal sealed record DuoLesson(int Lesson) : UiIntent;
 

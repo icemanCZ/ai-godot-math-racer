@@ -206,11 +206,14 @@ public partial class Game : Node3D
         ClearChallenge();
         bool hangUp = State == GameState.RescueStatus && RescuePhoneOpen;
         bool dish = State == GameState.MarketStatus && MarketDishOpen;
+        bool strip = State == GameState.DanceStatus && danceLesson is { StripOpen: true };
         Start();
         if (hangUp)
             EndRescueLesson(RescueTexts.HungUp);
         if (dish)
             CancelMarketDish();
+        if (strip)
+            PutDanceStripAway();
     }
 
     private void Resume()

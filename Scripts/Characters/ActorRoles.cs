@@ -893,6 +893,23 @@ internal sealed class MarketRole : ActorRole
 }
 
 /// <summary>
+/// The centipede dancer of the dance meadow (<c>docs/DANCE_PLAN.md</c>). Talking to her shows the dance card with a
+/// stamp for every lesson and a green check mark that starts it; while the pup waits for its strip of cards, her panel
+/// is the strip. She asks no question.
+/// </summary>
+internal sealed class DanceRole : ActorRole
+{
+    public override string Icon => "dance";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.DancerHint();
+
+    public override void Open(Game game, Character actor) => game.OpenDancer(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

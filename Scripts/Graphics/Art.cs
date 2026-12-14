@@ -151,6 +151,9 @@ public static class Art
                 // The garden and market: a stall with its scalloped awning on two posts and a coin on the counter.
                 "market" =>
                     "M12 116 H120 M22 116 V62 M110 116 V62 M14 62 L28 30 H104 L118 62 Z M14 62 Q30 76 44 62 Q58 76 72 62 Q86 76 100 62 Q110 74 118 62 M22 88 H110 M52 104 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0",
+                // The dance meadow: a heart on the left and a pencil on the right over two footprints.
+                "dance" =>
+                    "M14 40 Q14 22 30 22 Q42 22 44 34 Q46 22 58 22 Q74 22 74 40 Q74 58 44 78 Q14 58 14 40 Z M90 76 L112 16 L122 20 L100 80 L88 86 Z M106 32 L116 36 M30 96 Q22 96 22 108 Q22 120 32 120 Q40 120 40 108 Q40 96 30 96 Z M90 96 Q82 96 82 108 Q82 120 92 120 Q100 120 100 108 Q100 96 90 96 Z",
                 // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
                 "duo" =>
                     "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",
