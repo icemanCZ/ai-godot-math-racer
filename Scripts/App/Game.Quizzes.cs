@@ -115,8 +115,10 @@ public partial class Game
         ShowChallenge();
         if (nearby != null && !InBanditQuiz)
             Speak(QuizInstruction(nearby, CurrentChallenge), nearby);
-        // The bandits say nothing of their questions, but a word to clap must be heard.
+        // The bandits say nothing of their questions, but a word to clap or a side to find must be heard.
         else if (CurrentChallenge is ClapChallenge clap)
             Speak(Texts.VytleskejSlovo(clap.Word), null, interrupt: false);
+        else if (CurrentChallenge is SideChallenge side)
+            Speak(SideTexts.Question(side), null, interrupt: false);
     }
 }

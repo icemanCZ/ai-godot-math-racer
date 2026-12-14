@@ -49,6 +49,11 @@ public partial class GameUi
             ClapQuestion(claps, rejected);
             return;
         }
+        if (question is SideChallenge sides)
+        {
+            SideQuestion(sides, rejected);
+            return;
+        }
         var pictures = question as IPictureChallenge;
         var signs = question as ISignChallenge;
         Text(question.Expression, pictures != null ? 78 : 54);

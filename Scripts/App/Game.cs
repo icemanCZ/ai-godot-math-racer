@@ -533,6 +533,7 @@ public partial class Game : Node3D
             {
                 // The new word must be heard: a picture alone may have more names than one.
                 ClapChallenge clap => Texts.AjajZkusSlovo(clap.Word),
+                SideChallenge side => SideTexts.Missed(side),
                 null => Texts.AjajToNeniSpravneZkusToZnovu,
                 _ => Texts.AjajToNeniSpravneZkusTenhle,
             },

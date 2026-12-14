@@ -272,6 +272,7 @@ public static class ChallengeChecks
             typeof(CompareChallenge),
             typeof(SequenceChallenge),
             typeof(ClapChallenge),
+            typeof(SideChallenge),
         };
         var ui = game.GetChildren().OfType<GameUi>().Single();
         string? spoken = null;
@@ -289,7 +290,7 @@ public static class ChallengeChecks
             var question = game.CurrentChallenge!;
             check(
                 question.GetType() == rotation[(visits - 1) % rotation.Length],
-                "visits rotate equally through all seven quiz types"
+                "visits rotate equally through all eight quiz types"
             );
             if (question is SyllableChallenge)
             {
@@ -324,6 +325,18 @@ public static class ChallengeChecks
                 ((Button)game.FindChild("HearWord", true, false)).EmitSignal(Button.SignalName.Pressed);
                 check(spoken == clap.Word, "pressing the picture of a word to clap says the word again");
             }
+            else if (question is SideChallenge side)
+            {
+                check(
+                    game.FindChild("SideChoices", true, false) is HBoxContainer choices
+                        && choices.GetChildCount() == side.Choices.Count
+                        && side.Choices.All(choice => game.FindChild($"Answer{choice}", true, false) is Button),
+                    "a question of left and right shows a button for each of its pictures"
+                );
+                spoken = null;
+                ((Button)game.FindChild("HearQuestion", true, false)).EmitSignal(Button.SignalName.Pressed);
+                check(spoken == SideTexts.Question(side), "pressing the question of left and right says it again");
+            }
             else if (question is IPictureChallenge)
                 check(
                     game.FindChildren("*", "", true, false).OfType<WordPicture>().Count() == 3,
@@ -338,6 +351,7 @@ public static class ChallengeChecks
                         question switch
                         {
                             SyllableChallenge => null,
+                            SideChallenge sides => SideTexts.Choice(sides, option),
                             IPictureChallenge pictures => pictures.Pictures[option].Word,
                             ISignChallenge signs => signs.Spoken(option),
                             _ => option.ToString(),

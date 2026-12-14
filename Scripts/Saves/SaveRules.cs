@@ -254,7 +254,8 @@ internal static class SaveRules
                 or ReadingChallenge
                 or CompareChallenge
                 or SequenceChallenge
-                or ClapChallenge;
+                or ClapChallenge
+                or SideChallenge;
 
     private static bool HasInvalidQuizState(SaveData data) =>
         data.Quiz.Types == QuizType.None
@@ -266,6 +267,7 @@ internal static class SaveRules
         || (data.Quiz.Challenge is CompareChallenge compare && !compare.IsValid())
         || (data.Quiz.Challenge is SequenceChallenge sequence && !sequence.IsValid())
         || (data.Quiz.Challenge is ClapChallenge clap && !clap.IsValid())
+        || (data.Quiz.Challenge is SideChallenge side && !side.IsValid())
         || data.Bandits.Site is < -1 or >= Game.MaxBanditSites
         || data.Bandits.Solved is < 0 or >= Game.BanditQuestionCount
         || !float.IsFinite(data.Bandits.Cooldown)

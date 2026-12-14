@@ -57,6 +57,10 @@ carry over when starting a new valley.
 - **Clapping (*Tleskání*)**: Hear the word of a picture and pick how many times to clap it, one clap for each
   syllable (*koč-ka* is two). Nothing is read: the answers show clapping hands, the picture says its word again when
   it is pressed, and the apple is left out because its claps are disputed.
+- **Left and right (*Vlevo a vpravo*)**: The voice asks for a side and the child taps it: the first or second picture
+  of a row from the left or the right, the left or right shoe or glove, the sign that turns left or right, or the
+  hand in which a girl seen from the front or from the back holds a balloon. As on the dance meadow, the heart is the
+  left and the pencil the right; nothing is read, and the question is said again when it is pressed.
 - **Arithmetic (*Příklady*)**: Level 1 uses two-number addition and subtraction within 10. Level 2 uses three-number
   addition with sums up to 10, such as `2 + 3 + 4`.
 

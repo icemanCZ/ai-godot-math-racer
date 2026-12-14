@@ -172,6 +172,9 @@ public partial class Game
 
     private static string QuizInstruction(Character actor, IChallenge question)
     {
+        // The side asked is only heard, so the question itself follows the wish.
+        if (question is SideChallenge side)
+            return SideTexts.Asked(actor.DisplayName, side);
         string instruction = question switch
         {
             SyllableChallenge => Texts.NejprveVybralaSlabiky,

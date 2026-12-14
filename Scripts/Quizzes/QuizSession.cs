@@ -22,6 +22,7 @@ internal sealed class QuizSession
         QuizType.Compare,
         QuizType.Sequence,
         QuizType.Claps,
+        QuizType.Sides,
     };
 
     public static int RotationLength => Rotation.Length;
@@ -33,6 +34,7 @@ internal sealed class QuizSession
     private readonly CompareChallengeGenerator compare = new(Settings.Seed + 208);
     private readonly SequenceChallengeGenerator sequence = new(Settings.Seed + 209);
     private readonly ClapChallengeGenerator claps = new(Settings.Seed + 210);
+    private readonly SideChallengeGenerator sides = new(Settings.Seed + 211);
     private readonly Random loadRandom = new(Settings.Seed + 2313);
 
     public QuizType Enabled { get; set; } = QuizType.All;
@@ -80,14 +82,15 @@ internal sealed class QuizSession
             QuizType.Compare => compare.Next(),
             QuizType.Sequence => sequence.Next(),
             QuizType.Claps => claps.Next(),
+            QuizType.Sides => sides.Next(),
             _ => throw new InvalidOperationException("At least one quiz type must be enabled."),
         };
     }
 
     /// <summary>
     /// The question of a gate of the ferrywoman's rally: the next enabled kind that has three answers to drive through,
-    /// so never syllables, which are put together, nor claps, which have four answers; with only those enabled, a
-    /// letter question.
+    /// so never syllables, which are put together, nor claps, which have four answers, nor left and right, whose answers
+    /// are pictures; with only those enabled, a letter question.
     /// </summary>
     public IChallenge NextGate()
     {
@@ -95,7 +98,7 @@ internal sealed class QuizSession
         {
             var type = Rotation[NextQuiz];
             NextQuiz = (NextQuiz + 1) % Rotation.Length;
-            if (type is QuizType.Syllables or QuizType.Claps || !Enabled.HasFlag(type))
+            if (type is QuizType.Syllables or QuizType.Claps or QuizType.Sides || !Enabled.HasFlag(type))
                 continue;
             return type switch
             {
@@ -128,6 +131,7 @@ internal sealed class QuizSession
                 CompareChallenge => compare.Next(),
                 SequenceChallenge => sequence.Next(),
                 ClapChallenge => claps.Next(),
+                SideChallenge => sides.Next(),
                 _ => null,
             };
             if (next == null || attempt == 8 || Key(next) != Key(missed))

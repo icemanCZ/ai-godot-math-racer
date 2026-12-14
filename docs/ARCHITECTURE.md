@@ -19,13 +19,14 @@ What lives in each folder (namespace `MathRacer.<folder>`):
   folder
 - `App`: `Game` and every `Game.*.cs`, `GameSession` (the quiz settings carried into a new game), `Texts`,
   `OutlandTexts`, `Interaction`, `GameControls`
-- `Ui`: `GameUi` and every `GameUi.*.cs`, `UiIntent`, `DeliveryPicture`, `TaskMarker`, `ClapPicture`, `SpeakerMark`
+- `Ui`: `GameUi` and every `GameUi.*.cs`, `UiIntent`, `DeliveryPicture`, `TaskMarker`, `ClapPicture`, `SpeakerMark`,
+  `SidePicture`
 - `Graphics`: `Art` (procedural meshes and icons), `Obstacles` (collision helpers), `Celebration`, `DistantDetails`
   (visibility ranges of small meshes, no shadow below half a metre), `StaticMeshes` (merges the village's plain parts
   per parent and look)
-- `Quizzes`: `IChallenge` and the generators of the seven kinds of question (`Mathematics`: arithmetic, comparing
-  numbers and filling in a row of numbers; `Letters`: initial letters, syllables, reading and clapping a word),
-  `QuizType`, `QuizSession`
+- `Quizzes`: `IChallenge` and the generators of the eight kinds of question (`Mathematics`: arithmetic, comparing
+  numbers and filling in a row of numbers; `Letters`: initial letters, syllables, reading and clapping a word;
+  `Sides`: left and right), `QuizType`, `QuizSession`
 - `Saves`: `SaveData` and its sections, `SaveDataV4`, `SaveRules`, `TripRules`, `OutlandRules`, `SaveMigrations`,
   `SaveStore`, `PostcardProgress`
 - `Valley`: `World` and every `World.*.cs`, the terrain, roads, river, vegetation, grass, weather, wildlife
@@ -1534,6 +1535,30 @@ last, so the saved position of the rotation keeps its meaning, the garage (*Tles
 gates skip it as they skip syllables, because a gate has three answers, and the postcards keep their own kinds of
 question.
 
+### `SideChallenge`, `SidePicture`, `SideTexts` and `GameUi.Sides`
+
+Telling left from right is the second kind of question that needs nothing to be read. The voice asks for a side
+(`SideTexts.Question`) and the child taps a picture; the side asked is shown as on the dance meadow, the red heart for
+the left and the yellow pencil, the hand that writes, for the right (`DancePicture` draws both, and the shoes and
+gloves). `SideChallenge` has four tasks (`SideTask`): a row of three to five pictures of the syllable quiz, where the
+first or second one from a side is asked and the middle one never, the pencil being left out of the row; a left and a
+right shoe or glove lying in either order; three round blue signs that order a turn to the left, straight on or to the
+right (`SidePicture`); and a girl seen from the front or from the back with a balloon in one hand, whose answers are
+the heart and the pencil. Seen from the front her left hand is on the right of the picture, as Rozárka's is in the
+lesson face to face; a heart on her left sleeve and the school bag on her back say which way she looks.
+`SideChallenge.Left` is always the side of the answer and `Items` the pictures from the left of the screen.
+
+`SideChallengeGenerator` asks each task once for the left and once for the right in a round of eight in an order of
+chance. The question is a button with a loudspeaker that says it again; the buttons of the pictures say what they show
+(`SideTexts.Choice`) but never their side, or pointing at them in turn would give the answer. A character's wish is
+followed by the question itself (`SideTexts.Asked`), the bandits' voice says it, and a wrong answer says the heart and
+the pencil once more before the new question (`SideTexts.Missed`). A question is saved as `sides`;
+`SideChallenge.IsValid` refuses a middle picture, an unknown picture, a pair that is not a left and a right of one
+thing and signs that are not the three. The kind joins the rotation last, the garage (*Vlevo a vpravo*) and the
+handover; the rally's gates skip it and the postcards keep their own kinds. `SideUnitChecks` in `unit-checks` checks
+the generator, the texts and the saves, and the capture views `sides`, `sides-row`, `sides-pair`, `sides-glove`,
+`sides-turn`, `sides-front` and `sides-back` show each task.
+
 ### `SaveData`, `SaveStore`, `SaveRules`, `SaveMigrations` and `Game.Persistence.cs`
 
 `SaveData` is the save of version 5: the seed, the state and the character met, and one section for each part of the
@@ -1640,7 +1665,8 @@ waving and bobbing.
   selections restorable from disk.
 - Roadside friends have one opening quiz per world. Solving it unlocks a delivery or apple collection whose choice can
   be postponed. Cargo handover opens a counting task or, with arithmetic disabled, another enabled task (language,
-  clapping a word, comparing numbers or a row of numbers). Completing that task grants cosmetic choices.
+  clapping a word, left and right, comparing numbers or a row of numbers). Completing that task grants cosmetic
+  choices.
 - Village houses draw from seeded schedules of ten tasks (two each of math, letters, fruit, planks and bricks;
   `VillageTaskKind`). A planks or bricks task is a `HaulTrip` for a `HouseTripTarget` that fetches one unit from the
   works' stock and tips it in front of the house (`Village.HouseDrop`), in state `HouseMaterialOffer`; it is saved as a

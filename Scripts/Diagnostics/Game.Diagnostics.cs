@@ -359,6 +359,7 @@ public partial class Game
                 or "miss"
                 or "reward"
                 or "accessories"
+            || view.StartsWith("sides")
         )
         {
             if (view is "reward" or "accessories")
@@ -369,25 +370,26 @@ public partial class Game
             }
             else
             {
-                if (view == "letters")
-                    quiz.Enabled = QuizType.Letters;
-                if (view == "syllables")
-                    quiz.Enabled = QuizType.Syllables;
-                if (view == "reading")
-                    quiz.Enabled = QuizType.Reading;
-                if (view == "compare")
-                    quiz.Enabled = QuizType.Compare;
-                if (view == "sequence")
-                    quiz.Enabled = QuizType.Sequence;
-                if (view == "claps")
-                    quiz.Enabled = QuizType.Claps;
-                if (view is "challenge-2" or "miss")
-                    quiz.ThreeTermMath = true;
-                OpenChallenge(
-                    world.Animals[
-                        view is "letters" or "syllables" or "reading" or "compare" or "sequence" or "claps" ? 1 : 0
-                    ]
-                );
+                QuizType? only = view switch
+                {
+                    "letters" => QuizType.Letters,
+                    "syllables" => QuizType.Syllables,
+                    "reading" => QuizType.Reading,
+                    "compare" => QuizType.Compare,
+                    "sequence" => QuizType.Sequence,
+                    "claps" => QuizType.Claps,
+                    _ when view.StartsWith("sides") => QuizType.Sides,
+                    _ => null,
+                };
+                quiz.Enabled = only ?? quiz.Enabled;
+                quiz.ThreeTermMath |= view is "challenge-2" or "miss";
+                OpenChallenge(world.Animals[only != null ? 1 : 0]);
+                // A view of one kind of the questions of left and right puts that question in place of the first one.
+                if (SideUnitChecks.View(view) is { } side)
+                {
+                    CurrentChallenge = side;
+                    ShowChallenge();
+                }
                 if (view == "miss" && CurrentChallenge is { } question)
                     SubmitAnswer(question.Choices.First(choice => !question.Accepts(choice)));
             }

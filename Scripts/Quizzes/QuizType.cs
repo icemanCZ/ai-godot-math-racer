@@ -20,5 +20,8 @@ public enum QuizType
 
     /// <summary>Clapping a word that a voice says: one clap for each syllable, without reading.</summary>
     Claps = 64,
-    All = Math | Letters | Syllables | Reading | Compare | Sequence | Claps,
+
+    /// <summary>Telling left from right: the heart is the left and the pencil the right, without reading.</summary>
+    Sides = 128,
+    All = Math | Letters | Syllables | Reading | Compare | Sequence | Claps | Sides,
 }

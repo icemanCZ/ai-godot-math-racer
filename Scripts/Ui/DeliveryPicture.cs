@@ -769,6 +769,24 @@ public partial class DeliveryPicture : Control
         }
         else if (Icon == "quiz-claps")
             ClapPicture.DrawClap(this, new(90, 84), 112, Colors.White);
+        else if (Icon == "quiz-sides")
+        {
+            // The heart of the left and the pencil of the right, as on the dance meadow.
+            var heart = new Vector2(50, 72);
+            DrawCircle(heart + new Vector2(-17, -7), 20, Colors.White);
+            DrawCircle(heart + new Vector2(17, -7), 20, Colors.White);
+            DrawColoredPolygon(
+                new[] { heart + new Vector2(-36, 0), heart + new Vector2(36, 0), heart + new Vector2(0, 40) },
+                Colors.White
+            );
+            var along = new Vector2(.35f, 1).Normalized();
+            var across = new Vector2(along.Y, -along.X) * 12;
+            var top = new Vector2(116, 26);
+            var bottom = top + along * 72;
+            DrawColoredPolygon(new[] { top + across, bottom + across, bottom - across, top - across }, Colors.White);
+            DrawColoredPolygon(new[] { bottom + across, bottom - across, bottom + along * 24 }, Colors.White);
+            DrawCircle(bottom + along * 21, 4, ink);
+        }
         else if (Icon == "sad")
         {
             // A sad face after a wrong answer: a yellow circle, two eyes, a frown and a tear.

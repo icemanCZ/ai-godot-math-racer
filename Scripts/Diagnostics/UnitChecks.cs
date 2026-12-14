@@ -57,6 +57,7 @@ internal static class UnitChecks
             MazeRulesHold();
             MarketUnitChecks.Run(Check);
             DanceUnitChecks.Run(Check);
+            SideUnitChecks.Run(Check);
         }
         catch (Exception error)
         {
@@ -732,6 +733,10 @@ internal static class UnitChecks
             Check(
                 old.Quiz.EnabledTypes().HasFlag(QuizType.Claps),
                 $"{folder}/exploring: words to clap, which the save did not know, are switched on when it loads"
+            );
+            Check(
+                old.Quiz.EnabledTypes().HasFlag(QuizType.Sides),
+                $"{folder}/exploring: left and right, which the save did not know, is switched on when it loads"
             );
             old.Quiz.Offered = QuizType.All;
             old.Quiz.Types = QuizType.Math;

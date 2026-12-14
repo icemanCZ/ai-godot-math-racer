@@ -841,6 +841,7 @@ public partial class VisualCapture : Node
                     or "claps"
                     or "miss"
             || view.StartsWith("postcard-")
+            || view.StartsWith("sides")
         ) { }
         else if (
             !view.EndsWith("-reward")
