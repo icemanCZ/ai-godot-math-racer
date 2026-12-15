@@ -408,7 +408,7 @@ public partial class SeasonsChecks : Node
         game.SetValleySeason((int)ValleySeason.Winter);
         Check(game.ValleySeasonNow == ValleySeason.Winter, "the valley turns to winter");
         game.CloseSeasonsPanel();
-        Stand(4);
+        Stand(ValleySeasonLook.Blend + 1);
         Check(game.ValleyLook is { Weights.Z: > .99f }, "the grass and the leaves turn white");
         RoundTrip("a winter valley");
         Check(game.ValleySeasonNow == ValleySeason.Winter, "the season of the valley is saved");

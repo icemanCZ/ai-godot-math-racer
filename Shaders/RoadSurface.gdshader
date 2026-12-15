@@ -39,10 +39,13 @@ void fragment() {
     color = mix(color, mix(GRAVEL_BED * (0.94 + patches * 0.1), pebbles.rgb, pebbles.a), profile.x);
     color = mix(color, pebbles.rgb, pebbles.a * (1.0 - profile.x) * profile.y);
     color = muddied(color, p, 1.0 - profile.x * 0.6);
+    // The mud of a road is shallower than the meadow's, but it gathers in puddles of its own (GroundDepth).
+    float mud = mud_depth(p, true);
+    color = mud_hole(color, p, mud);
     color *= mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
     // The winter: packed snow on the road, pressed grey in the two lines where the wheels go.
     float packed = snow_cover(p, 1.0) * (0.82 - tracks * 0.3);
     ALBEDO = mix(color, mix(SNOW_COLOR, vec3(0.72, 0.76, 0.84), tracks * 0.6), packed);
-    ROUGHNESS = mix(0.96, 0.65, max(road_wetness, valley_mud));
+    ROUGHNESS = mix(mix(0.96, 0.65, max(road_wetness, valley_mud)), 0.35, mud_gloss(mud) * (1.0 - packed));
     SPECULAR = 0.15;
 }

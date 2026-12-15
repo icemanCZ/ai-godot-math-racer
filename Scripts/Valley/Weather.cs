@@ -169,7 +169,7 @@ public partial class Weather : Node3D
 
     /// <summary>
     /// Turns the valley to <paramref name="season"/> (the witch's or the dormouse's choice, a loaded game): the season's
-    /// own weather begins, and the snow lies down or melts over the next minute; with <paramref name="instant"/> the
+    /// own weather begins, and the snow lies down or melts over the next minutes; with <paramref name="instant"/> the
     /// ground is at once as the season leaves it, and the sky stays as it is.
     /// </summary>
     internal void SetSeason(ValleySeason season, bool instant = false)
@@ -181,7 +181,11 @@ public partial class Weather : Node3D
             return;
         }
         FallsAsSnow();
-        snow = Year.Snows(Year.Season) ? 1 : 0;
+        // A spring morning still has the snow of the winter, which melts as the day goes on.
+        snow =
+            Year.Snows(Year.Season) ? 1
+            : Year.Season == ValleySeason.Spring ? Mathf.Clamp(1 - clock * Year.SnowRate(ValleySeason.Spring, 0), 0, 1)
+            : 0;
         wetness = Year.Damp(Year.Season);
         mud = wetness * Year.Mud(Year.Season);
         RenderingServer.GlobalShaderParameterSet("road_wetness", wetness);

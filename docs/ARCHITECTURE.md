@@ -1557,7 +1557,7 @@ yellow at night at once. A glazed house and a finished plot also get brighter `A
 starry night `Game.BeginLookout` lifts the panorama (`FollowCamera.ShowPanorama(..., pitch)`) and
 `Atmosphere.ShowConstellation` draws the next one halfway round the turn.
 
-### `Year`, `SnowDrifts`, `CarMud`, `TreeSeasons` and `Blooms`: the year of the valley
+### `Year`, `YearLook`, `GroundDepth`, `SnowDrifts`, `CarMud`, `TreeSeasons` and `YearScenery`: the year of the valley
 
 `Year` (in `Valley`, scene-free) holds the season of the whole valley in the order spring, summer, autumn, winter
 (`ValleySeason`, whose numbers stay those of the wheel of the year) and the rules of what a season does to the weather:
@@ -1572,25 +1572,67 @@ their order, filled up to a marker that walks through the season over its day) a
 (`ClockPictureKind.Now`: a dial with only the hour hand and a sun or a moon), set each frame by `Game.TickYear`
 through `GameUi.ValleyTime`.
 
+The seasons grow into each other through the day rather than turn at once. `YearLook` (scene-free) works out the look
+of the valley from the season, how far its day has gone (the stage, `Weather.Clock / DayLength`, which the year bar
+shows) and the snow: the blossom and fresh green, the autumn colours, the frost and how bare the crowns are, which
+`ValleySeasonLook` gives the shaders as `valley_season` (x, y, z, w), and how far the spring's flowers have come up, how
+big the heaps of leaves are and how many leaves fall. The end of each season looks as the start of the next, so a
+morning turns the year with no jump. In the spring the snow of the winter melts first (`Year.SnowRate`: three minutes
+of sunshine, less in the rain; a spring game loaded in the morning still has the snow of that morning), and while it
+lies the grass stays white and the crowns bare; after the thaw the grass greens, the trees leaf out and blossom and the
+flowers come up, and late in the spring the blossom falls and the flowers wither into the summer. In the autumn the
+leaves turn, then fall, thin the crowns and heap up under the trees; in the winter the frost whitens the grass, the
+snow lies down within half a minute of a snowfall and the heaps sleep under it until the thaw. Each tree turns,
+blossoms and goes bare in its own time (`tree_pick` in `Foliage.gdshader`), and each flower and heap grows in its own
+(`grown` in `SpringFlower.gdshader` and `LeafHeap.gdshader`). The flowers come up only in the spring and the heaps
+grow only in the autumn (`YearLook.Toward`). A season the witch or the dormouse calls comes at its middle
+(`YearLook.Called`, `ValleySeasonLook.Call`) over twelve seconds (`ValleySeasonLook.Blend`), and the snow lies down or
+melts after it as the weather lets it; a loaded game looks at once as it should.
+
 In the winter rain falls as snow (`Rain.gdshader`'s `snow`), there is no lightning, and `Weather.Snow` rises to a cover
 that the global uniform `valley_snow` lays on the grass (shorter), the meadow ground, the roads, paths and walkways
 (packed, greyer in the wheel lines), the roofs (`RoofTiles`), the upward faces of buildings (`Facade`) and the tops of
 the trees; rain melts it, and its water makes mud. `Weather.Mud` (`valley_mud`) darkens the roads, paths and meadow
 ground and makes them shine; the autumn stays damp between its rains (`Damp`), so its puddles stay. `SnowDrifts` builds
 banks of snow beside both road networks, from a random generator of its own and only once snow first lies, so no
-fingerprint changes. `WheelTracks` cuts ruts instead of the trail of the garage (`Ruts`: a deep snow) and leaves darker
-tracks that last longer in the mud. `CarMud` (in `Vehicles`) gives each car a mud overlay (`CarMud.gdshader`, the
+fingerprint changes. `CarMud` (in `Vehicles`) gives each car a mud overlay (`CarMud.gdshader`, the
 `NextPass` of the car's outline overlay, set only while the car is dirty): driving fast on muddy ground dirties the car,
 rain and wading wash it slowly, and the garage washes it at once (`Texts.GarageWashed`).
 
-`TreeSeasons` says what the year does to a part of a plant (`Foliage.gdshader`'s `seasonal`): the crowns of the
-broadleaf trees blossom in the spring, turn orange and thin out in the autumn and are a lattice of bare twigs in the
-winter (`discard`, so no mesh changes), their small leaves, fruit and blossom fall, and the bark, the conifers (`cone`
-or a needle green) and the bushes stay. `FoliageOutline`'s `seasonal` shrinks the outline of a bare crown. `Blooms`
-hides the flowers, ferns and other small plants of `Vegetation` under a deep snow. Saved as `SaveData.Day.Season`
-(`-1` in a save from before the year turned, which keeps the dormouse's season or the summer; rule `HasInvalidYear`),
-checked by `year-checks` and `YearUnitChecks` in `unit-checks`, and staged by `YearCaptures` (views `year-spring`,
-`year-autumn`, `year-winter`, `year-village-winter` and `year-mud`).
+`GroundDepth` (scene-free) says how deep the snow and the mud lie at a point: `SnowField` puts thin snow in some places
+and deep drifts in others, `MudField` gathers the mud in holes some ten metres across, and `Under` (or `At` for a point
+of the `World`) gives the `Footing` under a wheel, packed thin and shallow on a road and swept on a bridge, a deck or a
+paved yard. The same fields are worked out in `Season.gdshaderinc` (`snow_field`, `mud_field`) with the same integer
+hash, so the car sinks where a drift or a hole is drawn: the grass is buried in a drift and sinks brown into a hole,
+the meadow ground and the field paths are whiter and shaded in a drift (`snow_drift`) and dark and glossy with muddy
+water in a hole (`mud_hole`), and a road has shallower holes of its own. `Vehicle.Ground` (given by `Game.TickYear`)
+reads the `Footing` each physics frame into `Vehicle.Underfoot`: its `Drag` lowers the top speed (to a half in the
+deepest drift), the acceleration and the grip, `Sink` lowers the model a little, `WheelSpray` throws up snow or clods
+of mud behind the rear wheels, and `CarMud` splashes as deep as the mud under the car. `WheelTracks` cuts ruts in the
+snow and in the mud instead of the trail of the garage (`Ruts`), wider and darker the deeper they are; each segment
+carries its kind and depth in `UV2.y`, so plain marks fade after 25 seconds, ruts in the mud after two and a half
+minutes and ruts in the snow after four, and the ruts stay when the car drives on with a trail of hearts.
+
+`YearScenery` holds what a season puts in the meadows, each made the first time it is needed, from a random generator
+of its own, so no world fingerprint changes, growing and going with `YearLook`, and played with by both cars:
+`SpringFlowers` sows clumps of tulips, daffodils, crocuses, daisies and forget-me-nots a block of 40 m at a time round
+the car (`SpringFlower.gdshader`), and a car lays them flat for twenty seconds; `LeafHeaps` lays heaps of leaves under
+the broadleaf trees (`Vegetation.Broadleaves`, `LeafHeap.gdshader`) that a car scatters in a burst of leaves and that
+heap up again; and `Snowmen` stands a few snowmen in the meadows beside the roads, which a car knocks to a puff of snow
+(`Texts.SnehulakRozbity`), which stand again a while later, and which grow and melt with the snow. Nothing of it is
+solid or saved.
+
+`TreeSeasons` says what the year does to a part of a plant (`Foliage.gdshader`'s `seasonal`): most crowns of the
+broadleaf trees blossom white or pink in the spring (`tree_pick`, from the root of the tree) and a few bushes golden;
+the crowns turn orange and thin out in the autumn and are a lattice of bare twigs in the winter (`discard`, so no mesh
+changes), their small leaves, fruit and blossom fall, and the bark, the conifers (`cone` or a needle green) and the
+bushes stay. `FoliageOutline`'s `seasonal` shrinks the outline of a bare crown. `Blooms` hides the flowers, ferns and
+other small plants of `Vegetation` under a deep snow. Saved as `SaveData.Day.Season` (`-1` in a save from before the
+year turned, which keeps the dormouse's season or the summer; rule `HasInvalidYear`), checked by `year-checks` and
+`YearUnitChecks` in `unit-checks`, and staged by `YearCaptures` (views `year-spring`, `year-autumn`, `year-winter`,
+`year-village-winter`, `year-mud`, and over the game's own frames `year-drift`, `year-ruts-mud`, `year-snowman`,
+`year-leaves` and `year-flowers`, and the changes of season `year-thaw`, `year-late-spring`, `year-turning`,
+`year-leaf-fall` and `year-first-snow`).
 
 ### `IChallenge` and generators in `Mathematics` and `Letters`
 

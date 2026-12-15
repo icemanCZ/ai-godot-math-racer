@@ -186,7 +186,14 @@ public partial class Game
         }
         if (valleyLook.Season != Weather.Year.Season)
             valleyLook.Set(Weather.Year.Season, false);
-        valleyLook.Tick(dt, vehicle.Position, Weather.WindStrength, Weather.Snowing ? Weather.Precipitation : 0);
+        valleyLook.Tick(
+            dt,
+            Weather.Clock / Weather.DayLength,
+            Weather.Snow,
+            vehicle.Position,
+            Weather.WindStrength,
+            Weather.Snowing ? Weather.Precipitation : 0
+        );
         if (world.SeasonsYard is not { } yard)
             return;
         yard.Sounded ??= SaySeasonsSound;
@@ -435,7 +442,7 @@ public partial class Game
         if (State != GameState.SeasonsStatus || !SeasonsCalendarFull || !Year.IsKnown(season))
             return;
         Weather.SetSeason((ValleySeason)season);
-        valleyLook?.Set(Weather.Year.Season, false);
+        valleyLook?.Call(Weather.Year.Season);
         ShowSeasons();
         Speak(SeasonsTexts.Valley(Weather.Year.Season), world.Dormouse);
         SaveProgress();

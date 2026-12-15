@@ -479,6 +479,9 @@ internal static class Texts
             _ => "Ráno přišlo léto. Je teplo a sluníčko svítí.",
         };
 
+    /// <summary>A car knocked a snowman down; it stands again a while later.</summary>
+    public const string SnehulakRozbity = "Bum! Sněhulák se rozsypal. Za chvíli ho zase postavíme.";
+
     public const string GarageWashed = "Autíčko bylo samé bláto, tak jsme ho v garáži umyli.";
 
     // GameUi.Works

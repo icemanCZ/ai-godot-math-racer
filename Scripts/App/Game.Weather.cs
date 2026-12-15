@@ -74,15 +74,16 @@ public partial class Game
     }
 
     /// <summary>
-    /// A season of the witch's panel: the whole valley turns to it at once, with the season's own weather, and the
-    /// seasons go on turning from there, one each morning.
+    /// A season of the witch's panel: the whole valley turns to the middle of it over a few seconds, with the season's
+    /// own weather; the snow lies down or melts as the weather lets it, and the seasons go on turning from there, one each
+    /// morning.
     /// </summary>
     internal void SelectSeason(int season)
     {
         if (State != GameState.WeatherChoice || !Year.IsKnown(season))
             return;
         Weather.SetSeason((ValleySeason)season);
-        ValleyLook?.Set(Weather.Year.Season, false);
+        ValleyLook?.Call(Weather.Year.Season);
         world.Witch.Celebrate();
         CloseInteraction();
         Speak(Texts.SeasonCalled((ValleySeason)season), world.Witch);
@@ -101,6 +102,14 @@ public partial class Game
 
     internal SnowDrifts? Drifts => drifts;
 
+    /// <summary>The flowers of the spring, the heaps of leaves of the autumn and the snowmen of the winter.</summary>
+    private YearScenery? scenery;
+
+    internal YearScenery? Scenery => scenery;
+
+    /// <summary>Where the cars are and how fast they go, gathered every frame for the scenery of the year.</summary>
+    private readonly System.Collections.Generic.List<(Vector3 Position, float Speed)> carsOnGround = new();
+
     /// <summary>
     /// What the season does to the ground under the cars: ruts in the snow, dark tracks and mud on the coachwork after
     /// rain, and the banks of snow beside the roads in the winter.
@@ -112,12 +121,22 @@ public partial class Game
         if (State == GameState.Paused)
             dt = 0;
         float rain = Weather.Snowing ? 0 : Weather.Precipitation;
+        carsOnGround.Clear();
         foreach (var car in secondCar == null ? new[] { firstCar } : new[] { firstCar, secondCar })
         {
-            car.Tracks.Snow = Weather.Snow;
-            car.Tracks.Mud = Weather.Mud;
-            car.Mud.Tick(dt, car, Weather.Mud, rain);
+            // The car feels the snow and the mud of the very place it is on (GroundDepth): drifts and holes hold it.
+            car.Ground ??= p => GroundDepth.At(world, p, Weather.Snow, Weather.Mud);
+            car.Mud.Tick(dt, car, car.Underfoot.Mud, rain);
+            carsOnGround.Add((car.Position, car.Speed));
         }
+        if (scenery == null)
+        {
+            scenery = new YearScenery { Name = "YearScenery" };
+            world.AddChild(scenery);
+            scenery.Setup(world);
+        }
+        if (scenery.Tick(dt, ValleyLook?.Look ?? default, Weather.Snow, firstCar.Position, carsOnGround))
+            Speak(Texts.SnehulakRozbity, null, false);
         if (drifts == null && Weather.Snow > .01f)
         {
             drifts = new SnowDrifts { Name = "SnowDrifts" };

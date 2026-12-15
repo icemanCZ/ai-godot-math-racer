@@ -19,6 +19,8 @@ varying float tip_height;
 varying float meadow_tint;
 // A number of the tuft from 0 to 1: which of them flower in the spring, and in which colour.
 varying float flower;
+// How deep the mud is round the tuft (GroundDepth): in a hole the blades sink and are brown with it.
+varying float muddy;
 
 // Darker and less yellow than the first meadow, which was bright enough to draw the eye from the road.
 uniform vec4 grass_low : source_color = vec4(0.30, 0.49, 0.21, 1.0);
@@ -98,8 +100,10 @@ void vertex() {
         ? vec2(axis_x.y * axis_z.z - axis_z.y * axis_x.z, axis_z.y * axis_x.x - axis_x.y * axis_z.x) / det
         : vec2(0.0);
     float base = root.y + dot(VERTEX.xz - root.xz, slope);
-    // Under deep snow only the tips of the tufts stick out.
-    float buried = 1.0 - valley_snow * 0.6;
+    // Under a thin snow the tips of the tufts stick out and in a deep drift they are gone (GroundDepth.SnowField);
+    // they sink into a hole of mud.
+    muddy = smoothstep(0.3, 0.6, mud_depth(root.xz, false));
+    float buried = (1.0 - clamp(snow_depth(root.xz) * 1.15, 0.0, 0.95)) * (1.0 - muddy * 0.8);
     VERTEX.y = base + (VERTEX.y - base) * fade * (1.0 - flatten * 0.88) * buried;
     VERTEX.xz += (wind * (1.0 - flatten) + push * (0.48 + min(speed, 20.0) * 0.008)) * weight * fade;
 }
@@ -112,6 +116,7 @@ void fragment() {
     green = mix(green, spring_flower(fract(flower * 13.7)), blooming);
     // The winter: snow lies on the blades, thicker as it deepens.
     green = mix(green, SNOW_COLOR * mix(0.86, 1.0, tip_height), clamp(valley_snow * 1.3, 0.0, 1.0));
+    green = mix(green, MUD_COLOR * mix(0.8, 1.1, tip_height), muddy * 0.85);
     ALBEDO = green;
     // Soft fill keeps the meadow color even on blades facing away from the sun.
     EMISSION = green * 0.06;

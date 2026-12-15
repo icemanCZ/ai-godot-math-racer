@@ -35,6 +35,9 @@ public partial class Vegetation : Node3D
 
     /// <summary>The trees of the old valley, as they were generated; every saved valley was made with them.</summary>
     internal IEnumerable<Vector3> TreePositions => treePositions.Values.SelectMany(trees => trees);
+
+    /// <summary>Where the broadleaf trees stand, with their size: the autumn heaps their leaves under them.</summary>
+    internal List<(Vector3 Foot, float Size)> Broadleaves { get; } = new();
     private Terrain ground = null!;
     private readonly (Vector2 Center, int Type)[] GroveRegions = CreateGroveRegions();
     public Vector3 PreviewSpot { get; private set; }
@@ -663,6 +666,8 @@ public partial class Vegetation : Node3D
         if (!trees.TryGetValue(cell, out var positions))
             trees[cell] = positions = new();
         positions.Add(p);
+        if (type != 2)
+            Broadleaves.Add((p, s));
         int planted = outlandPass ? ++OutlandTreeCount : ++TreeCount;
         if (outlandPlanning)
         {

@@ -207,6 +207,16 @@ blades toward the level of that point, so on a steep slope the uphill part of ev
 tuft is now sheared to the slope where it grows (`Grass.Slope`, the basis of the instance), and the shader reads the
 slope back from `MODEL_MATRIX` and flattens toward that plane instead of the level one. The capture view
 `grass-slope` finds the steepest meadow of a seed and looks at it; compare it before and after a change of the grass.
+
+### A broken shader passes every check
+
+A varying of `LeafHeap.gdshader` had the name of a function of `Season.gdshaderinc` (`snowed`), so the shader did not
+compile (2026-12-15). Godot only printed `SHADER ERROR` and drew nothing, and `year-checks` passed, because no check
+looks at what is drawn. After a change of a shader, take a capture that shows it and look for `SHADER ERROR` in its
+output, not only at the picture. The same goes for a view that needs the car to drive: calling `_PhysicsProcess` by
+hand during the staging of a capture did not move the car, so such a view plays over the game's own frames
+(`YearCaptures.Play`).
+
 ## Saves
 
 ### A save the game wrote can still be refused

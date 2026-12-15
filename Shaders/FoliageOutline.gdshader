@@ -17,13 +17,13 @@ void vertex() {
     foliage_sway(VERTEX, NORMAL, INSTANCE_CUSTOM, MODEL_MATRIX, TIME, tree_motion);
     float distance_to_camera = distance(VERTEX, CAMERA_POSITION_WORLD);
     float fade = 1.0 - smoothstep(35.0, 110.0, distance_to_camera);
-    // Bare in the winter: the outline shrinks into the crown and is gone.
-    float bare = seasonal ? smoothstep(0.2, 0.6, valley_season.z) : 0.0;
+    // Bare in the late autumn and the winter (valley_season.w): the outline shrinks into the crown and is gone.
+    float bare = seasonal ? smoothstep(0.35, 0.75, valley_season.w) : 0.0;
     VERTEX += normalize(NORMAL) * thickness * fade * (1.0 - bare) - normalize(NORMAL) * bare * 0.5;
 }
 
 void fragment() {
-    if (seasonal && valley_season.z > 0.6) {
+    if (seasonal && valley_season.w > 0.75) {
         discard;
     }
     ALBEDO = outline_color.rgb;

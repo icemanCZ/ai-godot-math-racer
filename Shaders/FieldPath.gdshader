@@ -68,7 +68,11 @@ void fragment() {
         discard;
     }
     color = muddied(color, p, bare) * mix(vec3(1.0), vec3(0.68, 0.72, 0.76), road_wetness);
-    ALBEDO = snowed(color, p, snow_cover(p, 1.0) * (1.0 - bare * 0.3));
-    ROUGHNESS = mix(0.98, 0.7, road_wetness);
+    // A field path is open ground to the car (GroundDepth): its holes of mud and its drifts are the meadow's.
+    float mud = mud_depth(p, false);
+    color = mud_hole(color, p, mud);
+    float snow = snow_cover(p, 1.0) * (1.0 - bare * 0.3);
+    ALBEDO = snow_drift(snowed(color, p, snow), p, snow_depth(p));
+    ROUGHNESS = mix(mix(0.98, 0.7, road_wetness), 0.35, mud_gloss(mud) * (1.0 - snow));
     SPECULAR = 0.1;
 }

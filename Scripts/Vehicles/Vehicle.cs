@@ -109,8 +109,21 @@ public partial class Vehicle : CharacterBody3D
         // Shared axles preserve wheel rotation when swapping coachwork.
         VehicleModel.BuildDisplay(model, Appearance, wheels);
         Mud.Attach(model);
+        AddChild(Spray);
         Reset();
     }
+
+    /// <summary>
+    /// The snow and the mud under the car at a point (<see cref="GroundDepth"/>), which the game gives as the season
+    /// changes; without it the ground is bare.
+    /// </summary>
+    internal Func<Vector3, Footing>? Ground { get; set; }
+
+    /// <summary>The snow and the mud under the car now: a deep drift or a hole of mud holds it back.</summary>
+    internal Footing Underfoot { get; private set; } = Footing.Bare;
+
+    /// <summary>The snow or the mud the wheels throw up behind the car.</summary>
+    internal WheelSpray Spray { get; } = new();
 
     /// <summary>How muddy the car is, and the mud on its coachwork.</summary>
     internal CarMud Mud { get; } = new();
@@ -176,12 +189,16 @@ public partial class Vehicle : CharacterBody3D
         float target =
             (throttle >= 0 ? throttle * Settings.MaxSpeed : throttle * Settings.ReverseSpeed) * LoadFactor * boost;
         bool braking = DriveControls.Pressed(Device, "brake");
+        // Deep snow and deep mud hold the car back: it slows to what it can make there and gathers speed slowly.
+        Underfoot = Ground?.Invoke(Position) ?? Footing.Bare;
+        float drag = Underfoot.Drag;
+        target *= 1 - drag;
         if (braking)
             target = 0;
         float rate =
             braking ? 25
             : throttle == 0 ? 4
-            : Settings.Acceleration * LoadFactor;
+            : Settings.Acceleration * LoadFactor * (1 - drag * .6f);
         if (LaunchOptions.GodMode && Mathf.Abs(Speed) > Settings.MaxSpeed)
             rate = Mathf.Max(rate, Settings.Acceleration * Settings.GodModeBoost);
         Speed = Mathf.MoveToward(Speed, target, rate * boost * dt);
@@ -220,7 +237,7 @@ public partial class Vehicle : CharacterBody3D
         // The handbrake loosens lateral grip: the body turns while momentum
         // keeps carrying the car along its previous direction. Grip returns smoothly.
         var movement = new Vector3(Velocity.X, 0, Velocity.Z);
-        movement = movement.Lerp(forward * Speed, 1 - Mathf.Exp(-(braking ? 1.5f : 18f) * dt));
+        movement = movement.Lerp(forward * Speed, 1 - Mathf.Exp(-(braking ? 1.5f : 18f * (1 - drag)) * dt));
         movement = movement.LimitLength(Mathf.Abs(Speed));
         Velocity = new Vector3(movement.X, Velocity.Y - 24 * dt, movement.Z);
         var previousPosition = Position;
@@ -293,9 +310,12 @@ public partial class Vehicle : CharacterBody3D
                 - Surface(Position.X - forward.X, Position.Z - forward.Z)
             ) / 2;
         model.Rotation = model.Rotation.Lerp(new Vector3(Mathf.Atan(slope), 0, bank - steer * Speed * .003f), dt * 7);
+        // In a deep drift or a hole of mud the wheels sink in a little.
+        model.Position = model.Position.Lerp(Vector3.Down * Underfoot.Sink, dt * 4);
         foreach (var wheel in wheels)
             wheel.RotateX(-Speed * dt * 2);
         if (LeavesTracks)
             Tracks.Update(dt, this, terrain, roads);
+        Spray.Update(this);
     }
 }

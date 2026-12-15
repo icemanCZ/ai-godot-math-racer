@@ -16,12 +16,15 @@ using MathRacer.Vehicles;
 namespace MathRacer.Diagnostics;
 
 /// <summary>
-/// The year of the valley in a game (<see cref="Year"/>): a new game is in the summer; the witch's panel offers the four
-/// seasons; her winter snows, the snow lies down, the banks of snow rise beside the roads, a blizzard has no lightning
-/// and the wheels cut ruts instead of a stamp trail; her autumn rains, the ground stays damp with puddles, the mud
-/// darkens the tracks and dirties the car, and the rain washes a car that stands; the spring melts the snow and
-/// blossoms; a morning brings the next season with its own weather; and the season is saved, while a save from before
-/// the year turned loads in the summer.
+/// The year of the valley in a game (<see cref="Year"/>): a new game is in the summer; the witch's panel offers the
+/// four seasons; her winter snows, the snow lies down, the banks of snow rise beside the roads, a blizzard has no
+/// lightning and the wheels cut ruts instead of a stamp trail; the snow lies deep in drifts and thin elsewhere, a drift
+/// slows the car while the road does not, and the car cuts ruts and throws up snow there; a slow car passes a snowman
+/// and a fast one knocks it down, and it stands again; her autumn rains, the ground stays damp with puddles, a hole of
+/// mud slows the car, cuts ruts that stay when it drives on and dirties the car, and the rain washes a car that stands;
+/// the autumn lays heaps of leaves that a car scatters and that heap up again; the spring melts the snow, blossoms and
+/// sows flowers that a car lays flat for a while; a morning brings the next season with its own weather; and the
+/// season is saved, while a save from before the year turned loads in the summer.
 /// </summary>
 public partial class YearChecks(Game game, World world, Vehicle car) : Node
 {
@@ -54,8 +57,8 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
                 weather.Snowing && rain.Visible && (float)ShaderOf(rain).GetShaderParameter("snow") == 1,
                 "what falls in the winter is snowflakes"
             );
-            Pass(20);
-            Check(weather.Snow > .95f, $"the snow lies down within twenty seconds ({weather.Snow:0.00})");
+            Pass(35);
+            Check(weather.Snow > .95f, $"the snow lies down within half a minute of snowfall ({weather.Snow:0.00})");
             Check(!puddles.Visible && weather.Mud < .05f, "the winter ground is frozen: no puddles and no mud");
             await Frame();
             Check(
@@ -85,6 +88,54 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
             );
             car.Appearance.ApplyTrail("tyres");
 
+            // ---- The snow lies deep in drifts and thin elsewhere, and a drift holds the car back ----
+            var (deep, shallow) = YearSpots.Find(world, p => GroundDepth.SnowField(p.X, p.Z));
+            var inDrift = GroundDepth.At(world, deep, weather.Snow, weather.Mud);
+            var thinSnow = GroundDepth.At(world, shallow, weather.Snow, weather.Mud);
+            Check(
+                inDrift.Snow > .9f && thinSnow.Snow < .4f && inDrift.Drag > .4f && thinSnow.Drag < .05f,
+                $"the snow lies in deep drifts ({inDrift.Snow:0.00}) and thin elsewhere ({thinSnow.Snow:0.00})"
+            );
+            await Drive(3);
+            float onRoad = car.Speed;
+            Check(car.Underfoot is { Firm: true, Drag: 0 }, "the ploughed road does not hold the car back");
+            await Drive(3, deep);
+            float inSnow = car.Speed;
+            Check(
+                onRoad > Settings.MaxSpeed * .9f && inSnow < onRoad * .65f && inSnow > 3,
+                $"a deep drift slows the car ({inSnow:0.0} m/s against {onRoad:0.0} on the road), but it gets through"
+            );
+            Check(
+                car.Tracks.RutCount.Snow > 10 && car.Spray.Spraying,
+                $"the wheels cut deep ruts ({car.Tracks.RutCount.Snow}) and throw up the snow"
+            );
+
+            // ---- Snowmen ----
+            await Frame();
+            var scenery = game.Scenery!;
+            var snowmen = scenery.Snowmen;
+            Check(
+                snowmen is { Visible: true, Count: >= 4 }
+                    && snowmen.Standing == snowmen.Count
+                    && snowmen.Places.All(p =>
+                        world.Routes.EdgeDistance(p) > 2.5f && world.OutlandRoutes.EdgeDistance(p) > 2.5f
+                    ),
+                $"a few snowmen stand in the meadows beside the roads ({snowmen?.Count ?? 0})"
+            );
+            var snowman = snowmen!.Places.First();
+            Check(
+                !snowmen.Tick(.1f, new[] { (snowman + Vector3.Up * .3f, .5f) }),
+                "a car that creeps up to a snowman leaves it standing"
+            );
+            Check(
+                snowmen.Tick(.1f, new[] { (snowman + Vector3.Up * .3f, 6f) }) && snowmen.Standing == snowmen.Count - 1,
+                "a car that drives into a snowman knocks it down"
+            );
+            var far = new[] { (snowman + new Vector3(100, 0, 0), 0f) };
+            for (float t = 0; t < Snowmen.Rebuild + 1; t += .5f)
+                snowmen.Tick(.5f, far);
+            Check(snowmen.Standing == snowmen.Count, "a while later the snowman stands again");
+
             // ---- The season is saved ----
             string folder = DiagnosticArtifacts.PathFor($"year-checks/{Settings.Seed}");
             string path = $"{folder}/winter.json";
@@ -100,7 +151,43 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
             Check(weather.Wetness > .9f && weather.Mud > .6f, $"the rain makes mud ({weather.Mud:0.00})");
             await Frame();
             Check(!world.Plants.Blooms.Covered, "the flowers come out of the melted snow");
-            Check(car.Tracks.Mud > .6f && !car.Tracks.Ruts, "the wheels know the ground is muddy");
+            Check(!car.Tracks.Ruts || car.Underfoot.Mud > .3f, "the wheels know the ground is muddy");
+
+            // ---- The mud gathers in holes, which hold the car back and take ruts ----
+            var (hole, firm) = YearSpots.Find(world, p => GroundDepth.MudField(p.X, p.Z));
+            var inHole = GroundDepth.At(world, hole, weather.Snow, weather.Mud);
+            var onFirm = GroundDepth.At(world, firm, weather.Snow, weather.Mud);
+            Check(
+                inHole.Mud > .6f && onFirm.Mud < .25f && inHole.Drag > .2f && onFirm.Drag == 0,
+                $"the mud is deep in holes ({inHole.Mud:0.00}) and shallow on firm ground ({onFirm.Mud:0.00})"
+            );
+            await Drive(3, hole);
+            Check(
+                car.Speed < Settings.MaxSpeed * .85f && car.Tracks.RutCount.Mud > 10 && car.Spray.Spraying,
+                $"a hole of mud slows the car ({car.Speed:0.0} m/s), the wheels cut ruts in it ({car.Tracks.RutCount.Mud}) and throw up mud"
+            );
+            car.Appearance.ApplyTrail("hearts");
+            await Drive(1);
+            Check(car.Tracks.RutCount.Mud > 10, "the ruts stay behind when the car goes on with a trail of hearts");
+            car.Appearance.ApplyTrail("tyres");
+
+            // ---- Heaps of leaves ----
+            Pass(1);
+            Settle();
+            await Frame();
+            var leaves = scenery.Leaves;
+            Check(
+                leaves is { Visible: true, Count: > 50 } && !snowmen.Visible,
+                $"heaps of leaves lie under the trees in the autumn ({leaves?.Count ?? 0}), and the snowmen are gone"
+            );
+            var heap = leaves!.Places.First();
+            Check(
+                leaves.Tick(.1f, new[] { (heap + Vector3.Up * .3f, 5f) }) > 0 && leaves.Scattered == 1,
+                "a car that drives through a heap of leaves scatters it"
+            );
+            for (float t = 0; t < LeafHeaps.Regrow + 6; t += .5f)
+                leaves.Tick(.5f, new[] { (heap + new Vector3(100, 0, 0), 0f) });
+            Check(leaves.Scattered == 0, "a while later the leaves heap up again");
             car.Mud.Set(0, car);
             await Drive(8);
             float dirty = car.Mud.Level;
@@ -123,9 +210,23 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
             // ---- The witch's spring ----
             Choose(ValleySeason.Spring);
             Check(weather.Current == WeatherKind.Clear, "the witch's spring begins with sunshine");
-            for (int i = 0; i < 300; i++)
-                game.ValleyLook?.Tick(.05f, car.Position, 0, 0);
+            Settle();
             Check(game.ValleyLook is { Weights.X: > .99f }, "the spring tints the valley (and its trees blossom)");
+            var flowers = scenery.Flowers;
+            flowers.SowAll(car.Position);
+            await Frame();
+            Check(
+                flowers is { Visible: true, Count: > 100 }
+                    && leaves is { Visible: false }
+                    && flowers.Places.All(p => world.Routes.EdgeDistance(p) > .5f),
+                $"the meadows round the car are full of spring flowers ({flowers.Count}), off the roads"
+            );
+            var flower = flowers.Places.First();
+            flowers.Tick(.1f, 1, car.Position, new[] { (flower + Vector3.Up * .3f, 5f) });
+            Check(flowers.Flattened > 0, "a car that drives over the flowers lays them flat");
+            for (float t = 0; t < SpringFlowers.StandAgain + 1; t += .5f)
+                flowers.Tick(.5f, 1, car.Position, Array.Empty<(Vector3, float)>());
+            Check(flowers.Flattened == 0, "a while later the flowers stand up again");
             await Frame();
             var yearBar = game.FindChild("HudYear", true, false) as YearBar;
             var clockBadge = game.FindChild("HudClock", true, false) as ClockPicture;
@@ -157,6 +258,43 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
                 weather.Year.Season == ValleySeason.Autumn && weather.Current == WeatherKind.Rain,
                 "the morning after the summer brings the autumn with rain"
             );
+
+            // ---- The winter melts into the spring, bit by bit ----
+            Choose(ValleySeason.Winter);
+            Pass(40);
+            weather.SetTime(DayTime.Dawn, instant: true);
+            Pass(59);
+            var lastOfWinter = YearLook.Of(weather.Year.Season, weather.Clock / Weather.DayLength, weather.Snow);
+            Pass(2);
+            var firstOfSpring = YearLook.Of(weather.Year.Season, weather.Clock / Weather.DayLength, weather.Snow);
+            Check(
+                weather.Year.Season == ValleySeason.Spring && lastOfWinter.Distance(firstOfSpring) < .05f,
+                "the morning turns the winter to the spring with no jump in the look of the valley"
+            );
+            await Frame();
+            var look = game.ValleyLook!;
+            float biggest = 0;
+            YearLook? melting = null;
+            for (float t = 0; t < 300; t += .5f)
+            {
+                var was = look.Look;
+                Pass(.5f);
+                look.Tick(.5f, weather.Clock / Weather.DayLength, weather.Snow, car.Position, 0, 0);
+                biggest = Mathf.Max(biggest, was.Distance(look.Look));
+                if (t >= 60 && melting == null)
+                {
+                    melting = look.Look;
+                    Check(
+                        weather.Snow is > .3f and < .9f && melting is { Winter: > .95f, Spring: 0, Flowers: 0 },
+                        $"the snow melts bit by bit ({weather.Snow:0.00}) and the valley stays white while it lies"
+                    );
+                }
+            }
+            Check(
+                weather.Snow == 0 && look.Look is { Winter: < .1f, Bare: < .5f, Spring: > .5f, Flowers: > .2f },
+                $"after the thaw the grass greens, the trees leaf out and blossom and the flowers come up ({look.Look})"
+            );
+            Check(biggest < .05f, $"nothing of the look jumps while the spring comes ({biggest:0.000})");
 
             // ---- Loading ----
             game.RestoreProgress(saved!);
@@ -201,6 +339,13 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
         game.SelectSeason((int)season);
     }
 
+    /// <summary>The look of the year comes in whole, as it does a few seconds after the witch calls a season.</summary>
+    private void Settle()
+    {
+        for (float t = 0; t < ValleySeasonLook.Blend + 1; t += .1f)
+            game.ValleyLook?.Tick(.1f, weather.Clock / Weather.DayLength, weather.Snow, car.Position, 0, 0);
+    }
+
     /// <summary>The weather goes on for <paramref name="seconds"/>, a tenth of a second at a time.</summary>
     private void Pass(float seconds)
     {
@@ -208,17 +353,24 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
             weather.Tick(.1f);
     }
 
-    /// <summary>The car drives along a road for <paramref name="seconds"/> of frames.</summary>
-    private async Task Drive(float seconds)
+    /// <summary>
+    /// The car drives along a road for <paramref name="seconds"/> of frames, feeling the ground of
+    /// <paramref name="ground"/> (a drift, a hole of mud) or of the road where it starts, so the road's bends do not
+    /// matter.
+    /// </summary>
+    private async Task Drive(float seconds, Vector3? ground = null)
     {
-        var (start, forward) = world.Routes.NavigationAnchors[world.Routes.NavigationAnchors.Count / 3];
-        start.Y = world.Routes.SurfaceHeight(start, world.Ground.Height(start.X, start.Z));
+        var (start, forward) = YearSpots.Road(world);
+        var feel = ground ?? start;
+        var own = car.Ground;
+        car.Ground = _ => GroundDepth.At(world, feel, weather.Snow, weather.Mud);
         car.SetPose(start + Vector3.Up * .15f, Mathf.Atan2(-forward.X, -forward.Z));
         await Frame();
         Input.ActionPress("accelerate");
         for (int frame = 0; frame < seconds * 60; frame++)
             await Frame();
         Input.ActionRelease("accelerate");
+        car.Ground = own;
     }
 
     private SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

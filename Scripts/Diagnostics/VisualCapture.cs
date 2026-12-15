@@ -641,6 +641,8 @@ public partial class VisualCapture : Node
             camera.Position = penSite.Local(16, -12) + Vector3.Up * 16;
             camera.LookAt(penSite.Local(-2, 10));
         }
+        else if (YearCaptures.Plays(view))
+            await YearCaptures.Play(this, camera, world, car, view);
         else if (OutlandFraming.Frame(camera, world, car, view)) { }
         else if (view == "hunter-close" && world.Hunter is { } hunterClose)
         {

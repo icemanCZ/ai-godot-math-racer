@@ -113,9 +113,10 @@ internal sealed class Year
     internal static float Drying(ValleySeason season) => season == ValleySeason.Autumn ? .01f : .028f;
 
     /// <summary>
-    /// How fast the snow cover grows or shrinks a second, toward 1 in the winter and toward 0 otherwise: it lies down
-    /// quickly while it snows, and it melts faster in the rain.
+    /// How fast the snow cover grows or shrinks a second, toward 1 in the winter and toward 0 otherwise: it lies down in
+    /// well under a minute of a snowfall and slowly under a clear sky, and the thaw takes three minutes of sunshine, less
+    /// in the rain, so the grass and the flowers come out of it bit by bit.
     /// </summary>
     internal static float SnowRate(ValleySeason season, float precipitation) =>
-        Snows(season) ? .02f + precipitation * .07f : .015f + precipitation * .03f;
+        Snows(season) ? .004f + precipitation * .045f : .0055f + precipitation * .025f;
 }

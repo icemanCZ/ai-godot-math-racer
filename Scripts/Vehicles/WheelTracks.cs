@@ -10,14 +10,17 @@ namespace MathRacer.Vehicles;
 /// <summary>Bounded, world-space tyre ribbons, sampled by distance rather than speed.</summary>
 public partial class WheelTracks : MeshInstance3D
 {
-    /// <summary>How long a plain mark stays, a muddy one and a rut in the snow, in seconds.</summary>
+    /// <summary>
+    /// How long a plain mark stays, in seconds; a rut in the mud or in the snow stays much longer, and the shader fades
+    /// each segment by its own kind (<c>Shaders/WheelTracks.gdshader</c>).
+    /// </summary>
     private const float Lifetime = 25;
-    private const float MudLifetime = 40;
-    private const float RutLifetime = 60;
+    private const float MudLifetime = 150;
+    private const float SnowLifetime = 240;
 
     // At most two segments per physics tick: retain the whole fade interval
     // even at full speed instead of abruptly deleting still-visible tracks.
-    private const int Capacity = 4096;
+    private const int Capacity = 8192;
 
     private const int VerticesPerSegment = 6;
 
@@ -25,10 +28,6 @@ public partial class WheelTracks : MeshInstance3D
     private const float NeverBorn = -1000;
 
     private static readonly StringName TrackTime = "track_time";
-    private static readonly StringName SnowParameter = "snow";
-    private static readonly StringName MudParameter = "mud";
-    private static readonly StringName FadeStart = "fade_start";
-    private static readonly StringName FadeEnd = "fade_end";
 
     private readonly record struct Segment(
         Vector3 A,
@@ -37,7 +36,9 @@ public partial class WheelTracks : MeshInstance3D
         Vector3 D,
         float Along,
         float Length,
-        float Born
+        float Born,
+        float Kind,
+        float Lifetime
     );
 
     private readonly Queue<Segment> segments = new();
@@ -64,6 +65,22 @@ public partial class WheelTracks : MeshInstance3D
     internal int SegmentCount => segments.Count;
     internal float DistanceRecorded => along[0] + along[1];
     internal float OldestAge => segments.Count == 0 ? 0 : time - segments.Peek().Born;
+
+    /// <summary>How many segments are ruts in the snow and in the mud, for the checks.</summary>
+    internal (int Snow, int Mud) RutCount
+    {
+        get
+        {
+            int snow = 0,
+                mud = 0;
+            foreach (var s in segments)
+            {
+                snow += s.Kind >= 1 ? 1 : 0;
+                mud += s.Kind <= -1 ? 1 : 0;
+            }
+            return (snow, mud);
+        }
+    }
 
     internal int HiddenSamples(Terrain terrain, Roads roads)
     {
@@ -109,42 +126,27 @@ public partial class WheelTracks : MeshInstance3D
         return node;
     }
 
-    /// <summary>How deep the snow is under the wheels, 0 to 1 (the season of the valley, <see cref="Weather.Snow"/>).</summary>
-    internal float Snow { get; set; }
+    /// <summary>The snow and the mud under the wheels now (<see cref="Vehicle.Underfoot"/>).</summary>
+    internal Footing Ground { get; private set; } = Footing.Bare;
 
-    /// <summary>How muddy the ground is under the wheels, 0 to 1 (<see cref="Weather.Mud"/>).</summary>
-    internal float Mud { get; set; }
+    /// <summary>In the snow or the deep mud the wheels cut ruts, whatever trail the garage gave the car.</summary>
+    internal bool Ruts => Ground.SnowRuts || Ground.MudRuts;
 
-    /// <summary>In deep snow the wheels cut ruts, whatever trail the garage gave the car.</summary>
-    internal bool Ruts => Snow > .25f;
-
-    private (float Snow, float Mud) drawn = (-1, -1);
-
-    /// <summary>The look of the marks follows the ground: plain, dark and muddy, or ruts in the snow.</summary>
-    private float Ground()
-    {
-        float snow = Ruts ? 1 : 0,
-            mud = Mathf.Clamp((Mud - .15f) / .5f, 0, 1);
-        float lifetime =
-            snow > 0 ? RutLifetime
-            : mud > 0 ? Mathf.Lerp(Lifetime, MudLifetime, mud)
-            : Lifetime;
-        if (drawn != (snow, mud))
-        {
-            drawn = (snow, mud);
-            material.SetShaderParameter(SnowParameter, snow);
-            material.SetShaderParameter(MudParameter, mud);
-            material.SetShaderParameter(FadeStart, lifetime * .72f);
-            material.SetShaderParameter(FadeEnd, lifetime);
-        }
-        return lifetime;
-    }
+    /// <summary>
+    /// What a new segment is, for the shader (UV2.y): from 0 to 1 a plain mark as dark as the ground is muddy, from 1
+    /// to 2 a rut in the snow and from -1 to -2 a rut in the mud, deeper further from 0; and how long it stays.
+    /// </summary>
+    private (float Kind, float Lifetime) Mark() =>
+        Ground.SnowRuts ? (1 + Ground.RutDepth, SnowLifetime)
+        : Ground.MudRuts ? (-1 - Ground.RutDepth, MudLifetime)
+        : (Mathf.Clamp((Ground.Mud - .1f) / .3f, 0, .99f), Lifetime);
 
     internal void Update(float dt, Vehicle car, Terrain terrain, Roads roads)
     {
         time += dt;
         material.SetShaderParameter(TrackTime, time);
-        float lifetime = Ground();
+        Ground = car.Underfoot;
+        var (kind, lifetime) = Mark();
         // A trail of flowers, hearts or stars from the garage takes the place of the tyre marks, but not in deep snow,
         // where the wheels cut ruts.
         stamps ??= AddStamps();
@@ -153,14 +155,17 @@ public partial class WheelTracks : MeshInstance3D
         if (trail != CarTrail.Plain.Id)
         {
             connected = false;
-            if (segments.Count > 0)
+            // The ruts that were cut in the snow or the mud stay until they fade; plain tyre marks go at once.
+            while (segments.Count > 0 && time - segments.Peek().Born > segments.Peek().Lifetime)
+                segments.Dequeue();
+            if (segments.Count > 0 && RutCount == (0, 0))
             {
                 segments.Clear();
                 CreateRibbon();
             }
             return;
         }
-        while (segments.Count > 0 && time - segments.Peek().Born > lifetime)
+        while (segments.Count > 0 && time - segments.Peek().Born > segments.Peek().Lifetime)
             segments.Dequeue();
 
         // Actual displacement prevents marks when the accelerator is held against a wall.
@@ -168,7 +173,10 @@ public partial class WheelTracks : MeshInstance3D
             Break();
         else
         {
-            var side = car.GlobalBasis.X * (car.Appearance.BigWheels ? .15f : .13f) * (Ruts ? 1.5f : 1);
+            var side =
+                car.GlobalBasis.X
+                * (car.Appearance.BigWheels ? .15f : .13f)
+                * (Ruts ? 1.5f + Ground.RutDepth * .6f : 1);
             var (rearX, rearZ) = car.Appearance.RearWheel;
             var left = car.ToGlobal(new Vector3(-rearX, 0, rearZ));
             var right = car.ToGlobal(new Vector3(rearX, 0, rearZ));
@@ -201,7 +209,9 @@ public partial class WheelTracks : MeshInstance3D
                             d + offset,
                             along[i],
                             length,
-                            time
+                            time,
+                            kind,
+                            lifetime
                         );
                         segments.Enqueue(segment);
                         Write(segment);
@@ -274,19 +284,19 @@ public partial class WheelTracks : MeshInstance3D
     /// <summary>Writes a new segment over the oldest slot of the ring.</summary>
     private void Write(in Segment s)
     {
-        Put(0, s.A, 0, s.Along, s.Born);
-        Put(1, s.B, 1, s.Along, s.Born);
-        Put(2, s.C, 0, s.Along + s.Length, s.Born);
-        Put(3, s.B, 1, s.Along, s.Born);
-        Put(4, s.D, 1, s.Along + s.Length, s.Born);
-        Put(5, s.C, 0, s.Along + s.Length, s.Born);
+        Put(0, s.A, 0, s.Along, s.Born, s.Kind);
+        Put(1, s.B, 1, s.Along, s.Born, s.Kind);
+        Put(2, s.C, 0, s.Along + s.Length, s.Born, s.Kind);
+        Put(3, s.B, 1, s.Along, s.Born, s.Kind);
+        Put(4, s.D, 1, s.Along + s.Length, s.Born, s.Kind);
+        Put(5, s.C, 0, s.Along + s.Length, s.Born, s.Kind);
         var rid = ribbon.GetRid();
         RenderingServer.MeshSurfaceUpdateVertexRegion(rid, 0, nextSlot * vertexBytes.Length, vertexBytes);
         RenderingServer.MeshSurfaceUpdateAttributeRegion(rid, 0, nextSlot * attributeBytes.Length, attributeBytes);
         nextSlot = (nextSlot + 1) % Capacity;
     }
 
-    private void Put(int vertex, Vector3 p, float across, float distance, float born)
+    private void Put(int vertex, Vector3 p, float across, float distance, float born, float kind)
     {
         var position = vertexBytes.AsSpan(vertex * vertexStride + positionOffset);
         BinaryPrimitives.WriteSingleLittleEndian(position, p.X);
@@ -296,6 +306,6 @@ public partial class WheelTracks : MeshInstance3D
         BinaryPrimitives.WriteSingleLittleEndian(attributes[uvOffset..], across);
         BinaryPrimitives.WriteSingleLittleEndian(attributes[(uvOffset + 4)..], distance);
         BinaryPrimitives.WriteSingleLittleEndian(attributes[birthOffset..], born);
-        BinaryPrimitives.WriteSingleLittleEndian(attributes[(birthOffset + 4)..], 0);
+        BinaryPrimitives.WriteSingleLittleEndian(attributes[(birthOffset + 4)..], kind);
     }
 }

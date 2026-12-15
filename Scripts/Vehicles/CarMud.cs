@@ -42,7 +42,7 @@ internal sealed class CarMud
     }
 
     /// <summary>
-    /// The mud of a moment: <paramref name="ground"/> is how muddy the ground is (<c>Weather.Mud</c>) and
+    /// The mud of a moment: <paramref name="ground"/> is how muddy the ground under the car is (<c>Footing.Mud</c>) and
     /// <paramref name="rain"/> how hard it rains (not snows).
     /// </summary>
     internal void Tick(float dt, Vehicle car, float ground, float rain)
@@ -50,7 +50,7 @@ internal sealed class CarMud
         if (dt > 0)
         {
             float pace = Mathf.Min(Mathf.Abs(car.Speed) / 10, 1);
-            float splashed = car.IsOnFloor() ? ground * pace * .06f : 0;
+            float splashed = car.IsOnFloor() ? ground * pace * .09f : 0;
             Level = car.Wading
                 ? Mathf.MoveToward(Level, 0, dt * .6f)
                 : Mathf.Clamp(Level + dt * (splashed - rain * .01f), 0, 1);
