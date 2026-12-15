@@ -10,7 +10,9 @@ namespace MathRacer.Valley;
 /// In the spring the snow melts first, then the grass greens, the trees leaf out and blossom and the flowers come up,
 /// and late in the spring the blossom falls and the flowers wither into the summer; in the autumn the leaves turn, then
 /// fall, thin the crowns and heap up under the trees; in the winter the frost whitens the grass and the last leaves
-/// fall, and the heaps sleep under the snow until the thaw. Scene-free, so the unit checks read it.
+/// fall, and the heaps sleep under the snow until the thaw. The river and the ponds freeze over early in the winter,
+/// from their shallows in, and thaw early in the spring once the deep snow is gone. Scene-free, so the unit checks read
+/// it.
 /// </summary>
 /// <param name="Spring">The blossom of the trees and the fresh green, 0 to 1 (<c>valley_season.x</c>).</param>
 /// <param name="Autumn">The orange and yellow of the leaves and the straw of the grass (<c>valley_season.y</c>).</param>
@@ -19,6 +21,7 @@ namespace MathRacer.Valley;
 /// <param name="Flowers">How far the spring's flowers of the meadows have come up (<see cref="SpringFlowers"/>).</param>
 /// <param name="Heaps">How big the heaps of leaves under the trees are (<see cref="LeafHeaps"/>).</param>
 /// <param name="LeafFall">How many leaves fall about the car.</param>
+/// <param name="Ice">How far the river and the ponds have frozen over (<c>valley_ice</c>).</param>
 internal readonly record struct YearLook(
     float Spring,
     float Autumn,
@@ -26,7 +29,8 @@ internal readonly record struct YearLook(
     float Bare,
     float Flowers,
     float Heaps,
-    float LeafFall
+    float LeafFall,
+    float Ice
 )
 {
     /// <summary>The four weights the shaders get as the global uniform <c>valley_season</c>.</summary>
@@ -55,6 +59,8 @@ internal readonly record struct YearLook(
         // season says; the thaw lets them go.
         float frost = Step(.15f, .6f, snow);
         float held = Step(.3f, .8f, snow);
+        // Under a deep snow the water stays frozen too.
+        float frozen = Step(.4f, .9f, snow);
         return season switch
         {
             ValleySeason.Spring => new YearLook(
@@ -64,7 +70,8 @@ internal readonly record struct YearLook(
                 Bare: Mathf.Max(1 - Step(.05f, .3f, p), held),
                 Flowers: Step(.15f, .4f, p) * (1 - Step(.05f, .3f, snow)) * (1 - Step(.8f, 1, p)),
                 Heaps: Mathf.Max(1 - Step(.15f, .4f, p), held),
-                LeafFall: 0
+                LeafFall: 0,
+                Ice: Mathf.Max(1 - Step(.08f, .3f, p), frozen)
             ),
             ValleySeason.Autumn => new YearLook(
                 Spring: 0,
@@ -73,7 +80,8 @@ internal readonly record struct YearLook(
                 Bare: Mathf.Max(.85f * Step(.35f, 1, p), held),
                 Flowers: 0,
                 Heaps: Mathf.Max(Step(.3f, .7f, p), held),
-                LeafFall: Step(0, .25f, p) * (.3f + .7f * Step(.3f, .5f, p)) * (1 - frost)
+                LeafFall: Step(0, .25f, p) * (.3f + .7f * Step(.3f, .5f, p)) * (1 - frost),
+                Ice: frozen
             ),
             ValleySeason.Winter => new YearLook(
                 Spring: 0,
@@ -82,9 +90,10 @@ internal readonly record struct YearLook(
                 Bare: Mathf.Max(.85f + .15f * Step(0, .2f, p), held),
                 Flowers: 0,
                 Heaps: 1,
-                LeafFall: (1 - Step(0, .15f, p)) * (1 - frost)
+                LeafFall: (1 - Step(0, .15f, p)) * (1 - frost),
+                Ice: Mathf.Max(Step(.05f, .3f, p), frozen)
             ),
-            _ => new YearLook(0, 0, frost, held, 0, held, 0),
+            _ => new YearLook(0, 0, frost, held, 0, held, 0, frozen),
         };
     }
 
@@ -109,7 +118,8 @@ internal readonly record struct YearLook(
                 season == ValleySeason.Autumn ? target.Heaps : Mathf.Min(target.Heaps, Heaps),
                 step
             ),
-            Mathf.MoveToward(LeafFall, target.LeafFall, step)
+            Mathf.MoveToward(LeafFall, target.LeafFall, step),
+            Mathf.MoveToward(Ice, target.Ice, step)
         );
 
     /// <summary>The largest difference between two looks in any part.</summary>
@@ -121,7 +131,7 @@ internal readonly record struct YearLook(
             ),
             Mathf.Max(
                 Mathf.Max(Mathf.Abs(Flowers - other.Flowers), Mathf.Abs(Heaps - other.Heaps)),
-                Mathf.Abs(LeafFall - other.LeafFall)
+                Mathf.Max(Mathf.Abs(LeafFall - other.LeafFall), Mathf.Abs(Ice - other.Ice))
             )
         );
 }

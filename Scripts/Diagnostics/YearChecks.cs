@@ -60,6 +60,32 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
             Pass(35);
             Check(weather.Snow > .95f, $"the snow lies down within half a minute of snowfall ({weather.Snow:0.00})");
             Check(!puddles.Visible && weather.Mud < .05f, "the winter ground is frozen: no puddles and no mud");
+
+            // ---- The river and the ponds freeze over; the border river and the sea do not ----
+            await Frame();
+            Settle();
+            var river = world
+                .GetChildren()
+                .OfType<River>()
+                .Single()
+                .GetChildren()
+                .OfType<MeshInstance3D>()
+                .Select(mesh => mesh.MaterialOverride)
+                .OfType<ShaderMaterial>()
+                .Single(material => material.Shader.ResourcePath.EndsWith("RiverWater.gdshader"));
+            var open = world
+                .BorderWater.GetChildren()
+                .OfType<MeshInstance3D>()
+                .Select(mesh => mesh.MaterialOverride)
+                .OfType<ShaderMaterial>()
+                .ToArray();
+            Check(
+                game.ValleyLook is { Look.Ice: > .99f }
+                    && river.GetShaderParameter("freezes").VariantType == Variant.Type.Nil
+                    && open.Length == 2
+                    && open.All(material => !(bool)material.GetShaderParameter("freezes")),
+                $"the river and the ponds freeze over in the winter ({game.ValleyLook?.Look.Ice:0.00}), and the border river and the sea stay open"
+            );
             await Frame();
             Check(
                 game.Drifts is { Visible: true, Count: > 50 } drifts
@@ -295,6 +321,10 @@ public partial class YearChecks(Game game, World world, Vehicle car) : Node
                 $"after the thaw the grass greens, the trees leaf out and blossom and the flowers come up ({look.Look})"
             );
             Check(biggest < .05f, $"nothing of the look jumps while the spring comes ({biggest:0.000})");
+            Check(
+                look.Look.Ice < .2f && weather.Snow == 0,
+                $"the ice of the river melts in the thaw ({look.Look.Ice:0.00})"
+            );
 
             // ---- Loading ----
             game.RestoreProgress(saved!);

@@ -19,7 +19,8 @@ namespace MathRacer.Diagnostics;
 /// (<see cref="Play"/>). The changes of season are moments of it seen from behind the car: "year-thaw" the snow melting
 /// into the spring, "year-late-spring" the blossom falling and the flowers withering, "year-turning" the leaves turning
 /// early in the autumn, "year-leaf-fall" the crowns thinning and the leaves heaped under them, and "year-first-snow" the
-/// first snow of the winter on the last leaves.
+/// first snow of the winter on the last leaves. "year-ice" shows the river by the bridge frozen over, "year-freezing" the
+/// same early in the winter, its ice growing from the banks, and "year-ice-zoo" the finished zoo with its ponds frozen.
 /// </summary>
 internal static class YearCaptures
 {
@@ -40,6 +41,7 @@ internal static class YearCaptures
             "year-turning" => (.12f, 0),
             "year-leaf-fall" => (.8f, 0),
             "year-first-snow" => (.08f, .3f),
+            "year-freezing" => (.15f, .25f),
             _ => null,
         };
         var weather = game.Weather;
@@ -63,6 +65,12 @@ internal static class YearCaptures
         }
         if (view == "year-village-winter")
             car.SetPose(world.Village.Residents[0].Position + world.Village.Houses[0].Basis.Z * 3, 0);
+        if (view == "year-ice-zoo" && world.Zoo is { } zoo)
+        {
+            zoo.SetStage(ZooPlans.Trips);
+            var parked = zoo.Drop - zoo.Site.Inward * 6;
+            car.SetPose(world.Ground.At(parked.X, parked.Z, .15f), 0);
+        }
         // The colours of the season at once, and the weather's drops, the mud and the banks of snow made.
         for (int i = 0; i < 40; i++)
         {
@@ -153,6 +161,19 @@ internal static class YearCaptures
                 var focus = world.Village.Center + Vector3.Up * 2;
                 camera.GlobalPosition = focus + new Vector3(30, 27, 39);
                 camera.LookAt(focus);
+                return true;
+            case "year-ice" or "year-freezing":
+                // The river by the bridge from above, its ice from bank to bank or freezing from the banks in.
+                camera.SetProcess(false);
+                var bridge = new Vector3(River.CenterX(River.BridgeZ), River.BridgeHeight, River.BridgeZ);
+                camera.GlobalPosition = bridge + new Vector3(30, 22, 30);
+                camera.LookAt(bridge + new Vector3(0, -2, 6));
+                return true;
+            case "year-ice-zoo" when world.Zoo is { } zoo:
+                camera.SetProcess(false);
+                var inward = zoo.Site.Inward;
+                camera.GlobalPosition = zoo.Drop - inward * 12 + Vector3.Up.Cross(inward) * 22 + Vector3.Up * 22;
+                camera.LookAt(zoo.Drop + inward * 15);
                 return true;
             case "year-mud":
                 camera.SetProcess(false);

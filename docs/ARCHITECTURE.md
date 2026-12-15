@@ -1589,6 +1589,14 @@ grow only in the autumn (`YearLook.Toward`). A season the witch or the dormouse 
 (`YearLook.Called`, `ValleySeasonLook.Call`) over twelve seconds (`ValleySeasonLook.Blend`), and the snow lies down or
 melts after it as the weather lets it; a loaded game looks at once as it should.
 
+The river of the valley and the ponds of the zoo freeze over in the winter (`YearLook.Ice`, the global uniform
+`valley_ice`): from early in the winter the ice grows from the banks and the shallows to the deep middle
+(`ice_cover` in `Season.gdshaderinc`), the waves still and the glints go, and the ice is blue with clear and milky
+patches, white cracks and drifts of snow on it (`ice_color`), in `RiverWater.gdshader` and in `PondWater.gdshader` (the
+zoo's ponds, `ZooPens.Water`); early in the spring it thaws once the deep snow is gone, and under a deep snow it stays
+frozen in any season. The sea and the border river (`BorderWater`, `freezes` off) stay open, so the punt and the ship
+go on. The ice is only drawn: the car still cannot cross the river but by a bridge or the ford.
+
 In the winter rain falls as snow (`Rain.gdshader`'s `snow`), there is no lightning, and `Weather.Snow` rises to a cover
 that the global uniform `valley_snow` lays on the grass (shorter), the meadow ground, the roads, paths and walkways
 (packed, greyer in the wheel lines), the roofs (`RoofTiles`), the upward faces of buildings (`Facade`) and the tops of
@@ -1632,7 +1640,7 @@ year turned, which keeps the dormouse's season or the summer; rule `HasInvalidYe
 `YearUnitChecks` in `unit-checks`, and staged by `YearCaptures` (views `year-spring`, `year-autumn`, `year-winter`,
 `year-village-winter`, `year-mud`, and over the game's own frames `year-drift`, `year-ruts-mud`, `year-snowman`,
 `year-leaves` and `year-flowers`, and the changes of season `year-thaw`, `year-late-spring`, `year-turning`,
-`year-leaf-fall` and `year-first-snow`).
+`year-leaf-fall` and `year-first-snow`, and the ice `year-ice`, `year-freezing` and `year-ice-zoo`).
 
 ### `IChallenge` and generators in `Mathematics` and `Letters`
 

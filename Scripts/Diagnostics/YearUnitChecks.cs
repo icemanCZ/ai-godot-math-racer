@@ -251,5 +251,14 @@ internal static class YearUnitChecks
                 && default(YearLook).Toward(autumn, .1f, ValleySeason.Autumn).Heaps is > .09f and < .11f,
             "YearLook: the flowers come up only in the spring and the heaps grow only in the autumn, a step at a time"
         );
+        check(
+            YearLook.Of(ValleySeason.Winter, .02f, 0).Ice < .01f
+                && YearLook.Of(ValleySeason.Winter, .5f, 0).Ice == 1
+                && YearLook.Of(ValleySeason.Spring, .4f, 1).Ice == 1
+                && YearLook.Of(ValleySeason.Spring, .4f, 0).Ice == 0
+                && YearLook.Of(ValleySeason.Summer, .5f, 0).Ice == 0
+                && YearLook.Of(ValleySeason.Autumn, .99f, 0).Ice == 0,
+            "YearLook: the river freezes over early in the winter and thaws in the spring once the deep snow is gone"
+        );
     }
 }

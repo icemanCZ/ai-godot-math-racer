@@ -205,10 +205,15 @@ internal sealed class ZooPens
         roof.MaterialOverride = material;
     }
 
+    /// <summary>A pond with a pale rim; it freezes over in the winter (<c>PondWater.gdshader</c>).</summary>
     private static MeshInstance3D Water(Node3D parent, float x, float y, float z, float radius)
     {
         Art.Cylinder(parent, new(x, y + .02f, z), radius + .25f, radius + .25f, .1f, "e6f1f5");
-        return Art.Cylinder(parent, new(x, y + .06f, z), radius, radius, .1f, "78c8e6");
+        var water = Art.Cylinder(parent, new(x, y + .06f, z), radius, radius, .1f, "78c8e6");
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/PondWater.gdshader") };
+        material.SetShaderParameter("radius", radius);
+        water.MaterialOverride = material;
+        return water;
     }
 
     // ----- stage 1: the path, the ticket booth and the penguins ---------------------------------------------------

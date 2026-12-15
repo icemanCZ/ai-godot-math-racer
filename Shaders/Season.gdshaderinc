@@ -6,6 +6,9 @@ global uniform vec4 valley_season;
 global uniform float valley_snow;
 // How muddy the bare earth and the dirt roads are, 0 to 1 (Weather.Mud): after rain, most of all in the autumn.
 global uniform float valley_mud;
+// How far the river and the ponds have frozen over, 0 to 1 (Valley/YearLook.cs): early in the winter they freeze from
+// their shallows in, and early in the spring they thaw.
+global uniform float valley_ice;
 
 const vec3 SNOW_COLOR = vec3(0.93, 0.95, 0.99);
 const vec3 MUD_COLOR = vec3(0.30, 0.21, 0.13);
@@ -166,4 +169,25 @@ vec3 spring_flower(float pick) {
         : pick < 0.55 ? vec3(0.98, 0.97, 0.93)
         : pick < 0.8 ? vec3(0.98, 0.52, 0.72)
         : vec3(0.66, 0.5, 0.95);
+}
+
+// How much of still or slow water at p is ice, for a water `depth` from 0 (the shallows by the bank) to 1 (the deep
+// middle): the shallows freeze first and thaw last, in ragged floes.
+float ice_cover(vec2 p, float depth) {
+    if (valley_ice <= 0.0) {
+        return 0.0;
+    }
+    return smoothstep(0.0, 0.08, valley_ice * 1.3 - depth * 0.8 - season_noise(p * 0.4) * 0.3);
+}
+
+// The colour of the ice at p: clear and dark in patches, milky elsewhere, with white cracks, and the snow lying on it.
+vec3 ice_color(vec2 p) {
+    float patches = season_noise(p * 0.35) * 0.6 + season_noise(p * 1.3 + vec2(5.0, 2.0)) * 0.4;
+    vec3 c = mix(vec3(0.3, 0.5, 0.64), vec3(0.6, 0.77, 0.87), smoothstep(0.3, 0.75, patches));
+    float crack = 1.0 - smoothstep(0.0, 0.03, abs(season_noise(p * 0.7 + vec2(13.0, 3.0)) - 0.5));
+    crack = max(crack, 1.0 - smoothstep(0.0, 0.02, abs(season_noise(p * 1.9 - vec2(4.0, 9.0)) - 0.5)) * 0.6);
+    c = mix(c, vec3(0.9, 0.95, 1.0), crack * 0.8);
+    // The wind sweeps the ice: the snow lies on it only in drifts, so the frozen river stays blue in the white valley.
+    float dusting = smoothstep(0.55, 0.8, season_noise(p * 0.45 + vec2(7.0, 1.0))) * smoothstep(0.1, 0.8, valley_snow) * 0.85;
+    return mix(c, SNOW_COLOR, dusting);
 }

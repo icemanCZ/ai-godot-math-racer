@@ -47,3 +47,7 @@ valley_mud={
 "type": "float",
 "value": 0.0
 }
+valley_ice={
+"type": "float",
+"value": 0.0
+}

@@ -7,7 +7,8 @@ namespace MathRacer.Valley;
 /// <summary>
 /// The colours of the season of the whole valley (<see cref="Year"/>, which turns by itself and which the witch or a full
 /// calendar of the wheel of the year chooses): the global shader uniform <c>valley_season</c> tints the grass, the
-/// leaves and the green ground (<c>Shaders/Season.gdshaderinc</c>), and petals, leaves or snowflakes fall round the car.
+/// leaves and the green ground (<c>Shaders/Season.gdshaderinc</c>), <c>valley_ice</c> freezes the river and the ponds,
+/// and petals, leaves or snowflakes fall round the car.
 /// The look follows the year as <see cref="YearLook"/> works it out from the season, the hour of its day and the snow
 /// (<see cref="Weather.Snow"/>), so the seasons grow into each other through the day; a season called by the witch or
 /// the dormouse comes at its middle over <see cref="Blend"/> seconds, and a loaded game looks at once as it should.
@@ -16,6 +17,7 @@ namespace MathRacer.Valley;
 internal sealed partial class ValleySeasonLook : Node3D
 {
     private const string Uniform = "valley_season";
+    private const string IceUniform = "valley_ice";
 
     /// <summary>The seconds a called season takes to come in whole.</summary>
     internal const float Blend = 12;
@@ -25,6 +27,7 @@ internal sealed partial class ValleySeasonLook : Node3D
     private readonly Flurry snow;
     private YearLook now;
     private Vector4 drawn = new(-1, -1, -1, -1);
+    private float drawnIce = -1;
 
     /// <summary>The stage the called season begins at, until the hour of its day goes past it; 0 when not called.</summary>
     private float calledStage;
@@ -86,6 +89,8 @@ internal sealed partial class ValleySeasonLook : Node3D
         snap = false;
         if (now.Weights != drawn)
             RenderingServer.GlobalShaderParameterSet(Uniform, drawn = now.Weights);
+        if (now.Ice != drawnIce)
+            RenderingServer.GlobalShaderParameterSet(IceUniform, drawnIce = now.Ice);
         float gusty = Mathf.Clamp(wind, 0, 1.5f);
         petals.Density = now.Spring * Mathf.Clamp(.45f + gusty * .4f, 0, 1);
         leaves.Density = now.LeafFall * Mathf.Clamp(.4f + gusty * .45f, 0, 1);
@@ -103,5 +108,6 @@ internal sealed partial class ValleySeasonLook : Node3D
     {
         // The valley of the next game, or of the title, starts green.
         RenderingServer.GlobalShaderParameterSet(Uniform, Vector4.Zero);
+        RenderingServer.GlobalShaderParameterSet(IceUniform, 0f);
     }
 }

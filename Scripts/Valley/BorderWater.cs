@@ -21,8 +21,12 @@ public partial class BorderWater : Node3D
         var sea = new ShaderMaterial { Shader = shader };
         // The sea barely flows.
         sea.SetShaderParameter("flow_speed", .06f);
+        // Neither the salty sea nor the fast border river freezes in the winter; the punt and the ship go on.
+        sea.SetShaderParameter("freezes", false);
         seaWater = AddWater(Sea(ground), sea);
-        AddWater(BorderRiver(ground), new ShaderMaterial { Shader = shader });
+        var river = new ShaderMaterial { Shader = shader };
+        river.SetShaderParameter("freezes", false);
+        AddWater(BorderRiver(ground), river);
     }
 
     private MeshInstance3D? seaWater;
