@@ -1,0 +1,4 @@
+seed 42
+music glade road 390.22 26.81 -775.74 inward -0.15 -0.00 0.99 slope 6.0
+middle 384.28 26.81 -736.19 talk 377.36 26.81 -767.56
+bandmaster 98 Kos kapelník Bedřich 377.36 27.09 -767.56

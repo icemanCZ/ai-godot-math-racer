@@ -65,7 +65,8 @@ public partial class Game
         && !footballMatch.Playing
         && mazeRun == null
         && danceLesson == null
-        && seasonsLesson == null;
+        && seasonsLesson == null
+        && musicLesson == null;
 
     /// <summary>The hamster shows her mark while the book is not full and no lesson is under way.</summary>
     private bool GrocerAwaits => MarketWanted && marketLesson == null && MarketFree && !MarketBookFull;

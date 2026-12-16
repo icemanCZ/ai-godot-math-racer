@@ -93,6 +93,7 @@ public partial class ContractChecks : Node
         ("MarketStatus", 51),
         ("DanceStatus", 52),
         ("SeasonsStatus", 53),
+        ("MusicStatus", 54),
     };
 
     public override void _Ready()
@@ -179,7 +180,8 @@ public partial class ContractChecks : Node
                 && ActorIds.MazeGardener == 94
                 && ActorIds.Grocer == 95
                 && ActorIds.Dancer == 96
-                && ActorIds.Dormouse == 97,
+                && ActorIds.Dormouse == 97
+                && ActorIds.Bandmaster == 98,
             "the actor ID ranges are the ones saved games use"
         );
 
@@ -235,6 +237,7 @@ public partial class ContractChecks : Node
                 : World.IsGrocer(id) ? nameof(MarketRole)
                 : World.IsDancer(id) ? nameof(DanceRole)
                 : World.IsDormouse(id) ? nameof(SeasonsRole)
+                : World.IsBandmaster(id) ? nameof(MusicRole)
                 : "(no actor may have this ID)";
             Check(actor.Role.GetType().Name == expected, $"ID {id} ({actor.DisplayName}) is a {expected}");
             if (actor.Role is HouseResidentRole house)
@@ -487,6 +490,7 @@ public partial class ContractChecks : Node
             "Valley/World.Market.cs",
             "Valley/World.Dance.cs",
             "Valley/World.Seasons.cs",
+            "Valley/World.Music.cs",
             "Valley/World.Fireflies.cs",
             "Valley/World.Hunter.cs",
             "Valley/World.Outland.cs",

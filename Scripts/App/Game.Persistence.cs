@@ -266,6 +266,7 @@ public partial class Game
             Market = CaptureMarket(),
             Dance = CaptureDance(),
             Seasons = CaptureSeasons(),
+            Music = CaptureMusic(),
             Duo = CaptureDuo(),
             Football = CaptureFootball(),
             Maze = CaptureMaze(),
@@ -417,6 +418,7 @@ public partial class Game
         RestoreMarket(data.Market);
         RestoreDance(data.Dance);
         RestoreSeasons(data.Seasons, data.Day.Season);
+        RestoreMusic(data.Music);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.

@@ -206,6 +206,8 @@ public partial class World : Node3D
         PlanDance();
         // The wheel of the year of the dormouse keeps off everything planned before it, the dance meadow too.
         PlanSeasons();
+        // The music glade of the blackbird keeps off everything planned before it, the wheel of the year too.
+        PlanMusic();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -248,6 +250,8 @@ public partial class World : Node3D
         RegisterDancer();
         // The dormouse of the wheel of the year came after the centipede dancer.
         RegisterDormouse();
+        // The blackbird bandmaster of the music glade came after the dormouse.
+        RegisterBandmaster();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

@@ -30,6 +30,7 @@ public partial class Game
             LessonCard.Seasons => (seasonsCard, GameState.SeasonsStatus, seasonsLesson != null),
             LessonCard.Duo => (duoCard, GameState.DuoStatus, duoLesson != null),
             LessonCard.Maze => (mazeCard, GameState.MazeStatus, mazeRun != null),
+            LessonCard.Music => (musicCard, GameState.MusicStatus, musicLesson != null),
             _ => throw new ArgumentOutOfRangeException(nameof(card), card, null),
         };
 
@@ -85,6 +86,9 @@ public partial class Game
             case LessonCard.Duo:
                 ResetDuoCard();
                 break;
+            case LessonCard.Music:
+                ResetMusicCard();
+                break;
             case LessonCard.Maze:
                 ResetMazeCard();
                 break;
@@ -129,6 +133,9 @@ public partial class Game
                 break;
             case LessonCard.Duo:
                 ShowDuo();
+                break;
+            case LessonCard.Music:
+                ShowMusic();
                 break;
             case LessonCard.Maze:
                 ShowMaze();

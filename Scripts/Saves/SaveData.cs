@@ -151,6 +151,9 @@ public sealed class SaveData
     /// <summary>The calendar of the dormouse's wheel of the year and the season of the valley (<c>docs/SEASONS_PLAN.md</c>).</summary>
     public SeasonsSave Seasons { get; set; } = new();
 
+    /// <summary>The card of music of the blackbird's music glade and the song of its road (<c>docs/MUSIC_PLAN.md</c>).</summary>
+    public MusicSave Music { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -299,6 +302,24 @@ public sealed class SeasonsSave
     /// </summary>
     public bool[] Earned { get; set; } = new bool[Buildings.SeasonsPlans.Lessons];
     public int Valley { get; set; }
+}
+
+/// <summary>
+/// The music glade of the blackbird Bedřich: a note of the card of music for each of its
+/// <see cref="Buildings.MusicPlans.Lessons"/> lessons, in their order, and the song of the singing road (a
+/// <c>Buildings.MusicSong</c>), which only a full card chooses; the road sings the song of Brother John until then. A
+/// save from before the glade has none. A lesson under way is not saved.
+/// </summary>
+public sealed class MusicSave
+{
+    public bool[] Stamps { get; set; } = new bool[Buildings.MusicPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.MusicPlans.Lessons];
+    public int RoadSong { get; set; } = (int)Buildings.MusicPlans.FirstRoadSong;
 }
 
 /// <summary>

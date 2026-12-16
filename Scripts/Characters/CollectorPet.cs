@@ -122,6 +122,9 @@ internal enum CollectorPetKind
 
     // The dormouse's kit, Hajánek: owned once the calendar has all eight stamps.
     DormouseKit,
+
+    // The blackbird bandmaster's woodpecker chick, Ťukálek: owned once the card of music has all eight stamps.
+    WoodpeckerChick,
 }
 
 internal sealed partial class CollectorPet : Node3D

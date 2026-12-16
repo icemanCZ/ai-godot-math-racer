@@ -61,7 +61,8 @@ public partial class Game
         && !footballMatch.Playing
         && mazeRun == null
         && marketLesson == null
-        && danceLesson == null;
+        && danceLesson == null
+        && musicLesson == null;
 
     /// <summary>The dormouse shows her mark while the calendar is not full and no lesson is under way.</summary>
     private bool DormouseAwaits => SeasonsWanted && seasonsLesson == null && SeasonsFree && !SeasonsCalendarFull;

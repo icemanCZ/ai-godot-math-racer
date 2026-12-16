@@ -367,6 +367,18 @@ internal static class CharacterCatalog
             "a39b92"
         );
 
+    /// <summary>
+    /// The blackbird bandmaster of the music glade (<see cref="ActorIds.Bandmaster"/>), who teaches high and low tones,
+    /// loud and quiet, tempo, rhythm, the instruments and tunes and gives out a card of music (<c>docs/MUSIC_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec Bandmaster { get; } =
+        new(
+            "Kos kapelník Bedřich",
+            "Ahoj! Já jsem kos Bedřich, kapelník lesní kapely. Muzikanti mi poztráceli nástroje a kosíčata neumí usnout. Pomůžeš mi? Zahrajeme si autem!",
+            2,
+            "2a2a2e"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

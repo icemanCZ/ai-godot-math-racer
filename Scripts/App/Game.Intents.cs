@@ -266,6 +266,12 @@ public partial class Game
             case UiIntent.WitchSeason witchSeason:
                 SelectSeason(witchSeason.Season);
                 break;
+            case UiIntent.MusicLesson lesson:
+                BeginMusicLesson(lesson.Lesson);
+                break;
+            case UiIntent.MusicRoadSong song:
+                SetRoadSong(song.Song);
+                break;
             case UiIntent.SeasonsValley valley:
                 SetValleySeason(valley.Season);
                 break;

@@ -229,6 +229,12 @@ internal abstract record UiIntent
     /// <summary>The season of the whole valley chosen after the full calendar (<c>ValleySeason</c> as a number).</summary>
     internal sealed record SeasonsValley(int Season) : UiIntent;
 
+    /// <summary>A green check mark of the blackbird's card of music: the lesson begins at the gate.</summary>
+    internal sealed record MusicLesson(int Lesson) : UiIntent;
+
+    /// <summary>The song of the singing road chosen after the full card (<c>MusicSong</c> as a number).</summary>
+    internal sealed record MusicRoadSong(int Song) : UiIntent;
+
     /// <summary>A season of the witch's panel: the whole valley turns to it (<c>ValleySeason</c> as a number).</summary>
     internal sealed record WitchSeason(int Season) : UiIntent;
 

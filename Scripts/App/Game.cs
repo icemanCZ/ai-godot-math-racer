@@ -277,6 +277,9 @@ public partial class Game : Node3D
     {
         if (State != GameState.Exploring)
             return;
+        // In a lesson of the music glade the talk key taps the rhythm or plays the bar again.
+        if (TapMusic())
+            return;
         // In the balloon the talk button lands it.
         if (LandBalloonEarly())
             return;

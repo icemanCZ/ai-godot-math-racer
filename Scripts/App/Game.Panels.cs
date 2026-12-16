@@ -86,6 +86,7 @@ public partial class Game
         Panel(GameState.MarketStatus, _ => nearby?.Role is MarketRole && MarketWanted && Shown(ShowMarket));
         Panel(GameState.DanceStatus, _ => nearby?.Role is DanceRole && DanceWanted && Shown(ShowDance));
         Panel(GameState.SeasonsStatus, _ => nearby?.Role is SeasonsRole && SeasonsWanted && Shown(ShowSeasons));
+        Panel(GameState.MusicStatus, _ => nearby?.Role is MusicRole && MusicWanted && Shown(ShowMusic));
         Panel(GameState.DuoStatus, _ => nearby?.Role is DuoRole && DuoWanted && Shown(ShowDuo));
         Panel(GameState.FootballStatus, _ => nearby?.Role is FootballRole && FootballWanted && Shown(ShowFootball));
         Panel(GameState.MazeStatus, _ => nearby?.Role is MazeRole && MazeWanted && Shown(ShowMaze));

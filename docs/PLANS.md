@@ -40,6 +40,8 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`MARKET_PLAN.md`](MARKET_PLAN.md) – zahrádka a trh křečice trhovkyně Madly: hotovo.
 - [`DANCE_PLAN.md`](DANCE_PLAN.md) – taneční parket stonožky tanečnice Rozárky (vlevo a vpravo): hotovo.
 - [`SEASONS_PLAN.md`](SEASONS_PLAN.md) – Kolo roku plšice Matyldy (roční období, počasí, týden): hotovo.
+- [`MUSIC_PLAN.md`](MUSIC_PLAN.md) – hudební paseka kosa kapelníka Bedřicha (výška, síla, tempo, rytmus, nástroje,
+  melodie): hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

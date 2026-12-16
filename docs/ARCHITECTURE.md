@@ -1379,26 +1379,72 @@ under way is never saved), checked by `seasons-checks` and `SeasonsUnitChecks` i
 `unit-checks`, placed on every seed by `content-checks`, and staged by `SeasonsCaptures` (views `seasons` to
 `seasons-valley-autumn`).
 
+### `MusicGlade`, `MusicLesson`, `MusicRules`, `MusicTheory`, `MusicPlayer`, `World.Music` and `Game.Music`
+
+The music glade of the blackbird bandmaster Bedřich (`docs/MUSIC_PLAN.md`): eight lessons of listening for a child who
+cannot read (high and low, up and down, loud and quiet, fast and slow, the rhythm of *ta* and *ti-ti*, the instruments
+by their sound, tunes played back and a great concert), with no quiz. `World.PlanMusic` runs after the wheel of the
+year with random numbers of its own, so nothing planned before it moves, and finds a place as the wheel of the year
+does (`MusicFits`, the wheel of the year among its neighbours); `InMusicZone` leaves the plants of the glade unbuilt and
+the wild animals hidden, and `Tests/Worlds/seed-N.music.txt` holds the place and the plan (written by
+`YardFingerprints`, which keeps the files of the yards from the traffic park on).
+
+`MusicSite` is the frame (X across, Y inward from the road, +X is the left of a car driving in). `MusicPlans` (in
+`Buildings`) holds the plan and every tuning of the glade: the singing road round it inside the fence with a groove
+for each note of its song (`Grooves`), the tone stairs in the middle (eight coloured bars from the deepest c by the
+gate to the high c, the bear's platform below them and the bird's above), the stage with the forest band on the left
+(woodpecker with the drum, mouse with the triangle, nightingale with the flute, drake with the trumpet, frog with the
+bass), the nest at its near end and the big drum at its far end, the instrument shed on the right and beyond it the
+woodpecker's stump and three cards of rhythm, the singing animals, the tortoise and the hare by the gate and six bushes
+that may hide the music box. `MusicGlade` builds it, `ToneStairs` the stairs (a deck the car drives up, its own
+collision shape, `World.DeckTop` asks it), `MusicModels` the instruments and animals and `WoodpeckerChickModel` (in
+`Characters`) the pet.
+
+Every tone is a generated wave: `MusicSounds` makes the samples of each timbre for its own instance (never `static`,
+`docs/LESSONS.md`), `MusicSongs` writes the six songs in letters (`"e1 e1 g4"`) and `MusicPlayer`, a node of the glade
+with a few players of its own, plays a tone, a tune, a rhythm, a song, a solo or the whole band at a time from now.
+What is said, the voices of the animals included, stays the game's voice (`Game.SpeakSound`).
+
+`MusicTheory` (in `Tasks`) is the one place that judges what a child does by ear: a rhythm tapped is right when it has
+as many taps as the rhythm, its *ti* are clearly shorter than its *ta* and its *ta* are even, at any tempo; it also says
+which way three tones go. `MusicRules` makes the tasks of a lesson from a seed and `MusicLesson` judges a lesson
+without a scene: it is fed the car's place and answers with events (`MusicEvent`); a stop is a speed held low for a
+moment on a pad or a bar, the singing road counts how many of its notes the car played in the speed band wanted, and
+the talk key taps the rhythm on the stump or plays a bar again for a tone that comes twice (`Tap`, from
+`Game.Interact`). The lessons are `MusicLessonKind`: High, Steps, Loud, Tempo, Rhythm, Band, Echo and Concert (at most
+`ConcertMistakes` mistakes for the note). `Game.Music` and `Game.MusicEvents` hold the game's side (the trailer for
+every lesson, `MusicStatus` and its panel, the corner panel `GameUi.Music` with `MusicPicture`, the sounds of free play
+on the stairs, the road and the stage, a sound played only after the words that ask for it, `MusicLesson.SoundDelayed`
+telling the lesson when the woodpecker has drummed). Eight notes bring the woodpecker chick Ťukálek and the flag, let
+the child choose the song of the singing road (`UiIntent.MusicRoadSong`) and make the forest band play at Rozárka's
+ball and free dance (`Game.BandPlaysAtBall`).
+
+Saved as `SaveData.Music` (`Stamps`, `Earned`, `RoadSong`; rule `HasInvalidMusic`: notes in order, another song of
+the road only after a full card; a lesson under way is never saved), checked by `music-checks` and `MusicUnitChecks`
+in `unit-checks`, placed on every seed by `content-checks`, and staged by `MusicCaptures` (views `music` to
+`music-tune`).
+
 ### `StampCard`, `Game.CardReset` and `GameUi.CardReset`: a card of stamps begun again
 
-The nine tasks of lessons keep their stamps in a `StampCard` (scene-free, in `Tasks`): the stork's licence, the cat's
-card, the St. Bernard's and the giraffe's cards, the hamster's book, the centipede's card, the dormouse's calendar and
-the cards for two of the ants and of the goat. A lesson opens after the one before it (`Open`), and `Stamp` says
-whether the stamp is new on the card (it is celebrated) and whether it was ever earned before (its stamp coins are
-paid only the first time). A child who wants to drive the lessons for their stamps once more taps the round arrow at
-the foot of the character's panel (`GameUi.CardResetButton`, the icon `again` of `DeliveryPicture`, `LessonCard`), and
-the green check mark of the question after it (`GameUi.ConfirmCardReset`, read aloud; the red X has the focus and goes
-back). `Game.CardReset` then clears the card (`Clear`) and shows the panel again. The arrow shows only with a stamp on
-the card and no lesson of it under way.
+The ten tasks of lessons keep their stamps in a `StampCard` (scene-free, in `Tasks`): the stork's licence, the cat's
+card, the St. Bernard's and the giraffe's cards, the hamster's book, the centipede's card, the dormouse's calendar,
+the blackbird's card of music and the cards for two of the ants and of the goat. A lesson opens after the one before
+it (`Open`), and `Stamp` says whether the stamp is new on the card (it is celebrated) and whether it was ever earned
+before (its stamp coins are paid only the first time). A child who wants to drive the lessons for their stamps
+once more taps the round arrow at the foot of the character's panel (`GameUi.CardResetButton`, the icon `again`
+of `DeliveryPicture`, `LessonCard`), and the green check mark of the question after it (`GameUi.ConfirmCardReset`,
+read aloud; the red X has the focus and goes back). `Game.CardReset` then clears the card (`Clear`) and shows the
+panel again. The arrow shows only with a stamp on the card and no lesson of it under way.
 
 What the card earned stays: the stamps ever earned (`EarnedCount`) hold the pet (the building's `Stamps`, which the
-pet counts), and what a full card opens asks `EverFull`: the free lessons, the beacon, the setting of the time, the
-free building, the garden and wallet of the market, the free dances, the season of the valley, the second ant and the
-free garden of the maze. A lesson whose stamp was ever earned pays its tasks only as a lesson driven again
-(`WasEarned`). The flag of a full card and the character's mark follow the card as it is now. The cat's stopped clocks
-stop by the roads again, for their stamp is all four going (rule `HasInvalidClockTower`).
+pet counts), and what a full card opens asks `EverFull`: the free lessons, the beacon, the setting of the time,
+the free building, the garden and wallet of the market, the free dances, the season of the valley, the songs of
+the road and the band at the ball, the second ant and the free garden of the maze. A lesson whose stamp was ever
+earned pays its tasks only as a lesson driven again (`WasEarned`). The flag of a full card and the character's mark
+follow the card as it is now. The cat's stopped clocks stop by the roads again, for their stamp is all four going
+(rule `HasInvalidClockTower`).
 
-Each of the nine sections of the save has `Earned` beside `Stamps`. A save from before has none, and its stamps count
+Each of the ten sections of the save has `Earned` beside `Stamps`. A save from before has none, and its stamps count
 as earned (`StampCard.Restore`); the rules turn down earned marks of another length or out of order (`StampCard.Valid`)
 and allow what a full card opened when the card was full once (`StampCard.WasFull`). Checked by `StampCardUnitChecks`
 in `unit-checks` and by `traffic-park-checks`, which begins the licence again, drives the first lesson for its stamp

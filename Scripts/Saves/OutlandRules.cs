@@ -580,6 +580,24 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The music glade: a note for each lesson, each only after the one before it; a known song of the road, another than
+    /// the first only with a full card; the blackbird's panel only beside him, and no question of his.
+    /// </summary>
+    internal static bool HasInvalidMusic(SaveData data)
+    {
+        var music = data.Music;
+        if (
+            music.Stamps.Length != MusicPlans.Lessons
+            || !StampCard.Valid(music.Stamps, music.Earned)
+            || !Enum.IsDefined((MusicSong)music.RoadSong)
+            || !StampCard.WasFull(music.Stamps, music.Earned) && music.RoadSong != (int)MusicPlans.FirstRoadSong
+            || (data.State == GameState.MusicStatus && !World.IsBandmaster(data.Nearby))
+        )
+            return true;
+        return World.IsBandmaster(data.Nearby) && data.State is not (GameState.Exploring or GameState.MusicStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>

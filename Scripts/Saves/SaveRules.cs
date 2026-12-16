@@ -62,6 +62,7 @@ internal static class SaveRules
         ("garden and market and its book", OutlandRules.HasInvalidMarket),
         ("dance meadow and its card", OutlandRules.HasInvalidDance),
         ("wheel of the year and its calendar", OutlandRules.HasInvalidSeasons),
+        ("music glade and its card", OutlandRules.HasInvalidMusic),
         ("time of day", HasInvalidDay),
         ("season of the year", HasInvalidYear),
         ("decorations and the mayor's shop", HasInvalidDecorations),
@@ -182,6 +183,9 @@ internal static class SaveRules
         || data.Seasons is null
         || data.Seasons.Stamps is null
         || data.Seasons.Earned is null
+        || data.Music is null
+        || data.Music.Stamps is null
+        || data.Music.Earned is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>

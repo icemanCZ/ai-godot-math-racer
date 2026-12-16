@@ -217,10 +217,11 @@ public partial class World
     }
 
     /// <summary>
-    /// The top of the level deck of the football pitch or the garden maze at a point of the world, or null off both; the
-    /// cars drive on it.
+    /// The top of the level deck of the football pitch or the garden maze, or of the tone stairs of the music glade, at a
+    /// point of the world, or null off them; the cars drive on it.
     /// </summary>
-    internal float? DeckTop(float x, float z) => FootballPitch?.DeckTop(x, z) ?? MazeGarden?.DeckTop(x, z);
+    internal float? DeckTop(float x, float z) =>
+        FootballPitch?.DeckTop(x, z) ?? MazeGarden?.DeckTop(x, z) ?? MusicGlade?.DeckTop(x, z);
 
     /// <summary>The pitch, its nets and its road side, where nothing else grows or stands.</summary>
     internal bool InFootballZone(Vector3 p) =>

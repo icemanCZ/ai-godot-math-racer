@@ -927,6 +927,23 @@ internal sealed class SeasonsRole : ActorRole
 }
 
 /// <summary>
+/// The blackbird bandmaster Bedřich by the gate of the music glade (<c>docs/MUSIC_PLAN.md</c>). Talking to him opens
+/// the card of music: a row of notes for the eight lessons and a green check mark that starts one; after the full card
+/// it chooses the song of the singing road. He asks no question.
+/// </summary>
+internal sealed class MusicRole : ActorRole
+{
+    public override string Icon => "music";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.BandmasterHint();
+
+    public override void Open(Game game, Character actor) => game.OpenBandmaster(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

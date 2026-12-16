@@ -157,6 +157,9 @@ public static class Art
                 // The wheel of the year: a circle of four quarters with a tree in the middle and an arrow round it.
                 "seasons" =>
                     "M66 14 A52 52 0 1 1 22 40 M22 40 L18 22 M22 40 L40 38 M66 14 V118 M14 66 H118 M58 82 V58 M58 58 Q44 58 44 46 Q44 32 58 32 Q72 32 72 46 Q72 58 58 58 Z M96 36 L100 44 L108 40 M90 90 L102 102 M102 90 L90 102 M96 86 V106 M86 96 H106",
+                // The music glade: two notes joined by their beams.
+                "music" =>
+                    "M30 100 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0 M80 88 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0 M58 100 V26 L108 14 V88 M58 42 L108 30",
                 // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
                 "duo" =>
                     "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",

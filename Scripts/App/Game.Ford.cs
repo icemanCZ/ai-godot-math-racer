@@ -120,6 +120,7 @@ public partial class Game
             && !MarketUsesTrailer
             && !DanceUsesTrailer
             && !SeasonsUseTrailer
+            && !MusicUseTrailer
             && !trailerParade
             && trailer.Attached
             && !trailer.Dumping

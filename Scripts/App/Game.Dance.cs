@@ -59,7 +59,8 @@ public partial class Game
         && !footballMatch.Playing
         && mazeRun == null
         && marketLesson == null
-        && seasonsLesson == null;
+        && seasonsLesson == null
+        && musicLesson == null;
 
     /// <summary>The dancer shows her mark while the card is not full and no lesson is under way.</summary>
     private bool DancerAwaits => DanceWanted && danceLesson == null && DanceFree && !DanceCardFull;
@@ -172,6 +173,8 @@ public partial class Game
         PutDanceCar(DancePlans.Start, DancePlans.StartDirection);
         UpdatePostGuides();
         var words = new List<string> { DanceTexts.Intro(lesson) };
+        if (kind is DanceLessonKind.Ball or DanceLessonKind.Free && BandPlaysAtBall())
+            words.Add(MusicTexts.BandAtBall);
         HandleDanceEvents(danceLesson, danceLesson.Begin().ToArray(), words);
     }
 

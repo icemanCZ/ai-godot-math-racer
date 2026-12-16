@@ -15,4 +15,5 @@ internal enum LessonCard
     Seasons,
     Duo,
     Maze,
+    Music,
 }
