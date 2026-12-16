@@ -121,6 +121,7 @@ public partial class Game
             && !DanceUsesTrailer
             && !SeasonsUseTrailer
             && !MusicUseTrailer
+            && !IceCreamUsesTrailer
             && !trailerParade
             && trailer.Attached
             && !trailer.Dumping

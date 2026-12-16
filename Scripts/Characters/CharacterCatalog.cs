@@ -379,6 +379,18 @@ internal static class CharacterCatalog
             "2a2a2e"
         );
 
+    /// <summary>
+    /// The penguin of the ice-cream parlour (<see cref="ActorIds.IceCreamMan"/>), who sends the cart out on its shifts
+    /// round the whole land and gives out the ice-cream card (<c>docs/ICECREAM_PLAN.md</c>).
+    /// </summary>
+    public static CharacterSpec IceCreamMan { get; } =
+        new(
+            "Tučňák zmrzlinář Kornel",
+            "Ahoj! Já jsem tučňák Kornel a dělám tu nejstudenější zmrzlinu v kraji. Celý kraj na ni čeká. Rozvezeš ji se mnou?",
+            2,
+            "2f3540"
+        );
+
     /// <summary>The pirate captain on the village square, who hides treasures for the player to dig up (<see cref="World.TreasurerId"/>).</summary>
     public static CharacterSpec Treasurer { get; } =
         new(

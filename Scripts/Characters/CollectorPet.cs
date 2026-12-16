@@ -125,6 +125,9 @@ internal enum CollectorPetKind
 
     // The blackbird bandmaster's woodpecker chick, Ťukálek: owned once the card of music has all eight stamps.
     WoodpeckerChick,
+
+    // The ice-cream penguin's chick, Kopeček: owned once the ice-cream card has all eight stamps.
+    PenguinChick,
 }
 
 internal sealed partial class CollectorPet : Node3D

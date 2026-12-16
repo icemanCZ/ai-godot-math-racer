@@ -163,6 +163,7 @@ public partial class GameUi : CanvasLayer
         SetupDance();
         SetupSeasons();
         SetupMusic();
+        SetupIceCream();
         SetupDuo();
         SetupFootball();
         SetupMaze();

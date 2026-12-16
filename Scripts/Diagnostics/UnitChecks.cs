@@ -59,6 +59,7 @@ internal static class UnitChecks
             DanceUnitChecks.Run(Check);
             SeasonsUnitChecks.Run(Check);
             MusicUnitChecks.Run(Check);
+            IceCreamUnitChecks.Run(Check);
             YearUnitChecks.Run(Check);
             SideUnitChecks.Run(Check);
             StampCardUnitChecks.Run(Check);

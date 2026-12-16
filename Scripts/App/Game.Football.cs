@@ -50,6 +50,7 @@ public partial class Game
         && danceLesson == null
         && seasonsLesson == null
         && musicLesson == null
+        && iceShift == null
         && duoLesson == null
         && mazeRun == null;
 

@@ -256,6 +256,7 @@ internal static class OutlandFraming
         else if (DanceCaptures.Frame(camera, world, view)) { }
         else if (SeasonsCaptures.Frame(camera, world, view)) { }
         else if (MusicCaptures.Frame(camera, world, view)) { }
+        else if (IceCreamCaptures.Frame(camera, world, car, view)) { }
         else if (YearCaptures.Frame(camera, world, car, view)) { }
         else if (view.StartsWith("explorer") || view.StartsWith("shells")) { }
         else if (view is "sheep" or "sheep-panel" or "sheep-lost") { }

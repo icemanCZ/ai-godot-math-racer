@@ -235,6 +235,12 @@ internal abstract record UiIntent
     /// <summary>The song of the singing road chosen after the full card (<c>MusicSong</c> as a number).</summary>
     internal sealed record MusicRoadSong(int Song) : UiIntent;
 
+    /// <summary>The green check mark of Kornel's panel sends the cart out on a shift; the clock, on a rush.</summary>
+    internal sealed record IceCreamShift(bool Fever) : UiIntent;
+
+    /// <summary>Kornel's panel ends the shift under way early.</summary>
+    internal sealed record IceCreamEnd : UiIntent;
+
     /// <summary>A season of the witch's panel: the whole valley turns to it (<c>ValleySeason</c> as a number).</summary>
     internal sealed record WitchSeason(int Season) : UiIntent;
 

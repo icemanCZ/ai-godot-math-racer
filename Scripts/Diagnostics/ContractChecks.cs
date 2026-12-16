@@ -94,6 +94,7 @@ public partial class ContractChecks : Node
         ("DanceStatus", 52),
         ("SeasonsStatus", 53),
         ("MusicStatus", 54),
+        ("IceCreamStatus", 55),
     };
 
     public override void _Ready()
@@ -181,7 +182,8 @@ public partial class ContractChecks : Node
                 && ActorIds.Grocer == 95
                 && ActorIds.Dancer == 96
                 && ActorIds.Dormouse == 97
-                && ActorIds.Bandmaster == 98,
+                && ActorIds.Bandmaster == 98
+                && ActorIds.IceCreamMan == 99,
             "the actor ID ranges are the ones saved games use"
         );
 
@@ -238,6 +240,7 @@ public partial class ContractChecks : Node
                 : World.IsDancer(id) ? nameof(DanceRole)
                 : World.IsDormouse(id) ? nameof(SeasonsRole)
                 : World.IsBandmaster(id) ? nameof(MusicRole)
+                : World.IsIceCreamMan(id) ? nameof(IceCreamRole)
                 : "(no actor may have this ID)";
             Check(actor.Role.GetType().Name == expected, $"ID {id} ({actor.DisplayName}) is a {expected}");
             if (actor.Role is HouseResidentRole house)
@@ -452,7 +455,7 @@ public partial class ContractChecks : Node
     /// Where the valley ends while it is played (<see cref="ValleyBounds"/>) is asked only by the code that limits play:
     /// the car (and where the second car of the split screen is put), the grass, the lamps, the fireflies, the wild animals and the hunt, the coast quarry beside the road to
     /// the sea, the dragon's ledge and his mountain slope, the balloon station, the forest keeper's trails, the
-    /// shepherd's sheep, and the checks. The generation of the old valley keeps to <see cref="WorldTuning.CorePlayableRadius"/>, or a valley that
+    /// shepherd's sheep, the places where the customers of the ice-cream cart wait, and the checks. The generation of the old valley keeps to <see cref="WorldTuning.CorePlayableRadius"/>, or a valley that
     /// grows would move what saved games already have. A new use elsewhere is a decision to be made on purpose, and to be added here.
     /// </summary>
     private static void CheckValleyBounds()
@@ -491,6 +494,7 @@ public partial class ContractChecks : Node
             "Valley/World.Dance.cs",
             "Valley/World.Seasons.cs",
             "Valley/World.Music.cs",
+            "Valley/World.IceCream.cs",
             "Valley/World.Fireflies.cs",
             "Valley/World.Hunter.cs",
             "Valley/World.Outland.cs",

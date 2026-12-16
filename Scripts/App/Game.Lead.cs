@@ -76,6 +76,7 @@ public partial class Game
         || danceLesson != null
         || seasonsLesson != null
         || musicLesson != null
+        || iceShift != null
         || rescueLesson != null
         || duoLesson != null
         || footballMatch.Playing
@@ -150,6 +151,7 @@ public partial class Game
         recyclingTrip?.Follow(car);
         rescueTrip?.Follow(car);
         shapeTrip?.Follow(car);
+        iceTrip?.Follow(car);
         followCamera.Current = true;
         nearby = State == GameState.Exploring ? NearestActor(car) : nearby;
         ApplySplitLead();

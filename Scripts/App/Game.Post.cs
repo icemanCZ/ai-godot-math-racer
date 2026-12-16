@@ -219,6 +219,7 @@ public partial class Game
         world.Dancer?.Guide(DancerAwaits);
         world.Dormouse?.Guide(DormouseAwaits);
         world.Bandmaster?.Guide(BandmasterAwaits);
+        world.IceCreamMan?.Guide(IceCreamManAwaits);
         ShowAntsMarker();
         ShowRefereeMarker();
         ShowMazeGardenerMarker();

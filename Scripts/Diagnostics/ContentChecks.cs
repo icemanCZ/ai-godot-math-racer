@@ -189,6 +189,13 @@ public partial class ContentChecks : Node
                 $"the music glade and its blackbird bandmaster ({world.MusicPlanNote})"
             );
             Need(
+                world.IceCreamParlour != null
+                    && world.IceCreamMan != null
+                    && world.IceCreamPlace != null
+                    && world.IceCreamSpots.Length >= IceCreamPlans.MinSpots,
+                $"the ice-cream parlour, its penguin and {world.IceCreamSpots.Length} places of customers ({world.IceCreamPlanNote})"
+            );
+            Need(
                 world.Duck != null && world.WorldPets.Count == WorldPetsExpected,
                 $"the pets of the world ({world.WorldPets.Count} of {WorldPetsExpected})"
             );
@@ -215,9 +222,9 @@ public partial class ContentChecks : Node
     /// squirrel, the shepherd's sheepdog puppy, the ferrywoman's otter, the owl's little owl, the crab of the beach, the heron's
     /// kingfisher, the ghost of the castle, the mole of the great line, the snail of the traffic park, the raccoon cub of
     /// the collection yard, the cuckoo of the clock plaza, the dalmatian puppy of the rescue station, the giraffe calf of the shape yard
-    /// the little ant of the meadow for two, the chick of the football pitch, the goat kid of the garden maze, the hamster pup of the market, the centipede pup of the dance meadow, the dormouse kit of the wheel of the year
-    /// and the woodpecker chick of the music glade.
+    /// the little ant of the meadow for two, the chick of the football pitch, the goat kid of the garden maze, the hamster pup of the market, the centipede pup of the dance meadow, the dormouse kit of the wheel of the year,
+    /// the woodpecker chick of the music glade and the penguin chick of the ice-cream parlour.
     /// </summary>
     private static readonly int WorldPetsExpected =
-        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 24;
+        1 + 5 + WorksCatalog.Total + 3 + WorldPetCatalog.DucklingDeliveries.Length + HiddenFriends.KindCount + 3 + 25;
 }

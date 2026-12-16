@@ -208,6 +208,8 @@ public partial class World : Node3D
         PlanSeasons();
         // The music glade of the blackbird keeps off everything planned before it, the wheel of the year too.
         PlanMusic();
+        // The ice-cream parlour and the places of its customers keep off everything planned before them, the glade too.
+        PlanIceCream();
         BuildBorderfolk();
         // The postman stood in front of the post office all along; he is registered last, so that no search that keeps
         // clear of the characters (the treasures, the fireflies, the wayside things) moves for him.
@@ -252,6 +254,8 @@ public partial class World : Node3D
         RegisterDormouse();
         // The blackbird bandmaster of the music glade came after the dormouse.
         RegisterBandmaster();
+        // The penguin of the ice-cream parlour came after the blackbird bandmaster.
+        RegisterIceCreamMan();
         // The borders round the valley stand on the final ground and change nothing in it.
         AddChild(BorderWater);
         BorderWater.Generate(Ground);

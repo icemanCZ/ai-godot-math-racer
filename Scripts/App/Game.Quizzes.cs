@@ -73,6 +73,12 @@ public partial class Game
         /// solved at the first try. It is never saved, because the match is not.
         /// </summary>
         FootballGoal,
+
+        /// <summary>
+        /// Not a trip: a customer's question of the ice-cream cart, which gives it a scoop once it is solved. It is never
+        /// saved, because the shift is not.
+        /// </summary>
+        IceCream,
     }
 
     /// <summary>Asks the quiz that must be solved before a trip starts; the trip continues in StartDeparture.</summary>

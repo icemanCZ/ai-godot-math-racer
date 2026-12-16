@@ -52,6 +52,7 @@ public partial class Game
         && danceLesson == null
         && seasonsLesson == null
         && musicLesson == null
+        && iceShift == null
         && !footballMatch.Playing
         && mazeRun == null;
 

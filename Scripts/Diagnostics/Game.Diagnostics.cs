@@ -937,6 +937,8 @@ public partial class Game
             DanceCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("music"))
             MusicCaptures.Stage(this, world, vehicle, view);
+        if (view.StartsWith("icecream"))
+            IceCreamCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("seasons"))
             SeasonsCaptures.Stage(this, world, vehicle, view);
         if (view.StartsWith("year-"))

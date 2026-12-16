@@ -294,7 +294,8 @@ public partial class Wildlife : Node3D
                 && !world.InMarketZone(animal.Position)
                 && !world.InDanceZone(animal.Position)
                 && !world.InSeasonsZone(animal.Position)
-                && !world.InMusicZone(animal.Position);
+                && !world.InMusicZone(animal.Position)
+                && !world.InIceCreamZone(animal.Position);
             if (shown[i] != near)
             {
                 animal.Visible = near;

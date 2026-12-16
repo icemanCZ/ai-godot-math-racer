@@ -280,6 +280,9 @@ public partial class Game : Node3D
         // In a lesson of the music glade the talk key taps the rhythm or plays the bar again.
         if (TapMusic())
             return;
+        // On a shift of the ice-cream cart the talk key, away from every character, leads to another customer.
+        if (nearby == null && NextIceCreamTarget())
+            return;
         // In the balloon the talk button lands it.
         if (LandBalloonEarly())
             return;

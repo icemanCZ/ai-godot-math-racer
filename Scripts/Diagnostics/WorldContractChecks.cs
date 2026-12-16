@@ -538,6 +538,7 @@ public partial class WorldFingerprintWriter : Node
                     (YardFingerprints.DanceFileFor(Settings.Seed), YardFingerprints.DanceLines(world)),
                     (YardFingerprints.SeasonsFileFor(Settings.Seed), YardFingerprints.SeasonsLines(world)),
                     (YardFingerprints.MusicFileFor(Settings.Seed), YardFingerprints.MusicLines(world)),
+                    (YardFingerprints.IceCreamFileFor(Settings.Seed), YardFingerprints.IceCreamLines(world)),
                 }
             )
             {
@@ -682,6 +683,11 @@ public partial class WorldFingerprintChecks : Node
                 throw new InvalidOperationException(
                     $"No music glade fingerprint for seed {Settings.Seed}: {musicPath}"
                 );
+            string iceCreamPath = YardFingerprints.IceCreamFileFor(Settings.Seed);
+            if (!File.Exists(iceCreamPath))
+                throw new InvalidOperationException(
+                    $"No ice-cream parlour fingerprint for seed {Settings.Seed}: {iceCreamPath}"
+                );
             var expected = File.ReadAllLines(path)
                 .Concat(File.ReadAllLines(glassworksPath))
                 .Concat(File.ReadAllLines(outlandPath))
@@ -709,6 +715,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(File.ReadAllLines(dancePath))
                 .Concat(File.ReadAllLines(seasonsPath))
                 .Concat(File.ReadAllLines(musicPath))
+                .Concat(File.ReadAllLines(iceCreamPath))
                 .ToArray();
             var actual = WorldFingerprint
                 .Lines(world)
@@ -738,6 +745,7 @@ public partial class WorldFingerprintChecks : Node
                 .Concat(YardFingerprints.DanceLines(world))
                 .Concat(YardFingerprints.SeasonsLines(world))
                 .Concat(YardFingerprints.MusicLines(world))
+                .Concat(YardFingerprints.IceCreamLines(world))
                 .ToList();
             var different = new List<string>();
             for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)

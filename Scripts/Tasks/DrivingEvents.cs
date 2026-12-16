@@ -93,6 +93,7 @@ public partial class DrivingEvents : Node3D
                         or DanceRole
                         or SeasonsRole
                         or MusicRole
+                        or IceCreamRole
                         or DuoRole
                         or FootballRole
                         or MazeRole

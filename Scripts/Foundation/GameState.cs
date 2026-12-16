@@ -59,4 +59,5 @@ public enum GameState
     DanceStatus = 52,
     SeasonsStatus = 53,
     MusicStatus = 54,
+    IceCreamStatus = 55,
 }

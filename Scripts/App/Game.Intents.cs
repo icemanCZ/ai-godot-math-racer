@@ -272,6 +272,12 @@ public partial class Game
             case UiIntent.MusicRoadSong song:
                 SetRoadSong(song.Song);
                 break;
+            case UiIntent.IceCreamShift shift:
+                BeginIceCreamShift(shift.Fever);
+                break;
+            case UiIntent.IceCreamEnd:
+                StopIceCreamShift();
+                break;
             case UiIntent.SeasonsValley valley:
                 SetValleySeason(valley.Season);
                 break;

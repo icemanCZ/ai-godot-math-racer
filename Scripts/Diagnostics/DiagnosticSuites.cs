@@ -127,6 +127,7 @@ internal static class DiagnosticSuites
         new("dance-checks", (g, w, v) => new DanceChecks(g, w, v), Seeds: Seed42),
         new("seasons-checks", (g, w, v) => new SeasonsChecks(g, w, v), Seeds: Seed7421),
         new("music-checks", (g, w, v) => new MusicChecks(g, w, v), Seeds: Seed7421),
+        new("icecream-checks", (g, w, v) => new IceCreamChecks(g, w, v), Seeds: Seed1),
         new("year-checks", (g, w, v) => new YearChecks(g, w, v), Seeds: Seed42),
         new("split-screen-checks", (g, w, v) => new SplitScreenChecks(g, w, v), Seeds: Seed7421),
         new(

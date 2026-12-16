@@ -1424,6 +1424,52 @@ the road only after a full card; a lesson under way is never saved), checked by 
 in `unit-checks`, placed on every seed by `content-checks`, and staged by `MusicCaptures` (views `music` to
 `music-tune`).
 
+### `IceCreamShift`, `IceCreamRules`, `IceCreamParlour`, `World.IceCream` and `Game.IceCream`: the ice-cream cart
+
+The mobile ice-cream parlour of the penguin Kornel (`docs/ICECREAM_PLAN.md`): not a lesson but work for the whole land
+beyond the old valley, which asks the game's ordinary questions as it goes. `World.PlanIceCream` runs after the music
+glade with random numbers of its own, so nothing planned before it moves; it takes the place by a road nearest to the
+homestead by the sea where it fits (`IceCreamFits`, the music glade among its neighbours, steeper ground and nearer
+sights only in later passes). `PlanIceCreamSpots` then picks the places where customers wait: on both verges of every
+road of the land beyond the old valley, off the bridges, rivers, sand, trees, yards and things by the roads, at most a
+little above or below the road and 70 m apart (closer only where too few fit). `RegisterIceCreamMan`, the last of the
+registrations, drops the places within `IceCreamPlans.SpotFromCharacters` of a character one can talk to, so that a
+car stopped by a customer stops by no one else. Each place knows the border it lies towards (`World.SideOf`).
+`InIceCreamZone` leaves the plants of the apron unbuilt and the wild animals away, and
+`Tests/Worlds/seed-N.icecream.txt` holds the place, Kornel and every place of a customer (`YardFingerprints`).
+
+`IceCreamSite` is the frame (X across, Y inward from the road). `IceCreamPlans` (in `Buildings`) holds the plan and
+every tuning: the apron, the kiosk with its striped awning and the turning cone on its roof, the cones of a shift, how
+far customers wait, the reach at which a stopped car serves them, the coins and the colours. `IceCreamParlour` builds
+it, `IceCreamModels` the cones, the mug, the cart on the trailer and the wish over a customer's head,
+`Character.Penguin` dresses Kornel and `PenguinChickModel` (in `Characters`) is the pet.
+
+`IceCreamRules` and `IceCreamShift` (in `Tasks`) hold the rules without a scene. A shift has eight cones and at most
+three customers waiting at once; the next customer waits 250 to 900 m from the car, far from the others, by a border
+the shift has not been to while there is one (`NextSpot`, with looser rules after). The second customer and every
+fourth after it is a guest from the map at home (the shepherd, the ferrywoman, the owl, the balloonist, the engine
+driver, the postman; one never served first), and the fifth customer of the second shift and of every third after it
+is the dragon, who wants five scoops, each a question. A rush (`Fever`) has no limit of cones and three minutes. The
+stamps of the card are not kept: `IceCreamRules.Stamps` derives the eight of them from the tally
+(`IceCreamTally`), so the card has no order and no reset.
+
+`Game.IceCream` is the game's side: the trailer and the cart for the shift, the customers (animals made for the shift,
+or the guests and the dragon where they stand) with their wishes, `IceCreamTrip` (a `RouteGuide` whose target moves)
+leading to the nearest customer or to the one the talk key chose (`NextIceCreamTarget`, from `Game.Interact`, only away
+from every character), the corner panel `GameUi.IceCream` with `IceCreamPicture`, and the question
+(`Departure.IceCream`) asked when the car stands still by a customer: a wrong answer brings another question
+(`MissAnswer`), a right one a scoop and coins (more for a customer far from the parlour); a question shut without an
+answer is asked again once the car has driven off and come back. Hot chocolate replaces ice cream in the winter and in
+the rain. An empty cart back on the apron, or at Kornel, ends the shift and pays for it; Kornel's red cross ends it
+early, and any other task that wants the trailer ends it too (`IceCreamFree`, `IceCreamUsesTrailer` in the other
+tasks' lists, `LeadBusy`). Texts are in `IceCreamTexts`.
+
+Saved as `SaveData.IceCream` (the tally: `Served`, `Shifts`, `Guests`, `AllBorders`, `BestFever`, `Dragons`; rule
+`HasInvalidIceCream`). A shift is never saved: `CaptureProgress` strips a customer's question
+(`WithoutIceCreamQuestion`) and saves the game as driving. Checked by `icecream-checks` and `IceCreamUnitChecks` in
+`unit-checks`, placed on every seed by `content-checks` and staged by `IceCreamCaptures` (views `icecream` to
+`icecream-cocoa`).
+
 ### `StampCard`, `Game.CardReset` and `GameUi.CardReset`: a card of stamps begun again
 
 The ten tasks of lessons keep their stamps in a `StampCard` (scene-free, in `Tasks`): the stork's licence, the cat's

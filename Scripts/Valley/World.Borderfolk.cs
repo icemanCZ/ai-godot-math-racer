@@ -194,6 +194,7 @@ public partial class World
         BuildDance();
         BuildSeasons();
         BuildMusic();
+        BuildIceCream();
     }
 
     /// <summary>The lighthouse on the shore, raised by the player's deliveries.</summary>
@@ -304,7 +305,8 @@ public partial class World
         || InMarketZone(p)
         || InDanceZone(p)
         || InSeasonsZone(p)
-        || InMusicZone(p);
+        || InMusicZone(p)
+        || InIceCreamZone(p);
 
     /// <summary>
     /// Whether a point lies on a homestead and the turning space before it, on the lighthouse's ground, on the coast
@@ -335,6 +337,7 @@ public partial class World
             || InDanceZone(p)
             || InSeasonsZone(p)
             || InMusicZone(p)
+            || InIceCreamZone(p)
         )
             return true;
         foreach (var site in BorderHomes)

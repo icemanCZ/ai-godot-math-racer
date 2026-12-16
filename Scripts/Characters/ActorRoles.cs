@@ -944,6 +944,23 @@ internal sealed class MusicRole : ActorRole
 }
 
 /// <summary>
+/// The penguin Kornel in front of his ice-cream parlour (<c>docs/ICECREAM_PLAN.md</c>). Talking to him opens the
+/// ice-cream card: its eight stamps, a green check mark that sends the cart out on a shift and a clock that starts the
+/// rush of ice cream, or ends the shift under way. He asks no question himself; every customer does.
+/// </summary>
+internal sealed class IceCreamRole : ActorRole
+{
+    public override string Icon => "icecream";
+    public override bool UsesDeliveryGuide => false;
+
+    public override bool InvitesTalk(bool expeditionActive) => true;
+
+    public override void ShowHint(GameUi ui, Character actor) => ui.IceCreamManHint();
+
+    public override void Open(Game game, Character actor) => game.OpenIceCreamMan(actor);
+}
+
+/// <summary>
 /// The postman on the village square. Talking to him opens the stamp album and gives out the next letter for a keeper
 /// of the borders; he asks no question.
 /// </summary>

@@ -154,6 +154,9 @@ internal sealed partial class CollectorPet
             case CollectorPetKind.WoodpeckerChick:
                 WoodpeckerChickModel.Build(model);
                 break;
+            case CollectorPetKind.PenguinChick:
+                PenguinChickModel.Build(model);
+                break;
             case CollectorPetKind.DormouseKit:
                 DormouseKitModel.Build(model);
                 break;

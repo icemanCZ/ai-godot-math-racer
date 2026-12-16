@@ -42,6 +42,8 @@ Co zůstalo otevřené, se píše do oddílu „Otevřené dluhy“ níže, ne j
 - [`SEASONS_PLAN.md`](SEASONS_PLAN.md) – Kolo roku plšice Matyldy (roční období, počasí, týden): hotovo.
 - [`MUSIC_PLAN.md`](MUSIC_PLAN.md) – hudební paseka kosa kapelníka Bedřicha (výška, síla, tempo, rytmus, nástroje,
   melodie): hotovo.
+- [`ICECREAM_PLAN.md`](ICECREAM_PLAN.md) – pojízdná zmrzlinárna tučňáka Kornela (rozvoz po celé velké mapě, u
+  každého zákazníka otázka): hotovo.
 
 `PRODUCTION_CHAINS.md`, `ALGORITHMS.md` a `VALIDATION.md` nejsou plány, ale popis hry, jak je.
 

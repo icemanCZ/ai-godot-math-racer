@@ -63,6 +63,7 @@ internal static class SaveRules
         ("dance meadow and its card", OutlandRules.HasInvalidDance),
         ("wheel of the year and its calendar", OutlandRules.HasInvalidSeasons),
         ("music glade and its card", OutlandRules.HasInvalidMusic),
+        ("ice-cream parlour and its card", OutlandRules.HasInvalidIceCream),
         ("time of day", HasInvalidDay),
         ("season of the year", HasInvalidYear),
         ("decorations and the mayor's shop", HasInvalidDecorations),
@@ -186,6 +187,7 @@ internal static class SaveRules
         || data.Music is null
         || data.Music.Stamps is null
         || data.Music.Earned is null
+        || data.IceCream is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>
@@ -392,6 +394,8 @@ internal static class SaveRules
                 || data.Ship.Voyage == 0,
             // A goal's question of the football pitch is never saved, as the match is not.
             Game.Departure.FootballGoal => true,
+            // A customer's question of the ice-cream cart is never saved, as the shift is not.
+            Game.Departure.IceCream => true,
             // The works' missing goods are asked for from a builder, a newcomer, a resident or the lamp maker.
             Game.Departure.Missing => data.Quiz.DepartureState switch
             {

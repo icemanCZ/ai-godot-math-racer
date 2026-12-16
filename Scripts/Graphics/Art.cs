@@ -160,6 +160,9 @@ public static class Art
                 // The music glade: two notes joined by their beams.
                 "music" =>
                     "M30 100 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0 M80 88 a14 10 0 1 0 28 0 a14 10 0 1 0 -28 0 M58 100 V26 L108 14 V88 M58 42 L108 30",
+                // The ice-cream parlour: a cone with two scoops.
+                "icecream" =>
+                    "M44 62 L66 120 L88 62 Z M44 62 Q40 40 58 38 Q62 20 78 26 Q96 30 90 48 Q96 62 88 62 M52 74 L80 74 M56 88 L76 88",
                 // The ants' meadow for two: an anthill with its doors and needles on the ground, drawn in red only.
                 "duo" =>
                     "M12 114 H120 M20 114 Q26 44 66 24 Q106 44 112 114 M54 114 Q54 96 66 96 Q78 96 78 114 M80 72 Q80 62 88 62 Q96 62 96 72 Z M40 82 Q40 74 46 74 Q52 74 52 82 Z M50 50 L60 44 M70 40 L80 46 M34 98 L44 92 M92 92 L102 98 M62 66 L70 60",

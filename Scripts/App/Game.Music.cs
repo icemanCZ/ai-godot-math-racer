@@ -72,7 +72,8 @@ public partial class Game
         && mazeRun == null
         && marketLesson == null
         && danceLesson == null
-        && seasonsLesson == null;
+        && seasonsLesson == null
+        && iceShift == null;
 
     /// <summary>The blackbird shows his mark while the card is not full and no lesson is under way.</summary>
     private bool BandmasterAwaits => MusicWanted && musicLesson == null && MusicFree && !MusicCardFull;

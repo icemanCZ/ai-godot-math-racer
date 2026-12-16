@@ -75,6 +75,7 @@ internal static class PostcardViewpoints
                         or DanceRole
                         or SeasonsRole
                         or MusicRole
+                        or IceCreamRole
                         or DuoRole
                         or FootballRole
                         or MazeRole

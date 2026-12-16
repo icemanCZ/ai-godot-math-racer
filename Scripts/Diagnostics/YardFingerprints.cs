@@ -265,6 +265,30 @@ internal static class YardFingerprints
         return lines;
     }
 
+    /// <summary>
+    /// What came after the music glade (<c>docs/ICECREAM_PLAN.md</c>): the ice-cream parlour beside a road, its penguin and
+    /// the places of its customers by the roads beyond the old valley.
+    /// </summary>
+    internal static string IceCreamFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.icecream.txt");
+
+    internal static List<string> IceCreamLines(World world)
+    {
+        var lines = new List<string> { $"seed {Settings.Seed}" };
+        if (world.IceCreamPlace is not { } site)
+        {
+            lines.Add($"ice-cream parlour none {world.IceCreamPlanNote}");
+            return lines;
+        }
+        lines.Add($"ice-cream parlour road {P(site.Road)} inward {P(site.Inward)} {world.IceCreamPlanNote}");
+        lines.Add($"middle {P(site.Middle)} talk {P(site.Talk)}");
+        if (world.IceCreamMan is { } penguin)
+            lines.Add($"penguin {world.ActorId(penguin)} {penguin.DisplayName} {P(penguin.Position)}");
+        lines.Add($"customer places {world.IceCreamSpots.Length}");
+        foreach (var spot in world.IceCreamSpots)
+            lines.Add($"place {P(spot.At)} face {P(spot.Face)} {spot.Side}");
+        return lines;
+    }
+
     internal static string ShapesFileFor(int seed) => Path.Combine(Folder, $"seed-{seed}.shapes.txt");
 
     internal static List<string> ShapesLines(World world)

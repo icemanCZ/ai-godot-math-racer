@@ -154,6 +154,9 @@ public sealed class SaveData
     /// <summary>The card of music of the blackbird's music glade and the song of its road (<c>docs/MUSIC_PLAN.md</c>).</summary>
     public MusicSave Music { get; set; } = new();
 
+    /// <summary>What the ice-cream parlour of the penguin Kornel has done in all (<c>docs/ICECREAM_PLAN.md</c>).</summary>
+    public IceCreamSave IceCream { get; set; } = new();
+
     /// <summary>
     /// The second car of the game for two (the split screen): where it stood and its paint. A save from before it has
     /// none; a section that is missing or broken is mended to the defaults (<c>SaveMigrations.Repair</c>), so it can
@@ -320,6 +323,22 @@ public sealed class MusicSave
     /// </summary>
     public bool[] Earned { get; set; } = new bool[Buildings.MusicPlans.Lessons];
     public int RoadSong { get; set; } = (int)Buildings.MusicPlans.FirstRoadSong;
+}
+
+/// <summary>
+/// The ice-cream parlour of the penguin Kornel: how many customers were served, how many shifts were driven to their
+/// end, the guests served (a bit for each <c>Buildings.IceCreamGuest</c>), whether a shift ever had customers by all
+/// four borders, the most customers of a rush and the dragon's giant cones. The stamps of the card follow from these
+/// (<see cref="Tasks.IceCreamRules.Stamps"/>). A save from before the parlour has none. A shift under way is not saved.
+/// </summary>
+public sealed class IceCreamSave
+{
+    public int Served { get; set; }
+    public int Shifts { get; set; }
+    public int Guests { get; set; }
+    public bool AllBorders { get; set; }
+    public int BestFever { get; set; }
+    public int Dragons { get; set; }
 }
 
 /// <summary>

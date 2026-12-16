@@ -92,7 +92,7 @@ public partial class Game
             .CallDeferred();
     }
 
-    internal SaveData CaptureProgress() => WithoutFootballGoal(CaptureAll());
+    internal SaveData CaptureProgress() => WithoutIceCreamQuestion(WithoutFootballGoal(CaptureAll()));
 
     private SaveData CaptureAll() =>
         new()
@@ -267,6 +267,7 @@ public partial class Game
             Dance = CaptureDance(),
             Seasons = CaptureSeasons(),
             Music = CaptureMusic(),
+            IceCream = CaptureIceCream(),
             Duo = CaptureDuo(),
             Football = CaptureFootball(),
             Maze = CaptureMaze(),
@@ -419,6 +420,7 @@ public partial class Game
         RestoreDance(data.Dance);
         RestoreSeasons(data.Seasons, data.Day.Season);
         RestoreMusic(data.Music);
+        RestoreIceCream(data.IceCream);
         // And the card for two, so that the little ant knows whether he is owned.
         RestoreDuo(data.Duo);
         // And the matches played, so that the chick knows whether he is owned.

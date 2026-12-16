@@ -598,6 +598,32 @@ internal static class OutlandRules
     }
 
     /// <summary>
+    /// The ice-cream parlour: no count below nothing, no more guests than there are, giant cones, guests and rushes
+    /// only among the customers served; Kornel's panel only beside him, and no question of a customer, as the shift
+    /// is never saved.
+    /// </summary>
+    internal static bool HasInvalidIceCream(SaveData data)
+    {
+        var ice = data.IceCream;
+        if (
+            ice.Served < 0
+            || ice.Shifts < 0
+            || ice.BestFever < 0
+            || ice.Dragons < 0
+            || (ice.Guests & ~IceCreamRules.AllGuestBits) != 0
+            || ice.Dragons > ice.Served
+            || ice.BestFever > ice.Served
+            || System.Numerics.BitOperations.PopCount((uint)ice.Guests) > ice.Served
+            || ice.AllBorders && ice.Served < 4
+            || (data.State == GameState.IceCreamStatus && !World.IsIceCreamMan(data.Nearby))
+            || data.Quiz.Departure == (int)Game.Departure.IceCream
+        )
+            return true;
+        return World.IsIceCreamMan(data.Nearby)
+            && data.State is not (GameState.Exploring or GameState.IceCreamStatus);
+    }
+
+    /// <summary>
     /// A guest of the castle's feast asks the question at home before getting on the trailer's bench: a question that is
     /// not of the loading kind, while the trailer of that guest's trip stands empty.
     /// </summary>
