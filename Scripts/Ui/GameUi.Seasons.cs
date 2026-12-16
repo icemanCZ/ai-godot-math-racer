@@ -120,7 +120,8 @@ public partial class GameUi
         bool free,
         bool full,
         ValleySeason valley,
-        CollectorPet? kit
+        CollectorPet? kit,
+        bool resettable
     )
     {
         Clear();
@@ -204,6 +205,7 @@ public partial class GameUi
             }
         }
         PetGoal(kit, new SeasonsPicture { Sketch = new SeasonsSketch(SeasonsPictureKind.Calendar) });
+        CardResetButton(LessonCard.Seasons, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

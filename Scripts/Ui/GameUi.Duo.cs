@@ -89,7 +89,14 @@ public partial class GameUi
     /// begins it while it is open and two play (read aloud with its name); a lesson not open yet is pale and has none.
     /// With a full card, a big button begins the free play. Below, the stamps that bring the little ant.
     /// </summary>
-    internal void DuoPanel(Character ants, bool[] stamps, bool[] open, bool startable, CollectorPet? pet)
+    internal void DuoPanel(
+        Character ants,
+        bool[] stamps,
+        bool[] open,
+        bool startable,
+        CollectorPet? pet,
+        bool resettable
+    )
     {
         Clear();
         Text(ants.DisplayName, 30);
@@ -158,6 +165,7 @@ public partial class GameUi
             first ??= button;
         }
         PetGoal(pet, new DuoPicture { Lesson = -1 });
+        CardResetButton(LessonCard.Duo, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

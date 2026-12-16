@@ -148,7 +148,14 @@ public partial class GameUi
     /// green check mark that begins it while it is open (read aloud with its name); a lesson not open yet is pale and
     /// has none, and none has one while the car pulls a trailer. Below, the stamps that bring the snail.
     /// </summary>
-    internal void TrafficParkPanel(Character warden, bool[] stamps, bool[] open, bool free, CollectorPet? snail)
+    internal void TrafficParkPanel(
+        Character warden,
+        bool[] stamps,
+        bool[] open,
+        bool free,
+        CollectorPet? snail,
+        bool resettable
+    )
     {
         Clear();
         Text(warden.DisplayName, 30);
@@ -202,6 +209,7 @@ public partial class GameUi
                 first = go;
         }
         PetGoal(snail, new TrafficPicture { Kind = TrafficPictureKind.Licence });
+        CardResetButton(LessonCard.TrafficPark, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

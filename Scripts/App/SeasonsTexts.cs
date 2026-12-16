@@ -386,7 +386,7 @@ internal static class SeasonsTexts
 
     public static string StampSpoken(int lesson) => $"Razítko do kalendáře: {LessonName(lesson)}!";
 
-    public static string Calendar(int coins) => $"Kalendář je plný! Plšík Hajánek je tvůj. +{coins} mincí";
+    public static string Calendar(int coins) => Coins("Kalendář je plný! Plšík Hajánek je tvůj.", coins);
 
     public static string ValleyName(ValleySeason season) =>
         season switch

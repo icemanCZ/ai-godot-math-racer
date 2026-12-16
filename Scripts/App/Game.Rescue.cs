@@ -24,7 +24,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] rescueStamps = new bool[RescuePlans.Lessons];
+    private readonly StampCard rescueCard = new(RescuePlans.Lessons);
     private bool rescueBeacon;
     private RescueLesson? rescueLesson;
     private RecyclingTrip? rescueTrip;
@@ -50,9 +50,9 @@ public partial class Game
     private bool RescueWanted =>
         world.RescueStation != null && world.Rescuer != null && world.RescueScenes != null && world.RescuePlace != null;
 
-    private int RescueStampCount => rescueStamps.Count(stamped => stamped);
+    private int RescueStampCount => rescueCard.Count;
 
-    private bool RescueCardFull => RescueStampCount == RescuePlans.Lessons;
+    private bool RescueCardFull => rescueCard.Full;
 
     /// <summary>A lesson that goes out into the valley hitches the trailer: no other task may use it meanwhile.</summary>
     private bool RescueUsesTrailer => rescueLesson != null && RescuePlans.GoesOut(rescueLesson.Kind);
@@ -76,10 +76,10 @@ public partial class Game
     private bool RescuePhoneOpen => rescueLesson is { Phase: RescuePhase.Dial, Over: false };
 
     /// <summary>A lesson is open once the one before it has its stamp.</summary>
-    private bool RescueLessonOpen(int lesson) => lesson == 0 || rescueStamps[lesson - 1];
+    private bool RescueLessonOpen(int lesson) => rescueCard.Open(lesson);
 
     /// <summary>The card, the beacon and the lesson under way, for the checks.</summary>
-    internal bool[] RescueStamps => (bool[])rescueStamps.Clone();
+    internal bool[] RescueStamps => rescueCard.Stamps;
 
     internal bool RescueBeacon => rescueBeacon;
 
@@ -138,12 +138,13 @@ public partial class Game
         }
         ui.RescuePanel(
             dog,
-            rescueStamps,
+            rescueCard.Stamps,
             Enumerable.Range(0, RescuePlans.Lessons).Select(RescueLessonOpen).ToArray(),
             RescueFree && rescueLesson == null,
-            RescueCardFull,
+            rescueCard.EverFull,
             rescueBeacon,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Dalmatian)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Dalmatian),
+            CardResettable(LessonCard.Rescue)
         );
     }
 
@@ -289,7 +290,7 @@ public partial class Game
             Speak(RescueTexts.DialWrong(dialled, happened.Service, lesson.Call?.Only112 == true), world.Rescuer);
             return;
         }
-        bool stamped = rescueStamps[(int)lesson.Kind];
+        bool stamped = rescueCard.WasEarned((int)lesson.Kind);
         int coins =
             !stamped && happened.FirstTry ? RescuePlans.DialCoins
             : happened.FirstTry ? RescuePlans.ReplayCoins
@@ -308,7 +309,7 @@ public partial class Game
     /// <summary>The beacon of a full card goes onto the car or comes off it.</summary>
     internal void ToggleRescueBeacon()
     {
-        if (State != GameState.RescueStatus || !RescueCardFull || rescueLesson != null)
+        if (State != GameState.RescueStatus || !rescueCard.EverFull || rescueLesson != null)
             return;
         rescueBeacon = !rescueBeacon;
         Livery.SetBeacon(rescueBeacon);
@@ -546,7 +547,7 @@ public partial class Game
     {
         var station = world.RescueStation!;
         var scenes = world.RescueScenes!;
-        bool stamped = rescueStamps[(int)lesson.Kind];
+        bool stamped = rescueCard.WasEarned((int)lesson.Kind);
         var words = new List<string>();
         foreach (var happened in events)
             switch (happened.Kind)
@@ -752,9 +753,8 @@ public partial class Game
             Speak(string.Join(" ", words), world.Rescuer);
             return;
         }
-        bool first = !rescueStamps[index];
-        rescueStamps[index] = true;
-        int coins = first ? RescuePlans.CoinsOfStamp(kind) : 0;
+        var (first, paid) = rescueCard.Stamp(index);
+        int coins = paid ? RescuePlans.CoinsOfStamp(kind) : 0;
         bool card = first && RescueCardFull;
         if (coins > 0)
             AddCoins(coins);
@@ -830,24 +830,32 @@ public partial class Game
     {
         if (world.RescueStation is { } station)
         {
-            station.Stamps = RescueStampCount;
+            station.Stamps = rescueCard.EarnedCount;
             station.SetComplete(RescueCardFull);
         }
+    }
+
+    /// <summary>
+    /// The card is begun again (<see cref="ResetCard"/>): the puppy and the beacon stay.
+    /// </summary>
+    private void ResetRescueCard()
+    {
+        rescueCard.Clear();
+        RefreshRescueWorld();
     }
 
     /// <summary>Puts the card back from a save, before the pets are, so that the puppy knows whether he is owned.</summary>
     private void RestoreRescue(RescueSave save)
     {
-        rescueStamps = new bool[RescuePlans.Lessons];
-        for (int i = 0; i < rescueStamps.Length && i < save.Stamps.Length; i++)
-            rescueStamps[i] = save.Stamps[i];
-        rescueBeacon = save.Beacon && RescueCardFull;
+        rescueCard.Restore(save.Stamps, save.Earned);
+        rescueBeacon = save.Beacon && rescueCard.EverFull;
         rescueFlashTime = 0;
         EndRescueLesson(null);
         Livery.SetBeacon(rescueBeacon);
     }
 
-    private RescueSave CaptureRescue() => new() { Stamps = (bool[])rescueStamps.Clone(), Beacon = rescueBeacon };
+    private RescueSave CaptureRescue() =>
+        new() { Stamps = rescueCard.Stamps, Earned = rescueCard.Earned, Beacon = rescueBeacon };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool RescueHudShown => ui.RescueHudShown;

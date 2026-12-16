@@ -258,7 +258,7 @@ public partial class Game
             Castle = CaptureCastle(),
             MainLine = CaptureMainLine(),
             Ship = CaptureShip(),
-            TrafficPark = new TrafficParkSave { Stamps = TrafficStamps },
+            TrafficPark = new TrafficParkSave { Stamps = TrafficStamps, Earned = trafficCard.Earned },
             Recycling = CaptureRecycling(),
             ClockTower = CaptureClockTower(),
             Rescue = CaptureRescue(),
@@ -405,7 +405,7 @@ public partial class Game
         // And the ship with its anchor and its cabin, which waits at the shipyard.
         RestoreShip(data.Ship);
         // And the stamps of the licence, so that the snail knows whether he is owned.
-        RestoreTrafficPark(data.TrafficPark.Stamps);
+        RestoreTrafficPark(data.TrafficPark);
         // And the eco card of the collection yard, so that the raccoon cub knows whether he is owned.
         RestoreRecycling(data.Recycling);
         // And the clockmaker's card, so that the cuckoo knows whether she is owned.

@@ -433,6 +433,7 @@ public partial class MazeChecks : Node
             {
                 data.Maze.Stamps = new[] { true, false, false };
                 data.Maze.Free = 1;
+                data.Maze.Earned = new bool[MazePlans.Gardens];
             },
             "a free garden before the card is full"
         );

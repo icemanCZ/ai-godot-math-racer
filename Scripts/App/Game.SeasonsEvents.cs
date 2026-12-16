@@ -19,7 +19,7 @@ public partial class Game
     {
         var yard = world.SeasonsYard!;
         var dormouse = world.Dormouse;
-        bool stamped = seasonsStamps[(int)lesson.Kind];
+        bool stamped = seasonsCard.WasEarned((int)lesson.Kind);
         var taskDone = events.FirstOrDefault(e => e.Kind == SeasonsEventKind.TaskDone);
         var task = taskDone is { Kind: SeasonsEventKind.TaskDone } done ? lesson.Tasks[done.Number] : lesson.Task;
         bool openPanel = false;
@@ -325,9 +325,8 @@ public partial class Game
             Speak(string.Join(" ", words), world.Dormouse);
             return;
         }
-        bool first = !seasonsStamps[index];
-        seasonsStamps[index] = true;
-        int coins = first ? SeasonsPlans.CoinsOfStamp(lesson.Kind) : 0;
+        var (first, paid) = seasonsCard.Stamp(index);
+        int coins = paid ? SeasonsPlans.CoinsOfStamp(lesson.Kind) : 0;
         bool calendar = first && SeasonsCalendarFull;
         if (coins > 0)
             AddCoins(coins);

@@ -530,6 +530,16 @@ internal static class Texts
     public static string SmazatHru(int slot) =>
         $"Smazat hru {slot}? Přesune se i se staršími verzemi do archivu, odkud ji jde vrátit.";
 
+    // GameUi.CardReset: a card of stamps begun again from the character's panel.
+    public const string ZacitZnovuTlacitko = "Začít znovu. Razítka zmizí a lekce půjdou plnit od první.";
+    public const string ZacitZnovuAno = "Ano, začít znovu.";
+
+    public static string ZacitZnovuOtazka(string extra) =>
+        "Začít znovu od první lekce? Razítka zmizí a můžeš je sbírat znovu. Zvířátko i vše, co už máš, ti zůstane."
+        + (extra == "" ? "" : " " + extra);
+
+    public const string ZacitZnovuHotovo = "Razítka jsou pryč. Začni zase první lekcí!";
+
     public static string Minci(int coins) =>
         coins == 1 ? "1 mince"
         : coins is >= 2 and <= 4 ? $"{coins} mince"

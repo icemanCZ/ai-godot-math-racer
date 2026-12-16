@@ -125,7 +125,15 @@ public partial class GameUi
     /// none has one while the trailer is busy elsewhere. With a full card, the sun and the moon set the valley's time.
     /// Below, the stamps that bring the cuckoo.
     /// </summary>
-    internal void ClockPanel(Character cat, bool[] stamps, bool[] open, bool free, bool full, CollectorPet? cuckoo)
+    internal void ClockPanel(
+        Character cat,
+        bool[] stamps,
+        bool[] open,
+        bool free,
+        bool full,
+        CollectorPet? cuckoo,
+        bool resettable
+    )
     {
         Clear();
         Text(cat.DisplayName, 30);
@@ -201,6 +209,7 @@ public partial class GameUi
             }
         }
         PetGoal(cuckoo, new ClockPicture { Kind = ClockPictureKind.Card });
+        CardResetButton(LessonCard.Clock, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

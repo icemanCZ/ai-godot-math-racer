@@ -402,6 +402,7 @@ public partial class DanceChecks : Node
             {
                 data.Dance.Stamps = new[] { true, true, false, false, false, false, false, false };
                 data.Dance.Program = new[] { 1 };
+                data.Dance.Earned = new bool[DancePlans.Lessons];
             },
             "a free dance without a full card"
         );

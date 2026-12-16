@@ -429,11 +429,11 @@ internal static class MarketTexts
 
     // ---- The book ----
 
-    public static string Stamp(int lesson, int coins) => $"Razítko do knížky: {LessonName(lesson)}!  +{coins}";
+    public static string Stamp(int lesson, int coins) => Coins($"Razítko do knížky: {LessonName(lesson)}!", coins);
 
     public static string StampSpoken(int lesson) => $"Výborně! Lekce {LessonName(lesson)} je hotová a máš razítko.";
 
-    public static string Card(int coins) => $"Trhová knížka je plná!  +{coins}";
+    public static string Card(int coins) => Coins("Trhová knížka je plná!", coins);
 
     /// <summary>A green check mark of the book, read aloud.</summary>
     public static string LessonSpoken(int lesson, bool stamped) =>

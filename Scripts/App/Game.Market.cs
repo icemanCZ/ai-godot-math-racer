@@ -22,7 +22,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] marketStamps = new bool[MarketPlans.Lessons];
+    private readonly StampCard marketCard = new(MarketPlans.Lessons);
     private int[] marketWallet = Tasks.Coins.None();
     private int[] marketBeds = new int[MarketPlans.Beds];
     private bool[] marketDecor = new bool[MarketPlans.Decors];
@@ -42,9 +42,12 @@ public partial class Game
 
     private bool MarketWanted => world.MarketYard != null && world.Grocer != null && world.MarketPlace != null;
 
-    private int MarketStampCount => marketStamps.Count(stamped => stamped);
+    private int MarketStampCount => marketCard.Count;
 
-    private bool MarketBookFull => MarketStampCount == MarketPlans.Lessons;
+    private bool MarketBookFull => marketCard.Full;
+
+    /// <summary>The book was full once: the free garden, the wallet and the decorations stay open.</summary>
+    private bool MarketBookEverFull => marketCard.EverFull;
 
     /// <summary>Every lesson and the free garden hitch the trailer: no other task may use it meanwhile.</summary>
     private bool MarketUsesTrailer => marketLesson != null;
@@ -69,13 +72,13 @@ public partial class Game
 
     /// <summary>A lesson is open once the one before it has its stamp; the free garden once the book is full.</summary>
     private bool MarketLessonOpen(int lesson) =>
-        lesson == (int)MarketLessonKind.Free ? MarketBookFull : lesson == 0 || marketStamps[lesson - 1];
+        lesson == (int)MarketLessonKind.Free ? MarketBookEverFull : marketCard.Open(lesson);
 
     /// <summary>A price or change waits for coins: the hamster's panel is the dish.</summary>
     private bool MarketDishOpen => marketLesson is { Over: false, Phase: not MarketPhase.Drive };
 
     /// <summary>The book, the wallet, the beds, the decorations and the lesson under way, for the checks.</summary>
-    internal bool[] MarketStamps => (bool[])marketStamps.Clone();
+    internal bool[] MarketStamps => marketCard.Stamps;
 
     internal int[] MarketWallet => (int[])marketWallet.Clone();
 
@@ -119,13 +122,14 @@ public partial class Game
         }
         ui.MarketPanel(
             hamster,
-            marketStamps,
+            marketCard.Stamps,
             Enumerable.Range(0, MarketPlans.Lessons + 1).Select(MarketLessonOpen).ToArray(),
             MarketFree && marketLesson == null,
-            MarketBookFull,
+            MarketBookEverFull,
             marketWallet,
             marketDecor,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.HamsterPup)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.HamsterPup),
+            CardResettable(LessonCard.Market)
         );
     }
 
@@ -217,7 +221,7 @@ public partial class Game
     /// <summary>The watered beds of the free garden grow a stage now and then, wherever the car is.</summary>
     private void GrowMarketBeds(float dt)
     {
-        if (!MarketBookFull || dt <= 0)
+        if (!MarketBookEverFull || dt <= 0)
             return;
         marketGrowth += dt;
         if (marketGrowth < MarketPlans.StageEvery)
@@ -244,7 +248,7 @@ public partial class Game
     {
         var lesson = marketLesson;
         var kind = lesson?.Kind;
-        bool garden = kind == MarketLessonKind.Free || lesson == null && MarketBookFull;
+        bool garden = kind == MarketLessonKind.Free || lesson == null && MarketBookEverFull;
         var plants = new (MarketItem, int, bool)[MarketPlans.Beds];
         for (int i = 0; i < plants.Length; i++)
         {
@@ -277,7 +281,7 @@ public partial class Game
                 : new[] { 3, 3, 3 },
             lesson?.Task is { TwoCrates: true }
         );
-        yard.ShowOwnStall(MarketBookFull || kind is MarketLessonKind.Stall or MarketLessonKind.Free);
+        yard.ShowOwnStall(MarketBookEverFull || kind is MarketLessonKind.Stall or MarketLessonKind.Free);
         yard.ShowDecor(marketDecor);
         int? customer = null;
         if (lesson?.Task is { Kind: MarketTaskKind.Customer } wish)
@@ -530,14 +534,13 @@ public partial class Game
             Speak(string.Join(" ", words), world.Grocer);
             return;
         }
-        bool first = !marketStamps[index];
-        marketStamps[index] = true;
-        int coins = first ? MarketPlans.CoinsOfStamp(kind) : 0;
+        var (first, paid) = marketCard.Stamp(index);
+        int coins = paid ? MarketPlans.CoinsOfStamp(kind) : 0;
         bool book = first && MarketBookFull;
         if (coins > 0)
             AddCoins(coins);
         // The koruny of the child's stall go into the wallet, which only a full book may hold.
-        if (kind == MarketLessonKind.Stall && MarketBookFull)
+        if (kind == MarketLessonKind.Stall && MarketBookEverFull)
             AddToWallet(lesson.Earnings);
         RefreshMarketWorld();
         string message =
@@ -584,17 +587,24 @@ public partial class Game
     {
         if (world.MarketYard is not { } yard)
             return;
-        yard.Stamps = MarketStampCount;
+        yard.Stamps = marketCard.EarnedCount;
         yard.SetComplete(MarketBookFull);
+    }
+
+    /// <summary>
+    /// The book is begun again (<see cref="ResetCard"/>): the pup, the garden, the wallet and the stall stay.
+    /// </summary>
+    private void ResetMarketCard()
+    {
+        marketCard.Clear();
+        RefreshMarketWorld();
     }
 
     /// <summary>Puts the book, the wallet, the beds and the decorations back from a save, before the pets are.</summary>
     private void RestoreMarket(MarketSave save)
     {
         EndMarketLesson(null);
-        marketStamps = new bool[MarketPlans.Lessons];
-        for (int i = 0; i < marketStamps.Length && i < save.Stamps.Length; i++)
-            marketStamps[i] = save.Stamps[i];
+        marketCard.Restore(save.Stamps, save.Earned);
         marketWallet = Tasks.Coins.None();
         for (int i = 0; i < marketWallet.Length && i < save.Wallet.Length; i++)
             marketWallet[i] = save.Wallet[i];
@@ -612,7 +622,8 @@ public partial class Game
     private MarketSave CaptureMarket() =>
         new()
         {
-            Stamps = (bool[])marketStamps.Clone(),
+            Stamps = marketCard.Stamps,
+            Earned = marketCard.Earned,
             Wallet = (int[])marketWallet.Clone(),
             Beds = (int[])marketBeds.Clone(),
             Decor = (bool[])marketDecor.Clone(),

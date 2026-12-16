@@ -430,6 +430,7 @@ public partial class DuoChecks : Node
         {
             var data = game.CaptureProgress();
             data.Duo.Stamps = new[] { true, true, true, false, false, false };
+            data.Duo.Earned = new[] { true, true, true, false, false, false };
             game.RestoreProgress(data);
         }
         RoundTrip("three stamps");

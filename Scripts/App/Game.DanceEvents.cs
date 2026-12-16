@@ -18,7 +18,7 @@ public partial class Game
     {
         var yard = world.DanceYard!;
         var dancer = world.Dancer;
-        bool stamped = lesson.Kind != DanceLessonKind.Free && danceStamps[(int)lesson.Kind];
+        bool stamped = lesson.Kind != DanceLessonKind.Free && danceCard.WasEarned((int)lesson.Kind);
         bool free = lesson.Kind == DanceLessonKind.Free;
         // The task the events speak of: the one under way before a task was done.
         var taskDone = events.FirstOrDefault(e => e.Kind == DanceEventKind.TaskDone);
@@ -256,9 +256,8 @@ public partial class Game
             Speak(string.Join(" ", words), world.Dancer);
             return;
         }
-        bool first = !danceStamps[index];
-        danceStamps[index] = true;
-        int coins = first ? DancePlans.CoinsOfStamp(kind) : 0;
+        var (first, paid) = danceCard.Stamp(index);
+        int coins = paid ? DancePlans.CoinsOfStamp(kind) : 0;
         bool card = first && DanceCardFull;
         if (coins > 0)
             AddCoins(coins);

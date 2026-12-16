@@ -23,7 +23,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] seasonsStamps = new bool[SeasonsPlans.Lessons];
+    private readonly StampCard seasonsCard = new(SeasonsPlans.Lessons);
     private SeasonsLesson? seasonsLesson;
     private ValleySeasonLook? valleyLook;
 
@@ -41,9 +41,9 @@ public partial class Game
 
     private bool SeasonsWanted => world.SeasonsYard != null && world.Dormouse != null && world.SeasonsPlace != null;
 
-    private int SeasonsStampCount => seasonsStamps.Count(stamped => stamped);
+    private int SeasonsStampCount => seasonsCard.Count;
 
-    private bool SeasonsCalendarFull => SeasonsStampCount == SeasonsPlans.Lessons;
+    private bool SeasonsCalendarFull => seasonsCard.Full;
 
     /// <summary>Every lesson hitches the trailer: no other task may use it meanwhile.</summary>
     private bool SeasonsUseTrailer => seasonsLesson != null;
@@ -67,10 +67,10 @@ public partial class Game
     private bool DormouseAwaits => SeasonsWanted && seasonsLesson == null && SeasonsFree && !SeasonsCalendarFull;
 
     /// <summary>A lesson is open once the one before it has its stamp.</summary>
-    private bool SeasonsLessonOpen(int lesson) => lesson == 0 || seasonsStamps[lesson - 1];
+    private bool SeasonsLessonOpen(int lesson) => seasonsCard.Open(lesson);
 
     /// <summary>The calendar, the season of the valley and the lesson under way, for the checks.</summary>
-    internal bool[] SeasonsStamps => (bool[])seasonsStamps.Clone();
+    internal bool[] SeasonsStamps => seasonsCard.Stamps;
 
     internal ValleySeason ValleySeasonNow => Weather.Year.Season;
 
@@ -119,12 +119,13 @@ public partial class Game
         }
         ui.SeasonsPanel(
             dormouse,
-            seasonsStamps,
+            seasonsCard.Stamps,
             Enumerable.Range(0, SeasonsPlans.Lessons).Select(SeasonsLessonOpen).ToArray(),
             SeasonsFree && seasonsLesson == null,
-            SeasonsCalendarFull,
+            seasonsCard.EverFull,
             Weather.Year.Season,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.DormouseKit)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.DormouseKit),
+            CardResettable(LessonCard.Seasons)
         );
     }
 
@@ -226,7 +227,7 @@ public partial class Game
             : Season.Summer;
         yard.Tree.Look = look;
         yard.Tree.BirdBox =
-            lesson is { Kind: SeasonsLessonKind.Tree, Done: > 0 } || seasonsStamps[(int)SeasonsLessonKind.Tree];
+            lesson is { Kind: SeasonsLessonKind.Tree, Done: > 0 } || seasonsCard.WasEarned((int)SeasonsLessonKind.Tree);
         yard.ShowHeaps(task is { Kind: SeasonsTaskKind.TreeJob, Season: Season.Autumn }, heap => lesson!.Raked(heap));
         yard.Tree.Pile = task is { Kind: SeasonsTaskKind.TreeJob, Season: Season.Autumn } ? 0 : 1;
         yard.ShowBags(day => lesson?.HasBag(day) == true);
@@ -429,8 +430,17 @@ public partial class Game
     {
         if (world.SeasonsYard is not { } yard)
             return;
-        yard.Stamps = SeasonsStampCount;
+        yard.Stamps = seasonsCard.EarnedCount;
         yard.SetComplete(SeasonsCalendarFull);
+    }
+
+    /// <summary>
+    /// The calendar is begun again (<see cref="ResetCard"/>): the kit and the season of the valley stay.
+    /// </summary>
+    private void ResetSeasonsCard()
+    {
+        seasonsCard.Clear();
+        RefreshSeasonsWorld();
     }
 
     /// <summary>
@@ -439,7 +449,7 @@ public partial class Game
     /// </summary>
     internal void SetValleySeason(int season)
     {
-        if (State != GameState.SeasonsStatus || !SeasonsCalendarFull || !Year.IsKnown(season))
+        if (State != GameState.SeasonsStatus || !seasonsCard.EverFull || !Year.IsKnown(season))
             return;
         Weather.SetSeason((ValleySeason)season);
         valleyLook?.Call(Weather.Year.Season);
@@ -456,12 +466,10 @@ public partial class Game
     private void RestoreSeasons(SeasonsSave save, int yearSeason)
     {
         EndSeasonsLesson(null);
-        seasonsStamps = new bool[SeasonsPlans.Lessons];
-        for (int i = 0; i < seasonsStamps.Length && i < save.Stamps.Length; i++)
-            seasonsStamps[i] = save.Stamps[i];
+        seasonsCard.Restore(save.Stamps, save.Earned);
         var season =
             Year.IsKnown(yearSeason) ? (ValleySeason)yearSeason
-            : SeasonsCalendarFull && Year.IsKnown(save.Valley) ? (ValleySeason)save.Valley
+            : seasonsCard.EverFull && Year.IsKnown(save.Valley) ? (ValleySeason)save.Valley
             : ValleySeason.Summer;
         if (season != Weather.Year.Season)
             Weather.SetSeason(season, instant: true);
@@ -474,8 +482,9 @@ public partial class Game
     private SeasonsSave CaptureSeasons() =>
         new()
         {
-            Stamps = (bool[])seasonsStamps.Clone(),
-            Valley = SeasonsCalendarFull ? (int)Weather.Year.Season : (int)ValleySeason.Summer,
+            Stamps = seasonsCard.Stamps,
+            Earned = seasonsCard.Earned,
+            Valley = seasonsCard.EverFull ? (int)Weather.Year.Season : (int)ValleySeason.Summer,
         };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>

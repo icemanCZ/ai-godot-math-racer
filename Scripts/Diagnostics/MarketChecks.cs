@@ -458,6 +458,7 @@ public partial class MarketChecks : Node
             {
                 data.Market.Stamps = new[] { true, true, false, false, false, false, false, false };
                 data.Market.Wallet = new[] { 1, 0, 0, 0, 0 };
+                data.Market.Earned = new bool[MarketPlans.Lessons];
             },
             "koruny without a full book"
         );

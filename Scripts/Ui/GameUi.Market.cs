@@ -145,7 +145,8 @@ public partial class GameUi
         bool full,
         int[] wallet,
         bool[] decor,
-        CollectorPet? pup
+        CollectorPet? pup,
+        bool resettable
     )
     {
         Clear();
@@ -257,6 +258,7 @@ public partial class GameUi
             }
         }
         PetGoal(pup, new MarketPicture { Kind = MarketPictureKind.Book });
+        CardResetButton(LessonCard.Market, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

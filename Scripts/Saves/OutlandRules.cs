@@ -16,7 +16,9 @@ namespace MathRacer.Saves;
 /// <summary>
 /// The rules of <see cref="SaveRules"/> about what lies beyond the old valley: the post, the lighthouse, the dragon,
 /// the balloon, the tracks, the sheep, the rally, the map, the shells, the ferry, the castle, the great railway, the ship,
-/// the traffic park and the collection yard.
+/// the traffic park and the collection yard. A card of stamps can be begun again (<see cref="StampCard"/>): its
+/// stamps and the stamps it ever earned hold together by <see cref="StampCard.Valid"/>, and what a rule below allows
+/// "only with a full card" it allows with a card that was full once (<see cref="StampCard.WasFull"/>).
 /// </summary>
 internal static class OutlandRules
 {
@@ -368,7 +370,7 @@ internal static class OutlandRules
         var stamps = data.TrafficPark.Stamps;
         if (
             stamps.Length != TrafficParkPlans.Lessons
-            || stamps.SkipWhile(stamp => stamp).Any(stamp => stamp)
+            || !StampCard.Valid(stamps, data.TrafficPark.Earned)
             || (data.State == GameState.TrafficParkStatus && !World.IsTrafficWarden(data.Nearby))
         )
             return true;
@@ -412,7 +414,7 @@ internal static class OutlandRules
         if (
             stamps.Length != ClockPlans.Lessons
             || going.Length != ClockPlans.Clocks
-            || Enumerable.Range(1, ClockPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.ClockTower.Earned)
             || going.Any(clock => clock) && !stamps.Take(stopped).All(stamp => stamp)
             || stamps[stopped] != going.All(clock => clock)
             || (data.State == GameState.ClockStatus && !World.IsClockmaker(data.Nearby))
@@ -430,8 +432,8 @@ internal static class OutlandRules
         var stamps = data.Rescue.Stamps;
         if (
             stamps.Length != RescuePlans.Lessons
-            || Enumerable.Range(1, RescuePlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
-            || data.Rescue.Beacon && !stamps.All(stamp => stamp)
+            || !StampCard.Valid(stamps, data.Rescue.Earned)
+            || data.Rescue.Beacon && !StampCard.WasFull(stamps, data.Rescue.Earned)
             || (data.State == GameState.RescueStatus && !World.IsRescuer(data.Nearby))
         )
             return true;
@@ -448,9 +450,9 @@ internal static class OutlandRules
         var board = data.Shapes.Board;
         if (
             stamps.Length != ShapePlans.Lessons
-            || Enumerable.Range(1, ShapePlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.Shapes.Earned)
             || !ShapeBoard.ValidCodes(board)
-            || board.Any(cell => cell.Length > 0) && !stamps.All(stamp => stamp)
+            || board.Any(cell => cell.Length > 0) && !StampCard.WasFull(stamps, data.Shapes.Earned)
             || (data.State == GameState.ShapesStatus && !World.IsCrane(data.Nearby))
         )
             return true;
@@ -466,7 +468,7 @@ internal static class OutlandRules
         var stamps = data.Duo.Stamps;
         if (
             stamps.Length != DuoPlans.Lessons
-            || Enumerable.Range(1, DuoPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.Duo.Earned)
             || (data.State == GameState.DuoStatus && !World.IsAnts(data.Nearby))
         )
             return true;
@@ -503,9 +505,9 @@ internal static class OutlandRules
         var stamps = maze.Stamps;
         if (
             stamps.Length != MazePlans.Gardens
-            || Enumerable.Range(1, MazePlans.Gardens - 1).Any(garden => stamps[garden] && !stamps[garden - 1])
+            || !StampCard.Valid(stamps, data.Maze.Earned)
             || maze.Free < 0
-            || maze.Free > 0 && !stamps.All(stamped => stamped)
+            || maze.Free > 0 && !StampCard.WasFull(stamps, maze.Earned)
             || (data.State == GameState.MazeStatus && !World.IsMazeGardener(data.Nearby))
         )
             return true;
@@ -524,12 +526,12 @@ internal static class OutlandRules
         var stamps = market.Stamps;
         if (
             stamps.Length != MarketPlans.Lessons
-            || Enumerable.Range(1, MarketPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.Market.Earned)
             || !Coins.Valid(market.Wallet)
             || market.Beds.Length != MarketPlans.Beds
             || market.Beds.Any(stage => stage is < MarketPlans.BedEmpty or > MarketPlans.BedRipe)
             || market.Decor.Length != MarketPlans.Decors
-            || !stamps.All(stamped => stamped)
+            || !StampCard.WasFull(stamps, market.Earned)
                 && (market.Wallet.Any(n => n > 0) || market.Beds.Any(stage => stage > 0) || market.Decor.Any(d => d))
             || (data.State == GameState.MarketStatus && !World.IsGrocer(data.Nearby))
         )
@@ -548,10 +550,10 @@ internal static class OutlandRules
         var stamps = dance.Stamps;
         if (
             stamps.Length != DancePlans.Lessons
-            || Enumerable.Range(1, DancePlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.Dance.Earned)
             || dance.Program.Length > DancePlans.FreeCards
             || dance.Program.Any(card => card is < (int)DanceCard.Forward or > (int)DanceCard.Pencil)
-            || !stamps.All(stamped => stamped) && dance.Program.Length > 0
+            || !StampCard.WasFull(stamps, dance.Earned) && dance.Program.Length > 0
             || (data.State == GameState.DanceStatus && !World.IsDancer(data.Nearby))
         )
             return true;
@@ -568,9 +570,9 @@ internal static class OutlandRules
         var stamps = seasons.Stamps;
         if (
             stamps.Length != SeasonsPlans.Lessons
-            || Enumerable.Range(1, SeasonsPlans.Lessons - 1).Any(lesson => stamps[lesson] && !stamps[lesson - 1])
+            || !StampCard.Valid(stamps, data.Seasons.Earned)
             || seasons.Valley is < (int)ValleySeason.Summer or > (int)ValleySeason.Winter
-            || !stamps.All(stamped => stamped) && seasons.Valley != (int)ValleySeason.Summer
+            || !StampCard.WasFull(stamps, seasons.Earned) && seasons.Valley != (int)ValleySeason.Summer
             || (data.State == GameState.SeasonsStatus && !World.IsDormouse(data.Nearby))
         )
             return true;

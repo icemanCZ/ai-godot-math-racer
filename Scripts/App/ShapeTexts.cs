@@ -299,11 +299,11 @@ internal static class ShapeTexts
     public static string Straight(bool wantedLeft) =>
         wantedLeft ? "Auto jelo rovně. Zkus v kruhu zahnout doleva." : "Auto jelo rovně. Zkus v kruhu zahnout doprava.";
 
-    public static string Stamp(int lesson, int coins) => $"Razítko do průkazu: {LessonName(lesson)}!  +{coins}";
+    public static string Stamp(int lesson, int coins) => Coins($"Razítko do průkazu: {LessonName(lesson)}!", coins);
 
     public static string StampSpoken(int lesson) => $"Výborně! Lekce {LessonName(lesson)} je hotová a máš razítko.";
 
-    public static string Card(int coins) => $"Průkaz malého stavitele je plný!  +{coins}";
+    public static string Card(int coins) => Coins("Průkaz malého stavitele je plný!", coins);
 
     /// <summary>A green check mark of the card, read aloud.</summary>
     public static string LessonSpoken(int lesson, bool stamped) =>

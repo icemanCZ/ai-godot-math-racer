@@ -160,6 +160,15 @@ internal abstract record UiIntent
     /// <summary>The voyage home from the turtle island.</summary>
     internal sealed record ShipHome : UiIntent;
 
+    /// <summary>The round arrow under a card of stamps: the panel asks whether the card is begun again.</summary>
+    internal sealed record ResetCard(LessonCard Card) : UiIntent;
+
+    /// <summary>The green check mark of that question: the stamps of the card are gone, what it earned stays.</summary>
+    internal sealed record ConfirmResetCard(LessonCard Card) : UiIntent;
+
+    /// <summary>The red X of that question: back to the character's panel, the card as it was.</summary>
+    internal sealed record KeepCard(LessonCard Card) : UiIntent;
+
     /// <summary>A green check mark of the warden's licence: the lesson begins at the gate of the traffic park.</summary>
     internal sealed record TrafficLesson(int Lesson) : UiIntent;
 

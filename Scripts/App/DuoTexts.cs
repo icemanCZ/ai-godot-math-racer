@@ -146,11 +146,12 @@ internal static class DuoTexts
             _ => $"Ano! Tik má {tik}, to je o {tik - tak} víc.",
         };
 
-    public static string Stamp(int lesson, int coins) => $"Razítko do průkazu dvojice: {LessonName(lesson)}!  +{coins}";
+    public static string Stamp(int lesson, int coins) =>
+        Coins($"Razítko do průkazu dvojice: {LessonName(lesson)}!", coins);
 
     public static string StampSpoken(int lesson) => $"Hurá, máte razítko! {LessonName(lesson)}. Jste skvělá dvojka!";
 
-    public static string Card(int coins) => $"Průkaz dvojice je plný!  +{coins}";
+    public static string Card(int coins) => Coins("Průkaz dvojice je plný!", coins);
 
     public static string Coins(string what, int coins) => coins > 0 ? $"{what}  +{coins}" : what;
 

@@ -24,7 +24,7 @@ public partial class Game
         bool paid = events.Any(e => e.Kind is MarketEventKind.Paid or MarketEventKind.ChangeGiven);
         if (State == GameState.MarketStatus && paid)
             CloseInteraction();
-        bool stamped = lesson.Kind != MarketLessonKind.Free && marketStamps[(int)lesson.Kind];
+        bool stamped = lesson.Kind != MarketLessonKind.Free && marketCard.WasEarned((int)lesson.Kind);
         bool free = lesson.Kind == MarketLessonKind.Free;
         var words = new List<string>();
         // The task the events speak of: the one under way before a task was done.
@@ -355,7 +355,7 @@ public partial class Game
         if (
             State != GameState.MarketStatus
             || nearby is not { Role: MarketRole } hamster
-            || !MarketBookFull
+            || !MarketBookEverFull
             || MarketDishOpen
             || decor < 0
             || decor >= MarketPlans.Decors

@@ -583,6 +583,7 @@ public partial class RescueChecks : Node
             {
                 data.Rescue.Stamps = new[] { true, true, true, false, false, false, false };
                 data.Rescue.Beacon = true;
+                data.Rescue.Earned = new bool[RescuePlans.Lessons];
             },
             "the beacon without a full card"
         );

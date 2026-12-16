@@ -10,13 +10,25 @@ namespace MathRacer.Diagnostics;
 /// <summary>
 /// The capture views of the traffic park (<c>docs/TRAFFIC_PARK_PLAN.md</c>), staged through a save like a loaded game:
 /// "traffic" the park from high over its gate, "traffic-full" the same with a full licence (the flag, the snail),
-/// "traffic-close" the warden by the gate, "traffic-panel" his licence with two stamps, and the lessons seen from the
-/// game's own camera with their corner panel: "traffic-light" the car waiting at the red light, "traffic-zebra" the
-/// ducks crossing before it (seen from the pavement), "traffic-turns" after a wrong turn, "traffic-stop" at the STOP
-/// line and "traffic-nursery" in the slow street; "traffic-signs" looks at the Czech signs of the zebra and the lights.
+/// "traffic-close" the warden by the gate, "traffic-panel" his licence with two stamps, "traffic-reset" its question
+/// whether the licence is begun again, and the lessons seen from the game's own camera with their corner panel:
+/// "traffic-light" the car waiting at the red light, "traffic-zebra" the ducks crossing before it (seen from the
+/// pavement), "traffic-turns" after a wrong turn, "traffic-stop" at the STOP line and "traffic-nursery" in the slow
+/// street; "traffic-signs" looks at the Czech signs of the zebra and the lights.
 /// </summary>
 internal static class TrafficCaptures
 {
+    /// <summary>The views that keep the game's camera: the panels and the lessons.</summary>
+    private static readonly string[] GameCamera =
+    {
+        "traffic-panel",
+        "traffic-reset",
+        "traffic-light",
+        "traffic-turns",
+        "traffic-stop",
+        "traffic-nursery",
+    };
+
     internal static void Stage(Game game, World world, Vehicle car, string view)
     {
         if (world.TrafficPark is not { } park || world.TrafficWarden is not { } warden)
@@ -58,10 +70,15 @@ internal static class TrafficCaptures
         Pose(TrafficParkPlans.Start - new Vector2(0, 14), new Vector2(0, 1));
         switch (view)
         {
-            case "traffic-panel":
+            case "traffic-panel" or "traffic-reset":
                 Pose(TrafficParkPlans.WardenSpot + new Vector2(4, -2), new Vector2(-1, 0));
                 Frames(1);
                 game.OpenTrafficWarden(warden);
+                if (view == "traffic-reset")
+                    game.FindChildren("CardReset", "", true, false)
+                        .OfType<Button>()
+                        .First(button => !button.IsQueuedForDeletion())
+                        .EmitSignal(BaseButton.SignalName.Pressed);
                 break;
             case "traffic-light":
                 Begin(0);
@@ -100,7 +117,7 @@ internal static class TrafficCaptures
     {
         if (!view.StartsWith("traffic") || world.TrafficPark is not { } park)
             return false;
-        if (view is "traffic-panel" or "traffic-light" or "traffic-turns" or "traffic-stop" or "traffic-nursery")
+        if (GameCamera.Contains(view))
             return true;
         camera.SetProcess(false);
         if (view == "traffic-close" && world.TrafficWarden is { } warden)

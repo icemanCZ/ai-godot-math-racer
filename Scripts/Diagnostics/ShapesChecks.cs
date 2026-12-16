@@ -526,7 +526,11 @@ public partial class ShapesChecks : Node
             "a stamp before the stamps of the lessons before it"
         );
         Rejected(
-            data => data.Shapes.Stamps = new[] { true, true, true, false, false, false, false, false },
+            data =>
+            {
+                data.Shapes.Stamps = new[] { true, true, true, false, false, false, false, false };
+                data.Shapes.Earned = new bool[ShapePlans.Lessons];
+            },
             "a free building without a full card"
         );
         Rejected(data => data.Shapes.Board = new int[8][], "a board of eight cells");

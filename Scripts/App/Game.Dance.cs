@@ -23,7 +23,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] danceStamps = new bool[DancePlans.Lessons];
+    private readonly StampCard danceCard = new(DancePlans.Lessons);
     private DanceCard[] danceProgram = System.Array.Empty<DanceCard>();
     private DanceLesson? danceLesson;
     private DanceFlags? danceFlags;
@@ -39,9 +39,9 @@ public partial class Game
 
     private bool DanceWanted => world.DanceYard != null && world.Dancer != null && world.DancePlace != null;
 
-    private int DanceStampCount => danceStamps.Count(stamped => stamped);
+    private int DanceStampCount => danceCard.Count;
 
-    private bool DanceCardFull => DanceStampCount == DancePlans.Lessons;
+    private bool DanceCardFull => danceCard.Full;
 
     /// <summary>Every lesson and the free dances hitch the trailer: no other task may use it meanwhile.</summary>
     private bool DanceUsesTrailer => danceLesson != null;
@@ -66,10 +66,10 @@ public partial class Game
 
     /// <summary>A lesson is open once the one before it has its stamp; the free dances once the card is full.</summary>
     private bool DanceLessonOpen(int lesson) =>
-        lesson == (int)DanceLessonKind.Free ? DanceCardFull : lesson == 0 || danceStamps[lesson - 1];
+        lesson == (int)DanceLessonKind.Free ? danceCard.EverFull : danceCard.Open(lesson);
 
     /// <summary>The card, the last free dance and the lesson under way, for the checks.</summary>
-    internal bool[] DanceStamps => (bool[])danceStamps.Clone();
+    internal bool[] DanceStamps => danceCard.Stamps;
 
     internal DanceCard[] DanceProgram => (DanceCard[])danceProgram.Clone();
 
@@ -113,11 +113,12 @@ public partial class Game
         }
         ui.DancePanel(
             dancer,
-            danceStamps,
+            danceCard.Stamps,
             Enumerable.Range(0, DancePlans.Lessons + 1).Select(DanceLessonOpen).ToArray(),
             DanceFree && danceLesson == null,
-            DanceCardFull,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.CentipedeLet)
+            danceCard.EverFull,
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.CentipedeLet),
+            CardResettable(LessonCard.Dance)
         );
     }
 
@@ -281,9 +282,9 @@ public partial class Game
         yard.ShowBoards(lesson?.Story ?? -1, board => lesson?.Read(board) == true, lesson?.BoardNumbers);
         yard.ShowRibbons(seat => lesson?.HasRibbon(seat) == true);
         yard.ShowButterfly(
-            kind == DanceLessonKind.Mirror ? lesson!.Butterfly : danceStamps[(int)DanceLessonKind.Mirror]
+            kind == DanceLessonKind.Mirror ? lesson!.Butterfly : danceCard.WasEarned((int)DanceLessonKind.Mirror)
         );
-        yard.ShowMirror(lesson?.MirrorOn ?? danceStamps[(int)DanceLessonKind.Mirror]);
+        yard.ShowMirror(lesson?.MirrorOn ?? danceCard.WasEarned((int)DanceLessonKind.Mirror));
         yard.ShowPup(lesson?.Pup);
         if (lesson?.Task is { Kind: DanceTaskKind.Program } program)
             yard.ShowGoal(program.GoalTile, program.Pots);
@@ -291,9 +292,9 @@ public partial class Game
             yard.ShowGoal(-1, System.Array.Empty<int>());
         yard.Glow(lesson == null ? [] : DanceGlowOf(lesson));
         yard.GlowTiles(lesson == null ? [] : DanceTilesOf(lesson));
-        yard.Glowing = DanceCardFull;
+        yard.Glowing = danceCard.EverFull;
         yard.LightUnder(
-            DanceCardFull && (lesson == null || kind == DanceLessonKind.Free)
+            danceCard.EverFull && (lesson == null || kind == DanceLessonKind.Free)
                 ? yard.Site.ToLocal(vehicle.Position)
                 : null
         );
@@ -479,17 +480,24 @@ public partial class Game
     {
         if (world.DanceYard is not { } yard)
             return;
-        yard.Stamps = DanceStampCount;
+        yard.Stamps = danceCard.EarnedCount;
         yard.SetComplete(DanceCardFull);
+    }
+
+    /// <summary>
+    /// The card is begun again (<see cref="ResetCard"/>): the little centipede and the free dances stay.
+    /// </summary>
+    private void ResetDanceCard()
+    {
+        danceCard.Clear();
+        RefreshDanceWorld();
     }
 
     /// <summary>Puts the card and the last free dance back from a save, before the pets are.</summary>
     private void RestoreDance(DanceSave save)
     {
         EndDanceLesson(null);
-        danceStamps = new bool[DancePlans.Lessons];
-        for (int i = 0; i < danceStamps.Length && i < save.Stamps.Length; i++)
-            danceStamps[i] = save.Stamps[i];
+        danceCard.Restore(save.Stamps, save.Earned);
         danceProgram = save
             .Program.Take(DancePlans.FreeCards)
             .Where(card => card is >= (int)DanceCard.Forward and <= (int)DanceCard.Pencil)
@@ -500,7 +508,12 @@ public partial class Game
     }
 
     private DanceSave CaptureDance() =>
-        new() { Stamps = (bool[])danceStamps.Clone(), Program = danceProgram.Select(card => (int)card).ToArray() };
+        new()
+        {
+            Stamps = danceCard.Stamps,
+            Earned = danceCard.Earned,
+            Program = danceProgram.Select(card => (int)card).ToArray(),
+        };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool DanceHudShown => ui.DanceHudShown;

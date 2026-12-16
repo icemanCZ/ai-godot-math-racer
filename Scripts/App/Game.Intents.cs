@@ -200,6 +200,15 @@ public partial class Game
             case UiIntent.ShipHome:
                 BeginShipHome();
                 break;
+            case UiIntent.ResetCard reset:
+                AskResetCard(reset.Card);
+                break;
+            case UiIntent.ConfirmResetCard reset:
+                ResetCard(reset.Card);
+                break;
+            case UiIntent.KeepCard keep:
+                KeepCard(keep.Card);
+                break;
             case UiIntent.TrafficLesson lesson:
                 BeginTrafficLesson(lesson.Lesson);
                 break;

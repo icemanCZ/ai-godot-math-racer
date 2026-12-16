@@ -80,12 +80,13 @@ internal static class MazeTexts
     /// <summary>The chest opens: a garden of the card or the free play.</summary>
     public static string Chest(int coins) => $"Truhla je otevřená! +{coins} mincí";
 
-    public static string Stamp(MazeGardenKind kind, int coins) => $"Razítko za zahradu {Name(kind)}! +{coins} mincí";
+    public static string Stamp(MazeGardenKind kind, int coins) =>
+        coins > 0 ? $"Razítko za zahradu {Name(kind)}! +{coins} mincí" : $"Razítko za zahradu {Name(kind)}!";
 
     public static string StampSpoken(MazeGardenKind kind) =>
         $"Truhla se otvírá! Zahrada {Name(kind)} má razítko. Výborně, dvojko!";
 
-    public static string Card(int coins) => $"Celá karta zahrad! +{coins} mincí";
+    public static string Card(int coins) => coins > 0 ? $"Celá karta zahrad! +{coins} mincí" : "Celá karta zahrad!";
 
     public const string CardSpoken =
         "Truhla se otvírá a vaše karta je plná! Teď můžete jezdit volnou zahradu s novými čísly.";

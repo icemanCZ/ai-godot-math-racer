@@ -20,7 +20,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] shapeStamps = new bool[ShapePlans.Lessons];
+    private readonly StampCard shapeCard = new(ShapePlans.Lessons);
     private ShapeBoard freeBoard = new();
     private ShapeLesson? shapeLesson;
     private RecyclingTrip? shapeTrip;
@@ -36,9 +36,9 @@ public partial class Game
 
     private bool ShapesWanted => world.ShapeYard != null && world.Crane != null && world.ShapePlace != null;
 
-    private int ShapeStampCount => shapeStamps.Count(stamped => stamped);
+    private int ShapeStampCount => shapeCard.Count;
 
-    private bool ShapeCardFull => ShapeStampCount == ShapePlans.Lessons;
+    private bool ShapeCardFull => shapeCard.Full;
 
     /// <summary>Every lesson and the free building hitch the trailer: no other task may use it meanwhile.</summary>
     private bool ShapesUseTrailer => shapeLesson != null;
@@ -60,10 +60,10 @@ public partial class Game
 
     /// <summary>A lesson is open once the one before it has its stamp; the free building once the card is full.</summary>
     private bool ShapeLessonOpen(int lesson) =>
-        lesson == (int)ShapeLessonKind.Free ? ShapeCardFull : lesson == 0 || shapeStamps[lesson - 1];
+        lesson == (int)ShapeLessonKind.Free ? shapeCard.EverFull : shapeCard.Open(lesson);
 
     /// <summary>The card, the free building and the lesson under way, for the checks.</summary>
-    internal bool[] ShapeStamps => (bool[])shapeStamps.Clone();
+    internal bool[] ShapeStamps => shapeCard.Stamps;
 
     internal ShapeBoard FreeBoard => freeBoard;
 
@@ -95,10 +95,11 @@ public partial class Game
             return;
         ui.ShapesPanel(
             giraffe,
-            shapeStamps,
+            shapeCard.Stamps,
             Enumerable.Range(0, ShapePlans.Lessons + 1).Select(ShapeLessonOpen).ToArray(),
             ShapesFree && shapeLesson == null,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.GiraffeCalf)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.GiraffeCalf),
+            CardResettable(LessonCard.Shapes)
         );
     }
 
@@ -194,7 +195,7 @@ public partial class Game
     private void ShowShapeYard(ShapeYard yard)
     {
         var lesson = shapeLesson;
-        yard.ShowBoard(lesson?.Board.Stacks ?? (ShapeCardFull && !freeBoard.Empty ? freeBoard.Stacks : null));
+        yard.ShowBoard(lesson?.Board.Stacks ?? (shapeCard.EverFull && !freeBoard.Empty ? freeBoard.Stacks : null));
         yard.ShowPosts(lesson?.Posts() ?? new ShapePiece?[ShapePlans.Posts]);
         yard.ShowPrints(lesson?.Prints ?? []);
         yard.Wall.Wait(lesson?.Task is { Kind: ShapeTaskKind.Hole } waiting ? waiting.Hole : null);
@@ -364,7 +365,7 @@ public partial class Game
     {
         var yard = world.ShapeYard!;
         var giraffe = world.Crane;
-        bool stamped = lesson.Kind != ShapeLessonKind.Free && shapeStamps[(int)lesson.Kind];
+        bool stamped = lesson.Kind != ShapeLessonKind.Free && shapeCard.WasEarned((int)lesson.Kind);
         var words = new List<string>();
         var task = lesson.Task;
         // The task the events speak of: the one under way before a task was done.
@@ -615,9 +616,8 @@ public partial class Game
             Speak(string.Join(" ", words), world.Crane);
             return;
         }
-        bool first = !shapeStamps[index];
-        shapeStamps[index] = true;
-        int coins = first ? ShapePlans.CoinsOfStamp(kind) : 0;
+        var (first, paid) = shapeCard.Stamp(index);
+        int coins = paid ? ShapePlans.CoinsOfStamp(kind) : 0;
         bool card = first && ShapeCardFull;
         if (coins > 0)
             AddCoins(coins);
@@ -674,23 +674,31 @@ public partial class Game
     {
         if (world.ShapeYard is not { } yard)
             return;
-        yard.Stamps = ShapeStampCount;
+        yard.Stamps = shapeCard.EarnedCount;
         yard.SetComplete(ShapeCardFull);
-        yard.SetHouse(shapeStamps[(int)ShapeLessonKind.House]);
+        yard.SetHouse(shapeCard.WasEarned((int)ShapeLessonKind.House));
+    }
+
+    /// <summary>
+    /// The card is begun again (<see cref="ResetCard"/>): the calf, the house and the free building stay.
+    /// </summary>
+    private void ResetShapeCard()
+    {
+        shapeCard.Clear();
+        RefreshShapeWorld();
     }
 
     /// <summary>Puts the card and the free building back from a save, before the pets are, so that the calf knows whether she is owned.</summary>
     private void RestoreShapes(ShapesSave save)
     {
-        shapeStamps = new bool[ShapePlans.Lessons];
-        for (int i = 0; i < shapeStamps.Length && i < save.Stamps.Length; i++)
-            shapeStamps[i] = save.Stamps[i];
+        shapeCard.Restore(save.Stamps, save.Earned);
         freeBoard = ShapeBoard.FromCodes(save.Board);
         shapeFlashTime = 0;
         EndShapeLesson(null);
     }
 
-    private ShapesSave CaptureShapes() => new() { Stamps = (bool[])shapeStamps.Clone(), Board = freeBoard.ToCodes() };
+    private ShapesSave CaptureShapes() =>
+        new() { Stamps = shapeCard.Stamps, Earned = shapeCard.Earned, Board = freeBoard.ToCodes() };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool ShapesHudShown => ui.ShapesHudShown;

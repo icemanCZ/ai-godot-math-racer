@@ -89,7 +89,14 @@ public partial class GameUi
     /// that begins it while it is open and two play (read aloud with its name); a garden not open yet is pale and has
     /// none. With a full card, a big button begins the free garden. Below, the stamps that bring the goat kid.
     /// </summary>
-    internal void MazePanel(Character gardener, bool[] stamps, bool[] open, bool startable, CollectorPet? pet)
+    internal void MazePanel(
+        Character gardener,
+        bool[] stamps,
+        bool[] open,
+        bool startable,
+        CollectorPet? pet,
+        bool resettable
+    )
     {
         Clear();
         Text(gardener.DisplayName, 30);
@@ -157,6 +164,7 @@ public partial class GameUi
             first ??= button;
         }
         PetGoal(pet, new MazePicture { Garden = -1 });
+        CardResetButton(LessonCard.Maze, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

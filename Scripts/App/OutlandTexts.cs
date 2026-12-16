@@ -578,9 +578,12 @@ internal static class OutlandTexts
         };
 
     public static string TrafficStamp(int lesson, int coins) =>
-        $"Razítko do průkazu: {TrafficLessonName(lesson)}!  +{coins}";
+        WithCoins($"Razítko do průkazu: {TrafficLessonName(lesson)}!", coins);
 
-    public static string TrafficLicence(int coins) => $"Řidičský průkaz je tvůj!  +{coins}";
+    public static string TrafficLicence(int coins) => WithCoins("Řidičský průkaz je tvůj!", coins);
+
+    /// <summary>The coins of a stamp under its words; none on a card begun again, which pays each stamp once.</summary>
+    private static string WithCoins(string what, int coins) => coins > 0 ? $"{what}  +{coins}" : what;
 
     public const string TrafficLicenceSpoken =
         "Gratuluju! Máš všech šest razítek a tady je tvůj řidičský průkaz. A šnek Pomalík s tebou pojede všude.";
@@ -652,6 +655,7 @@ internal static class OutlandTexts
     public const string ClockAgain = "Vítej zpátky na náměstí! Kterou lekci pojedeme?";
     public const string ClockAllStamps =
         "Hodinářský list je plný a hodiny na věži zase jdou! Lekce můžeš kdykoli zopakovat. A dole si můžeš nastavit čas celého údolí: sluníčkem den, měsícem večer a noc.";
+    public const string ClockResetStops = "Hodiny u cest se zase zastaví a budeš je moct přivézt znovu.";
     public const string ClockBusy = "Teď vezeš něco jiného. Až to dovezeš, přijeď za mnou.";
     public const string ClockUnderWay = "Lekce běží! Jen jeď.";
     public const string ClockRoundDone =
@@ -806,12 +810,12 @@ internal static class OutlandTexts
     public static string ClockFixedFlash(int coins) => coins > 0 ? $"Hodiny zase jdou!  +{coins}" : "Hodiny zase jdou!";
 
     public static string ClockStamp(int lesson, int coins) =>
-        $"Razítko do hodinářského listu: {ClockLessonName(lesson)}!  +{coins}";
+        WithCoins($"Razítko do hodinářského listu: {ClockLessonName(lesson)}!", coins);
 
     public static string ClockStampSpoken(int lesson) =>
         $"Výborně! Lekce {ClockLessonName(lesson)} je hotová a máš razítko.";
 
-    public static string ClockCard(int coins) => $"Hodinářský list je plný!  +{coins}";
+    public static string ClockCard(int coins) => WithCoins("Hodinářský list je plný!", coins);
 
     /// <summary>The green check mark under a stamp, read aloud.</summary>
     public static string ClockLessonSpoken(int lesson, bool stamped) =>

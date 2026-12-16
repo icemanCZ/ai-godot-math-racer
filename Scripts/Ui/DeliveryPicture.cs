@@ -806,6 +806,19 @@ public partial class DeliveryPicture : Control
         }
         else if (Icon == "check")
             DrawPolyline(new Vector2[] { new(50, 76), new(77, 103), new(132, 45) }, Colors.White, 12, true);
+        else if (Icon == "again")
+        {
+            // Začít znovu: a round arrow about an empty stamp, which a card begun again starts from.
+            var middle = new Vector2(90, 75);
+            DrawCircle(middle, 20, new Color("fff0cf"));
+            DrawArc(middle, 20, 0, Mathf.Tau, 32, new Color("b04a7a"), 4, true);
+            float end = Mathf.Pi * 1.7f;
+            DrawArc(middle, 50, Mathf.Pi * .1f, end, 40, Colors.White, 11, true);
+            var tip = middle + new Vector2(Mathf.Cos(end), Mathf.Sin(end)) * 50;
+            var along = new Vector2(-Mathf.Sin(end), Mathf.Cos(end));
+            var outward = new Vector2(Mathf.Cos(end), Mathf.Sin(end));
+            DrawColoredPolygon(new[] { tip + along * 22, tip + outward * 17, tip - outward * 17 }, Colors.White);
+        }
         else if (Icon == "delivery")
         {
             // Rozvoz: a parcel and an arrow that leaves it.

@@ -60,6 +60,7 @@ internal static class UnitChecks
             SeasonsUnitChecks.Run(Check);
             YearUnitChecks.Run(Check);
             SideUnitChecks.Run(Check);
+            StampCardUnitChecks.Run(Check);
         }
         catch (Exception error)
         {

@@ -22,7 +22,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] duoStamps = new bool[DuoPlans.Lessons];
+    private readonly StampCard duoCard = new(DuoPlans.Lessons);
     private DuoLesson? duoLesson;
     private RecyclingTrip? duoTrip;
 
@@ -34,9 +34,9 @@ public partial class Game
 
     private bool DuoWanted => world.DuoMeadow != null && world.Ants != null && world.DuoPlace != null;
 
-    private int DuoStampCount => duoStamps.Count(stamped => stamped);
+    private int DuoStampCount => duoCard.Count;
 
-    private bool DuoCardFull => DuoStampCount == DuoPlans.Lessons;
+    private bool DuoCardFull => duoCard.Full;
 
     /// <summary>The ants' lessons are free: no trailer trip, delivery, run or other lesson is on.</summary>
     private bool DuoFree =>
@@ -59,10 +59,10 @@ public partial class Game
 
     /// <summary>A lesson is open once the one before it has its stamp; the free play once the card is full.</summary>
     private bool DuoLessonOpen(int lesson) =>
-        lesson == (int)DuoLessonKind.Free ? DuoCardFull : lesson == 0 || duoStamps[lesson - 1];
+        lesson == (int)DuoLessonKind.Free ? duoCard.EverFull : duoCard.Open(lesson);
 
     /// <summary>The card and the lesson under way, for the checks.</summary>
-    internal bool[] DuoStamps => (bool[])duoStamps.Clone();
+    internal bool[] DuoStamps => duoCard.Stamps;
 
     internal DuoLesson? DuoLessonNow => duoLesson;
 
@@ -107,10 +107,11 @@ public partial class Game
             return;
         ui.DuoPanel(
             ants,
-            duoStamps,
+            duoCard.Stamps,
             Enumerable.Range(0, DuoPlans.Lessons + 1).Select(DuoLessonOpen).ToArray(),
             SplitActive && DuoFree && duoLesson == null,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Ant)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Ant),
+            CardResettable(LessonCard.Duo)
         );
     }
 
@@ -298,9 +299,8 @@ public partial class Game
         EndDuoLesson(null);
         if (kind == DuoLessonKind.Free)
             return;
-        bool first = !duoStamps[index];
-        duoStamps[index] = true;
-        int coins = first ? DuoPlans.StampCoins : 0;
+        var (first, paid) = duoCard.Stamp(index);
+        int coins = paid ? DuoPlans.StampCoins : 0;
         bool card = first && DuoCardFull;
         if (coins > 0)
             AddCoins(coins);
@@ -350,9 +350,18 @@ public partial class Game
     {
         if (world.DuoMeadow is not { } meadow)
             return;
-        meadow.Stamps = DuoStampCount;
+        meadow.Stamps = duoCard.EarnedCount;
         meadow.SetComplete(DuoCardFull);
-        meadow.ShowStore(duoStamps[(int)DuoLessonKind.Log] ? DuoPlans.Logs : 0);
+        meadow.ShowStore(duoCard.WasEarned((int)DuoLessonKind.Log) ? DuoPlans.Logs : 0);
+    }
+
+    /// <summary>
+    /// The card for two is begun again (<see cref="ResetCard"/>): the ant and the free play stay.
+    /// </summary>
+    private void ResetDuoCard()
+    {
+        duoCard.Clear();
+        RefreshDuoWorld();
     }
 
     /// <summary>The leaves that glow, the leaves the cars stand on, the board, the log, its pile and the store.</summary>
@@ -367,7 +376,7 @@ public partial class Game
         }
         meadow.ShowLeaves(lit, lesson?.TikOn ?? -1, lesson?.TakOn ?? -1);
         meadow.ShowBoard(
-            lesson == null ? (DuoCardFull ? DuoTexts.Board(DuoLessonKind.Free, null, -1, -1) : "")
+            lesson == null ? (duoCard.EverFull ? DuoTexts.Board(DuoLessonKind.Free, null, -1, -1) : "")
             : lesson.Kind == DuoLessonKind.Log ? $"{lesson.Done} / {DuoPlans.Logs}"
             : DuoTexts.Board(lesson.Kind, lesson.Shown, lesson.TikOn, lesson.TakOn)
         );
@@ -422,7 +431,7 @@ public partial class Game
     {
         var pet = meadow.SecondPet;
         var site = meadow.Site;
-        if (!DuoCardFull || secondCar == null)
+        if (!duoCard.EverFull || secondCar == null)
         {
             var home = site.Local(DuoPlans.SecondPetSpot);
             if (FlatDistance(pet.GlobalPosition, home) > .5f)
@@ -455,14 +464,12 @@ public partial class Game
     /// <summary>Puts the card back from a save, before the pets are, so that the little ant knows whether he is owned.</summary>
     private void RestoreDuo(DuoSave save)
     {
-        duoStamps = new bool[DuoPlans.Lessons];
-        for (int i = 0; i < duoStamps.Length && i < save.Stamps.Length; i++)
-            duoStamps[i] = save.Stamps[i];
+        duoCard.Restore(save.Stamps, save.Earned);
         duoFlashTime = 0;
         EndDuoLesson(null);
     }
 
-    private DuoSave CaptureDuo() => new() { Stamps = (bool[])duoStamps.Clone() };
+    private DuoSave CaptureDuo() => new() { Stamps = duoCard.Stamps, Earned = duoCard.Earned };
 
     /// <summary>Whether the corner panel of the lesson shows, and its note, for the checks.</summary>
     internal bool DuoHudShown => ui.DuoHudShown;

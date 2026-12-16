@@ -115,7 +115,15 @@ public partial class GameUi
     /// none has one while the trailer is busy elsewhere. With a full card, a big button begins the free dances. Below, the
     /// stamps that bring the pup.
     /// </summary>
-    internal void DancePanel(Character dancer, bool[] stamps, bool[] open, bool free, bool full, CollectorPet? pup)
+    internal void DancePanel(
+        Character dancer,
+        bool[] stamps,
+        bool[] open,
+        bool free,
+        bool full,
+        CollectorPet? pup,
+        bool resettable
+    )
     {
         Clear();
         Text(dancer.DisplayName, 30);
@@ -184,6 +192,7 @@ public partial class GameUi
             first ??= button;
         }
         PetGoal(pup, new DancePicture { Kind = DancePictureKind.Card });
+        CardResetButton(LessonCard.Dance, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

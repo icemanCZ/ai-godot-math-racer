@@ -54,6 +54,10 @@ field has a default and is listed in `LegacySaves.AddedAfterVersion5`; the check
 when the old file does not have it. So far: `Hauls` (the loads hauled, which earn the pets of the sources and works),
 `Buildings.GlassStock` and `Village.Glazed`. `world-pet-checks` also loads a save made without them.
 
+`Earned` of the nine sections of a card of stamps (`TrafficPark`, `ClockTower`, `Rescue`, `Shapes`, `Duo`, `Maze`,
+`Market`, `Dance`, `Seasons`) is one of them too: the stamps ever earned, which a card begun again from the character's
+panel keeps. A save without it counts its stamps as earned (`StampCard.Restore`).
+
 `Quiz.Offered` is one of them with a duty of its own: it holds the kinds of quiz the game knew when it wrote the save,
 and a save without it knew the first four. When such a save is loaded the game switches on every kind it did not know
 (comparing numbers, rows of numbers for a save whose `Offered` has no `Sequence`, words to clap for one without

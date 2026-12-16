@@ -116,6 +116,12 @@ závěrečné jen se všemi pěti lekcemi, panel strážníka jen u strážníka
 nové pole je v `LegacySaves.AddedAfterVersion5` a stará hra se nahraje s prázdným průkazem. `SaveStore` ani
 `SaveDataV4` se nemění a verze uložené hry zůstává 5.
 
+Průkaz jde začít znovu (2026-12-16, hráč chtěl lekce plnit znovu): kulatá šipka dole v Kamilově panelu a po ní zelená
+fajfka otázky smaže razítka a lekce se otevírají znovu od první. Šnek Pomalík zůstává a mince za razítko se platí jen
+jednou: `SaveData.TrafficPark.Earned` drží razítka kdy získaná a za razítko získané podruhé se platí jen místa lekce.
+Vlajka vlaje, dokud je průkaz plný. Stejně jdou začít znovu karty ostatních lekcí (`StampCard`, viz
+`docs/ARCHITECTURE.md`).
+
 ## Kód
 
 - `Valley`: `TrafficParkSites.cs` (hledání místa), `World.TrafficPark.cs` (plánování, `InTrafficParkZone`, stavba).

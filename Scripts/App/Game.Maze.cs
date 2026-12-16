@@ -22,7 +22,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] mazeStamps = new bool[MazePlans.Gardens];
+    private readonly StampCard mazeCard = new(MazePlans.Gardens);
     private int mazeFreeRounds;
     private MazeRun? mazeRun;
 
@@ -35,9 +35,9 @@ public partial class Game
 
     private bool MazeWanted => world.MazeGarden != null && world.MazeGardener != null && world.MazePlace != null;
 
-    private int MazeStampCount => mazeStamps.Count(stamped => stamped);
+    private int MazeStampCount => mazeCard.Count;
 
-    private bool MazeCardFull => MazeStampCount == MazePlans.Gardens;
+    private bool MazeCardFull => mazeCard.Full;
 
     /// <summary>A garden is free to begin: no trailer trip, delivery, run, lesson or match is on.</summary>
     private bool MazeFree =>
@@ -60,10 +60,10 @@ public partial class Game
 
     /// <summary>A garden is open once the one before it has its stamp; the free garden once the card is full.</summary>
     private bool MazeGardenOpen(int garden) =>
-        garden == (int)MazeGardenKind.Free ? MazeCardFull : garden == 0 || mazeStamps[garden - 1];
+        garden == (int)MazeGardenKind.Free ? mazeCard.EverFull : mazeCard.Open(garden);
 
     /// <summary>The card, the free gardens done and the garden under way, for the checks.</summary>
-    internal bool[] MazeStamps => (bool[])mazeStamps.Clone();
+    internal bool[] MazeStamps => mazeCard.Stamps;
 
     internal int MazeFreeRounds => mazeFreeRounds;
 
@@ -108,10 +108,11 @@ public partial class Game
             return;
         ui.MazePanel(
             gardener,
-            mazeStamps,
+            mazeCard.Stamps,
             Enumerable.Range(0, MazePlans.Gardens + 1).Select(MazeGardenOpen).ToArray(),
             SplitActive && MazeFree && mazeRun == null,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.GoatKid)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.GoatKid),
+            CardResettable(LessonCard.Maze)
         );
     }
 
@@ -234,13 +235,15 @@ public partial class Game
         int index = (int)kind;
         EndMazeGarden(null);
         world.MazeGarden?.OpenChest(true);
-        bool first = kind != MazeGardenKind.Free && !mazeStamps[index];
+        bool first = false,
+            paid = false;
         if (kind == MazeGardenKind.Free)
             mazeFreeRounds++;
         else
-            mazeStamps[index] = true;
+            (first, paid) = mazeCard.Stamp(index);
         bool card = first && MazeCardFull;
-        int coins = first ? MazePlans.StampCoins : MazePlans.AgainCoins;
+        // A garden of a card begun again pays as a garden driven again: its stamp coins came once.
+        int coins = paid ? MazePlans.StampCoins : MazePlans.AgainCoins;
         AddCoins(coins);
         RefreshMazeWorld();
         string message =
@@ -282,7 +285,16 @@ public partial class Game
     private void RefreshMazeWorld()
     {
         if (world.MazeGarden is { } maze)
-            maze.Stamps = MazeStampCount;
+            maze.Stamps = mazeCard.EarnedCount;
+    }
+
+    /// <summary>
+    /// The card of gardens is begun again (<see cref="ResetCard"/>): the goat kid and the free garden stay.
+    /// </summary>
+    private void ResetMazeCard()
+    {
+        mazeCard.Clear();
+        RefreshMazeWorld();
     }
 
     /// <summary>
@@ -361,16 +373,15 @@ public partial class Game
     /// <summary>Puts the card back from a save, before the pets are, so that the goat kid knows whether she is owned.</summary>
     private void RestoreMaze(MazeSave save)
     {
-        mazeStamps = new bool[MazePlans.Gardens];
-        for (int i = 0; i < mazeStamps.Length && i < save.Stamps.Length; i++)
-            mazeStamps[i] = save.Stamps[i];
+        mazeCard.Restore(save.Stamps, save.Earned);
         mazeFreeRounds = save.Free;
         mazeFlashTime = 0;
         world.MazeGarden?.OpenChest(false);
         EndMazeGarden(null);
     }
 
-    private MazeSave CaptureMaze() => new() { Stamps = (bool[])mazeStamps.Clone(), Free = mazeFreeRounds };
+    private MazeSave CaptureMaze() =>
+        new() { Stamps = mazeCard.Stamps, Earned = mazeCard.Earned, Free = mazeFreeRounds };
 
     /// <summary>Whether the panel at the top shows, and its note, for the checks.</summary>
     internal bool MazeHudShown => ui.MazeHudShown;

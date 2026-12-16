@@ -356,6 +356,55 @@ public partial class TrafficParkChecks : Node
             "a lesson driven again pays a coin a place and no stamp coins"
         );
 
+        // ---- The licence begun again: the stamps go, the snail and the stamp coins paid stay ----
+        void Press(string name)
+        {
+            var button = game.FindChildren(name, "", true, false)
+                .OfType<Button>()
+                .FirstOrDefault(node => !node.IsQueuedForDeletion());
+            Check(button != null, $"the panel has the button {name}");
+            button?.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+        Open();
+        Check(Has("CardReset"), "a licence with stamps has the round arrow");
+        Press("CardReset");
+        Check(Has("CardResetYes") && Has("CardResetNo") && !Has("TrafficLicence"), "the round arrow asks first");
+        Press("CardResetNo");
+        Check(Has("TrafficLicence") && game.TrafficStamps.All(stamp => stamp), "the red X keeps the licence as it was");
+        Press("CardReset");
+        Press("CardResetYes");
+        Check(game.State == GameState.TrafficParkStatus && Has("TrafficLicence"), "the licence shows again");
+        Check(game.TrafficStamps.All(stamp => !stamp), "the licence begun again has no stamp");
+        Check(!Has("CardReset"), "an empty licence has no round arrow");
+        Check(Has("TrafficStart0") && !Has("TrafficStart1"), "only the first lesson is open again");
+        Check(snail.IsOwned && !park.FlagShown, "the snail stays and the flag waits for a full licence");
+        RoundTrip("a licence begun again");
+        Check(snail.IsOwned && game.TrafficStamps.All(stamp => !stamp), "the snail stays after a load");
+        game.FinishInteraction();
+        AtWarden();
+        Check(warden.Guided, "the warden shows his mark again");
+        lesson = Begin(0);
+        game.OpenTrafficWarden(warden);
+        Check(game.TrafficLessonNow != null && !Has("CardReset"), "no round arrow while a lesson is under way");
+        game.FinishInteraction();
+        coins = game.Coins;
+        for (int pass = 0; pass < TrafficParkPlans.Goal(TrafficRule.Light); pass++)
+        {
+            Place(new(0, 18), new(0, 1));
+            Check(Go(new(0, 30), 8), "the car comes up to the line again");
+            Check(StandUntil(() => park.Light.Signal == TrafficSignal.Green, 6), "the light turns green again");
+            Check(Go(new(0, 46), 8), "and the car drives on at green");
+        }
+        Check(game.TrafficLessonNow == null && game.TrafficStamps[0], "the first lesson stamps the licence again");
+        Check(
+            game.Coins == coins + TrafficParkPlans.Goal(TrafficRule.Light) * TrafficParkPlans.CoinsPerSpot,
+            "a stamp earned again pays its places and no stamp coins"
+        );
+        Open();
+        Check(Has("TrafficStart1") && !Has("TrafficStart2"), "the second lesson opens after the first again");
+        game.FinishInteraction();
+        RoundTrip("a licence begun again with one stamp");
+
         // ---- Saves ----
         Rejected(data => data.TrafficPark = null!, "no section of the traffic park");
         Rejected(data => data.TrafficPark.Stamps = null!, "no stamps");
@@ -363,6 +412,12 @@ public partial class TrafficParkChecks : Node
         Rejected(
             data => data.TrafficPark.Stamps = new[] { true, false, true, false, false, false },
             "a stamp before the stamps of the lessons before it"
+        );
+        Rejected(data => data.TrafficPark.Earned = null!, "no stamps earned");
+        Rejected(data => data.TrafficPark.Earned = new bool[5], "stamps earned of five lessons");
+        Rejected(
+            data => data.TrafficPark.Earned = new[] { false, false, true, false, false, false },
+            "a stamp earned before the lesson before it"
         );
         Rejected(
             data =>

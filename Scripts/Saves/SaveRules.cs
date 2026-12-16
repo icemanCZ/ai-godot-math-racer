@@ -147,32 +147,41 @@ internal static class SaveRules
         || data.Ship.Kinds is null
         || data.TrafficPark is null
         || data.TrafficPark.Stamps is null
+        || data.TrafficPark.Earned is null
         || data.Recycling is null
         || data.Recycling.Cleared is null
         || data.Recycling.FirstTry is null
         || data.ClockTower is null
         || data.ClockTower.Stamps is null
+        || data.ClockTower.Earned is null
         || data.ClockTower.Fixed is null
         || data.Rescue is null
         || data.Rescue.Stamps is null
+        || data.Rescue.Earned is null
         || data.Shapes is null
         || data.Shapes.Stamps is null
+        || data.Shapes.Earned is null
         || data.Shapes.Board is null
         || data.Duo is null
         || data.Duo.Stamps is null
+        || data.Duo.Earned is null
         || data.Football is null
         || data.Maze is null
         || data.Maze.Stamps is null
+        || data.Maze.Earned is null
         || data.Market is null
         || data.Market.Stamps is null
+        || data.Market.Earned is null
         || data.Market.Wallet is null
         || data.Market.Beds is null
         || data.Market.Decor is null
         || data.Dance is null
         || data.Dance.Stamps is null
+        || data.Dance.Earned is null
         || data.Dance.Program is null
         || data.Seasons is null
         || data.Seasons.Stamps is null
+        || data.Seasons.Earned is null
         || data.Day is null;
 
     /// <summary>Throws when the save is not one the game can restore.</summary>

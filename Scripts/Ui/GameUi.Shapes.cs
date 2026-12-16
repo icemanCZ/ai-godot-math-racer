@@ -119,7 +119,14 @@ public partial class GameUi
     /// has one while the trailer is busy elsewhere. With a full card, a big button begins the free building. Below, the
     /// stamps that bring the calf.
     /// </summary>
-    internal void ShapesPanel(Character giraffe, bool[] stamps, bool[] open, bool free, CollectorPet? calf)
+    internal void ShapesPanel(
+        Character giraffe,
+        bool[] stamps,
+        bool[] open,
+        bool free,
+        CollectorPet? calf,
+        bool resettable
+    )
     {
         Clear();
         Text(giraffe.DisplayName, 30);
@@ -192,6 +199,7 @@ public partial class GameUi
             first ??= button;
         }
         PetGoal(calf, new ShapePicture { Kind = ShapePictureKind.Card });
+        CardResetButton(LessonCard.Shapes, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }

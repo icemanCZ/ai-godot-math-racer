@@ -4,7 +4,9 @@ using Godot;
 using MathRacer.Buildings;
 using MathRacer.Characters;
 using MathRacer.Foundation;
+using MathRacer.Saves;
 using MathRacer.Tasks;
+using MathRacer.Ui;
 
 namespace MathRacer.App;
 
@@ -19,8 +21,8 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    /// <summary>The stamps of the licence, one per lesson in the order of <see cref="TrafficRule"/>.</summary>
-    private bool[] trafficStamps = new bool[TrafficParkPlans.Lessons];
+    /// <summary>The licence: a stamp per lesson (in the order of <see cref="TrafficRule"/>) and those ever earned.</summary>
+    private readonly StampCard trafficCard = new(TrafficParkPlans.Lessons);
 
     /// <summary>The lesson under way, or null.</summary>
     private TrafficLesson? trafficLesson;
@@ -38,10 +40,10 @@ public partial class Game
 
     private bool TrafficParkWanted => world.TrafficPark != null && world.TrafficWarden != null;
 
-    private int TrafficStampCount => trafficStamps.Count(stamp => stamp);
+    private int TrafficStampCount => trafficCard.Count;
 
     /// <summary>A lesson is open once every lesson before it has its stamp.</summary>
-    private bool TrafficLessonOpen(int lesson) => lesson >= 0 && trafficStamps.Take(lesson).All(stamp => stamp);
+    private bool TrafficLessonOpen(int lesson) => trafficCard.Open(lesson);
 
     /// <summary>The car cannot drive the streets of the park with a trailer.</summary>
     private bool TrafficParkFree =>
@@ -60,7 +62,7 @@ public partial class Game
         TrafficParkWanted && trafficLesson == null && TrafficParkFree && TrafficStampCount < TrafficParkPlans.Lessons;
 
     /// <summary>The stamps, for the checks.</summary>
-    internal bool[] TrafficStamps => (bool[])trafficStamps.Clone();
+    internal bool[] TrafficStamps => trafficCard.Stamps;
 
     /// <summary>The lesson under way, for the checks.</summary>
     internal TrafficLesson? TrafficLessonNow => trafficLesson;
@@ -91,7 +93,8 @@ public partial class Game
             TrafficStamps,
             Enumerable.Range(0, TrafficParkPlans.Lessons).Select(TrafficLessonOpen).ToArray(),
             TrafficParkFree,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Snail)
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Snail),
+            CardResettable(LessonCard.TrafficPark)
         );
     }
 
@@ -243,12 +246,12 @@ public partial class Game
             Speak(OutlandTexts.TrafficFinalAgain, world.TrafficWarden);
             return;
         }
-        bool first = !trafficStamps[index];
-        trafficStamps[index] = true;
-        // A lesson driven again pays only its places, so that it is practised but not mined for coins.
-        int coins = first ? TrafficParkPlans.StampCoins(lesson.Rule) : 0;
-        bool licence = first && TrafficStampCount == TrafficParkPlans.Lessons;
-        park.Stamps = TrafficStampCount;
+        var (first, paid) = trafficCard.Stamp(index);
+        // A lesson driven again, or stamped again on a licence begun again, pays only its places, so that it is
+        // practised but not mined for coins.
+        int coins = paid ? TrafficParkPlans.StampCoins(lesson.Rule) : 0;
+        bool licence = first && trafficCard.Full;
+        park.Stamps = trafficCard.EarnedCount;
         park.SetComplete(TrafficStampCount == TrafficParkPlans.Lessons);
         if (coins > 0)
             AddCoins(coins);
@@ -282,21 +285,33 @@ public partial class Game
     }
 
     /// <summary>Puts the stamps back from a save, before the pets are, so that the snail knows whether he is owned.</summary>
-    private void RestoreTrafficPark(bool[] stamps)
+    private void RestoreTrafficPark(TrafficParkSave save)
     {
-        trafficStamps = new bool[TrafficParkPlans.Lessons];
-        for (int i = 0; i < trafficStamps.Length && i < stamps.Length; i++)
-            trafficStamps[i] = stamps[i];
+        trafficCard.Restore(save.Stamps, save.Earned);
         trafficLesson = null;
         trafficHint = null;
         trafficFlashTime = 0;
-        if (world.TrafficPark is { } park)
-        {
-            park.Stamps = TrafficStampCount;
-            park.SetComplete(TrafficStampCount == TrafficParkPlans.Lessons);
-            park.ShowArrows(null);
-        }
+        RefreshTrafficPark();
+        world.TrafficPark?.ShowArrows(null);
         UpdatePostGuides();
+    }
+
+    /// <summary>The park shows the licence: the stamps ever earned for the snail, and the flag of a full one.</summary>
+    private void RefreshTrafficPark()
+    {
+        if (world.TrafficPark is not { } park)
+            return;
+        park.Stamps = trafficCard.EarnedCount;
+        park.SetComplete(trafficCard.Full);
+    }
+
+    /// <summary>
+    /// The licence is begun again from the warden's panel (<see cref="ResetCard"/>): the snail stays.
+    /// </summary>
+    private void ResetTrafficCard()
+    {
+        trafficCard.Clear();
+        RefreshTrafficPark();
     }
 
     /// <summary>Whether the corner panel of the lesson shows, and its note, for the checks.</summary>

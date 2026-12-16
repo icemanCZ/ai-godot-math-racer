@@ -429,6 +429,7 @@ public partial class SeasonsChecks : Node
             {
                 data.Seasons.Stamps = new[] { true, true, false, false, false, false, false, false };
                 data.Seasons.Valley = (int)ValleySeason.Autumn;
+                data.Seasons.Earned = new bool[SeasonsPlans.Lessons];
             },
             "a season of the valley without a full calendar"
         );

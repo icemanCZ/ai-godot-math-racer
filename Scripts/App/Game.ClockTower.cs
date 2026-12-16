@@ -21,7 +21,7 @@ namespace MathRacer.App;
 /// </summary>
 public partial class Game
 {
-    private bool[] clockStamps = new bool[ClockPlans.Lessons];
+    private readonly StampCard clockCard = new(ClockPlans.Lessons);
     private bool[] clocksFixed = new bool[ClockPlans.Clocks];
     private ClockLesson? clockLesson;
     private RecyclingTrip? clockTrip;
@@ -39,9 +39,9 @@ public partial class Game
     private bool ClockWanted =>
         world.ClockTower != null && world.Clockmaker != null && world.StoppedClocks != null && world.ClockPlace != null;
 
-    private int ClockStampCount => clockStamps.Count(stamped => stamped);
+    private int ClockStampCount => clockCard.Count;
 
-    private bool ClockCardFull => ClockStampCount == ClockPlans.Lessons;
+    private bool ClockCardFull => clockCard.Full;
 
     /// <summary>The lesson of the stopped clocks hitches the trailer: no other task may use it meanwhile.</summary>
     private bool ClockUsesTrailer => clockLesson?.Kind == ClockLessonKind.Stopped;
@@ -66,11 +66,11 @@ public partial class Game
     /// go, as none is left by the roads.
     /// </summary>
     private bool ClockLessonOpen(int lesson) =>
-        (lesson == 0 || clockStamps[lesson - 1])
+        clockCard.Open(lesson)
         && !(lesson == (int)ClockLessonKind.Stopped && clocksFixed.All(going => going));
 
     /// <summary>The card, the clocks set going and the lesson under way, for the checks.</summary>
-    internal bool[] ClockStamps => (bool[])clockStamps.Clone();
+    internal bool[] ClockStamps => clockCard.Stamps;
 
     internal bool[] ClocksFixed => (bool[])clocksFixed.Clone();
 
@@ -103,11 +103,12 @@ public partial class Game
             return;
         ui.ClockPanel(
             cat,
-            clockStamps,
+            clockCard.Stamps,
             Enumerable.Range(0, ClockPlans.Lessons).Select(ClockLessonOpen).ToArray(),
             ClockFree,
-            ClockCardFull,
-            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Cuckoo)
+            clockCard.EverFull,
+            world.AllPets.FirstOrDefault(pet => pet.Kind == CollectorPetKind.Cuckoo),
+            CardResettable(LessonCard.Clock)
         );
     }
 
@@ -166,7 +167,7 @@ public partial class Game
             State != GameState.ClockStatus
             || nearby is not { Role: ClockmakerRole } cat
             || !ClockWanted
-            || !ClockCardFull
+            || !clockCard.EverFull
             || !ClockFree
         )
             return;
@@ -374,7 +375,7 @@ public partial class Game
     private void HandleClockEvents(ClockLesson lesson, ClockEvent[] events)
     {
         var tower = world.ClockTower!;
-        bool stamped = lesson.Kind is { } kind && clockStamps[(int)kind];
+        bool stamped = lesson.Kind is { } kind && clockCard.WasEarned((int)kind);
         var words = new List<string>();
         foreach (var happened in events)
             switch (happened.Kind)
@@ -491,9 +492,8 @@ public partial class Game
             Speak(string.Join(" ", words), world.Clockmaker);
             return;
         }
-        bool first = !clockStamps[index];
-        clockStamps[index] = true;
-        int coins = first ? ClockPlans.CoinsOfStamp(kind) : 0;
+        var (first, paid) = clockCard.Stamp(index);
+        int coins = paid ? ClockPlans.CoinsOfStamp(kind) : 0;
         bool card = first && ClockCardFull;
         if (coins > 0)
             AddCoins(coins);
@@ -562,7 +562,7 @@ public partial class Game
     {
         if (world.ClockTower is { } tower)
         {
-            tower.Stamps = ClockStampCount;
+            tower.Stamps = clockCard.EarnedCount;
             tower.SetComplete(ClockCardFull);
             tower.ShowFixed(clocksFixed, false);
         }
@@ -578,18 +578,27 @@ public partial class Game
     /// <summary>Puts the card back from a save, before the pets are, so that the cuckoo knows whether she is owned.</summary>
     private void RestoreClockTower(ClockTowerSave save)
     {
-        clockStamps = new bool[ClockPlans.Lessons];
+        clockCard.Restore(save.Stamps, save.Earned);
         clocksFixed = new bool[ClockPlans.Clocks];
-        for (int i = 0; i < clockStamps.Length && i < save.Stamps.Length; i++)
-            clockStamps[i] = save.Stamps[i];
         for (int i = 0; i < clocksFixed.Length && i < save.Fixed.Length; i++)
             clocksFixed[i] = save.Fixed[i];
         clockFlashTime = 0;
         EndClockLesson(null);
     }
 
+    /// <summary>
+    /// The card is begun again from the cat's panel (<see cref="ResetCard"/>): the cuckoo and the setting of the time
+    /// stay, and the clocks set going stop by the roads again, for they are the stamp of the stopped clocks.
+    /// </summary>
+    private void ResetClockCard()
+    {
+        clockCard.Clear();
+        clocksFixed = new bool[ClockPlans.Clocks];
+        RefreshClockWorld();
+    }
+
     private ClockTowerSave CaptureClockTower() =>
-        new() { Stamps = (bool[])clockStamps.Clone(), Fixed = (bool[])clocksFixed.Clone() };
+        new() { Stamps = clockCard.Stamps, Earned = clockCard.Earned, Fixed = (bool[])clocksFixed.Clone() };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool ClockHudShown => ui.ClockHudShown;

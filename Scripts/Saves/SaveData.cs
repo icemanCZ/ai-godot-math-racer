@@ -207,6 +207,12 @@ public sealed class SecondCarSave
 public sealed class DuoSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.DuoPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.DuoPlans.Lessons];
 }
 
 /// <summary>
@@ -229,6 +235,12 @@ public sealed class FootballSave
 public sealed class MazeSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.MazePlans.Gardens];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.MazePlans.Gardens];
     public int Free { get; set; }
 }
 
@@ -242,6 +254,12 @@ public sealed class MazeSave
 public sealed class MarketSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.MarketPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.MarketPlans.Lessons];
     public int[] Wallet { get; set; } = new int[Buildings.MarketPlans.Coins.Length];
     public int[] Beds { get; set; } = new int[Buildings.MarketPlans.Beds];
     public bool[] Decor { get; set; } = new bool[Buildings.MarketPlans.Decors];
@@ -256,6 +274,12 @@ public sealed class MarketSave
 public sealed class DanceSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.DancePlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.DancePlans.Lessons];
     public int[] Program { get; set; } = System.Array.Empty<int>();
 }
 
@@ -268,6 +292,12 @@ public sealed class DanceSave
 public sealed class SeasonsSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.SeasonsPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.SeasonsPlans.Lessons];
     public int Valley { get; set; }
 }
 
@@ -280,6 +310,12 @@ public sealed class SeasonsSave
 public sealed class ShapesSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.ShapePlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.ShapePlans.Lessons];
     public int[][] Board { get; set; } = EmptyBoard();
 
     internal static int[][] EmptyBoard()
@@ -299,6 +335,12 @@ public sealed class ShapesSave
 public sealed class RescueSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.RescuePlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.RescuePlans.Lessons];
     public bool Beacon { get; set; }
 }
 
@@ -310,6 +352,12 @@ public sealed class RescueSave
 public sealed class ClockTowerSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.ClockPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.ClockPlans.Lessons];
     public bool[] Fixed { get; set; } = new bool[Buildings.ClockPlans.Clocks];
 }
 
@@ -333,6 +381,12 @@ public sealed class RecyclingSave
 public sealed class TrafficParkSave
 {
     public bool[] Stamps { get; set; } = new bool[Buildings.TrafficParkPlans.Lessons];
+
+    /// <summary>
+    /// The stamps ever earned, which a card begun again keeps (<see cref="Tasks.StampCard"/>): they hold the pet, what
+    /// a full card opens and the stamp coins paid once. A save from before has none, and its stamps count as earned.
+    /// </summary>
+    public bool[] Earned { get; set; } = new bool[Buildings.TrafficParkPlans.Lessons];
 }
 
 /// <summary>

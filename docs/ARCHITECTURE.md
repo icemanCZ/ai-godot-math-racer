@@ -911,10 +911,11 @@ postcard stops and the driving courses) opens the panel `GameState.TrafficParkSt
 the licence with a picture per lesson; `UiIntent.TrafficLesson`). A lesson is open once all before it are stamped. The
 corner panel (`GameUi.TrafficParkHud`) shows the lesson's sign, a ring per place, the speedometer from the snail to the
 hare and the hand with an arrow after a wrong turn (`TrafficPicture`, `TrafficDial`, `TrafficDots`). The licence is
-saved as `SaveData.TrafficPark.Stamps` (rule `HasInvalidTrafficPark`: six stamps in order, the panel only at the
-warden); a lesson under way is not saved. Checked by `traffic-park-checks`; `run.ps1 -Capture` shows it with the views
-`traffic`, `traffic-full`, `traffic-close`, `traffic-panel`, `traffic-light`, `traffic-zebra`, `traffic-turns`,
-`traffic-stop` and `traffic-nursery` (`TrafficCaptures`).
+saved as `SaveData.TrafficPark.Stamps` and `Earned` (rule `HasInvalidTrafficPark`: six stamps in order, the panel only
+at the warden; the licence can be begun again, see `StampCard` below); a lesson under way is not saved. Checked by
+`traffic-park-checks`; `run.ps1 -Capture` shows it with the views `traffic`, `traffic-full`, `traffic-close`,
+`traffic-panel`, `traffic-light`, `traffic-zebra`, `traffic-turns`, `traffic-stop` and `traffic-nursery`
+(`TrafficCaptures`).
 
 ### `RecyclingYard`, `RecyclingRun`, `RecyclingPlans`, `World.Recycling` and `Game.Recycling`
 
@@ -1377,6 +1378,31 @@ as `SaveData.Seasons` (`Stamps`, `Valley`, the season of a full calendar, read o
 under way is never saved), checked by `seasons-checks` and `SeasonsUnitChecks` in
 `unit-checks`, placed on every seed by `content-checks`, and staged by `SeasonsCaptures` (views `seasons` to
 `seasons-valley-autumn`).
+
+### `StampCard`, `Game.CardReset` and `GameUi.CardReset`: a card of stamps begun again
+
+The nine tasks of lessons keep their stamps in a `StampCard` (scene-free, in `Tasks`): the stork's licence, the cat's
+card, the St. Bernard's and the giraffe's cards, the hamster's book, the centipede's card, the dormouse's calendar and
+the cards for two of the ants and of the goat. A lesson opens after the one before it (`Open`), and `Stamp` says
+whether the stamp is new on the card (it is celebrated) and whether it was ever earned before (its stamp coins are
+paid only the first time). A child who wants to drive the lessons for their stamps once more taps the round arrow at
+the foot of the character's panel (`GameUi.CardResetButton`, the icon `again` of `DeliveryPicture`, `LessonCard`), and
+the green check mark of the question after it (`GameUi.ConfirmCardReset`, read aloud; the red X has the focus and goes
+back). `Game.CardReset` then clears the card (`Clear`) and shows the panel again. The arrow shows only with a stamp on
+the card and no lesson of it under way.
+
+What the card earned stays: the stamps ever earned (`EarnedCount`) hold the pet (the building's `Stamps`, which the
+pet counts), and what a full card opens asks `EverFull`: the free lessons, the beacon, the setting of the time, the
+free building, the garden and wallet of the market, the free dances, the season of the valley, the second ant and the
+free garden of the maze. A lesson whose stamp was ever earned pays its tasks only as a lesson driven again
+(`WasEarned`). The flag of a full card and the character's mark follow the card as it is now. The cat's stopped clocks
+stop by the roads again, for their stamp is all four going (rule `HasInvalidClockTower`).
+
+Each of the nine sections of the save has `Earned` beside `Stamps`. A save from before has none, and its stamps count
+as earned (`StampCard.Restore`); the rules turn down earned marks of another length or out of order (`StampCard.Valid`)
+and allow what a full card opened when the card was full once (`StampCard.WasFull`). Checked by `StampCardUnitChecks`
+in `unit-checks` and by `traffic-park-checks`, which begins the licence again, drives the first lesson for its stamp
+once more and sees that the snail stays and no stamp coins come.
 
 ### `MayorRole`, `TownDecorations` and `Village.Mayor`
 

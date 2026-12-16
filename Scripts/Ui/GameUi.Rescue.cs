@@ -137,7 +137,8 @@ public partial class GameUi
         bool free,
         bool full,
         bool beacon,
-        CollectorPet? puppy
+        CollectorPet? puppy,
+        bool resettable
     )
     {
         Clear();
@@ -212,6 +213,7 @@ public partial class GameUi
             picture.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         }
         PetGoal(puppy, new RescuePicture { Kind = RescuePictureKind.Card });
+        CardResetButton(LessonCard.Rescue, resettable);
         var back = BackButton();
         (first ?? back).GrabFocus();
     }
