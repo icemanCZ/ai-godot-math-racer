@@ -97,9 +97,7 @@ internal sealed class StampCard
     /// only after the one before them.
     /// </summary>
     internal static bool Valid(bool[] savedStamps, bool[] savedEarned) =>
-        savedEarned.Length == savedStamps.Length
-        && InOrder(savedStamps)
-        && InOrder(EarnedOf(savedStamps, savedEarned));
+        savedEarned.Length == savedStamps.Length && InOrder(savedStamps) && InOrder(EarnedOf(savedStamps, savedEarned));
 
     /// <summary>Each mark only after the one before it.</summary>
     internal static bool InOrder(bool[] marks) => marks.SkipWhile(mark => mark).All(mark => !mark);

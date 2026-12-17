@@ -619,8 +619,7 @@ internal static class OutlandRules
             || data.Quiz.Departure == (int)Game.Departure.IceCream
         )
             return true;
-        return World.IsIceCreamMan(data.Nearby)
-            && data.State is not (GameState.Exploring or GameState.IceCreamStatus);
+        return World.IsIceCreamMan(data.Nearby) && data.State is not (GameState.Exploring or GameState.IceCreamStatus);
     }
 
     /// <summary>

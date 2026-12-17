@@ -119,7 +119,9 @@ internal static class IceCreamUnitChecks
         );
         check(IceCreamRules.NextGuest(0, 0, new Random(1)) == null, "no guest comes when none is at home");
         check(
-            IceCreamPlans.GuestTurn(1) && IceCreamPlans.GuestTurn(5) && !IceCreamPlans.GuestTurn(0)
+            IceCreamPlans.GuestTurn(1)
+                && IceCreamPlans.GuestTurn(5)
+                && !IceCreamPlans.GuestTurn(0)
                 && !IceCreamPlans.GuestTurn(4),
             "a guest comes as the second customer and every fourth after"
         );

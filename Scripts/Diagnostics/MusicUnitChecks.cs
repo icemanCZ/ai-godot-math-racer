@@ -39,8 +39,8 @@ internal static class MusicUnitChecks
         check(found, "MusicPlans: a car on each pad stands on that pad");
         bool apart = true;
         for (int i = 0; i < spots.Length; i++)
-            for (int j = i + 1; j < spots.Length; j++)
-                apart &= MusicPlans.PadOf(spots[i]).DistanceTo(MusicPlans.PadOf(spots[j])) > 2 * MusicPlans.PadRadius;
+        for (int j = i + 1; j < spots.Length; j++)
+            apart &= MusicPlans.PadOf(spots[i]).DistanceTo(MusicPlans.PadOf(spots[j])) > 2 * MusicPlans.PadRadius;
         check(apart, "MusicPlans: no two pads overlap");
         check(
             spots.All(spot => MusicPlans.InYard(MusicPlans.PadOf(spot)))
@@ -107,7 +107,8 @@ internal static class MusicUnitChecks
                 $"MusicSongs: {song} keeps to the eight bars of the stairs"
             );
             var grooves = MusicPlans.Grooves(song);
-            bool inOrder = grooves.Length > 0 && grooves.Select(g => g.S).Zip(grooves.Skip(1)).All(p => p.First < p.Second.S);
+            bool inOrder =
+                grooves.Length > 0 && grooves.Select(g => g.S).Zip(grooves.Skip(1)).All(p => p.First < p.Second.S);
             check(
                 inOrder && grooves.All(g => g.Note >= 0 && g.Note < notes.Length && g.S < MusicPlans.RoadLength),
                 $"MusicPlans: the grooves of {song} follow one another round the road"
@@ -151,7 +152,9 @@ internal static class MusicUnitChecks
         var random = new Random(5);
         check(
             Enum.GetValues<ToneWay>()
-                .All(way => Enumerable.Range(0, 20).All(_ => MusicTheory.WayOf(MusicTheory.TonesGoing(way, random)) == way)),
+                .All(way =>
+                    Enumerable.Range(0, 20).All(_ => MusicTheory.WayOf(MusicTheory.TonesGoing(way, random)) == way)
+                ),
             "MusicTheory: the tones drawn for a way go that way"
         );
     }
@@ -187,7 +190,8 @@ internal static class MusicUnitChecks
                 if (kind == MusicLessonKind.Band)
                 {
                     var fetched = tasks.Where(t => t.Kind == MusicTaskKind.Fetch).Select(t => t.Instrument).ToArray();
-                    sound &= fetched.Length == MusicPlans.Instruments.Length && fetched.Distinct().Count() == fetched.Length;
+                    sound &=
+                        fetched.Length == MusicPlans.Instruments.Length && fetched.Distinct().Count() == fetched.Length;
                 }
                 sound &= tasks.Select(Describe).SequenceEqual(MusicRules.Tasks(kind, seed).Select(Describe));
             }
@@ -408,7 +412,9 @@ internal static class MusicUnitChecks
         for (int i = 0; i <= MusicPlans.ConcertMistakes; i++)
             car.StopAt(MusicPlans.StagePad((int)first.Instrument));
         check(
-            concert.Mistakes == MusicPlans.ConcertMistakes + 1 && concert.Cargo is { Instrument: var kept } && kept == other,
+            concert.Mistakes == MusicPlans.ConcertMistakes + 1
+                && concert.Cargo is { Instrument: var kept }
+                && kept == other,
             "MusicLesson: the wrong instrument stays on the trailer and each try is a mistake"
         );
         for (int guard = 0; guard < 80 && !concert.Over && concert.Task is { } task; guard++)

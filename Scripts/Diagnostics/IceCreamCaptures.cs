@@ -26,9 +26,15 @@ internal static class IceCreamCaptures
         var site = parlour.Site;
         var data = game.CaptureProgress();
         bool full = view is "icecream-panel-full" or "icecream-close" or "icecream-night";
-        data.IceCream.Served = full ? IceCreamPlans.ManyServed : view == "icecream-panel" ? 9 : 0;
+        data.IceCream.Served =
+            full ? IceCreamPlans.ManyServed
+            : view == "icecream-panel" ? 9
+            : 0;
         data.IceCream.Shifts = full || view is "icecream-panel" or "icecream-dragon" ? 1 : 0;
-        data.IceCream.Guests = full ? IceCreamRules.AllGuestBits : view == "icecream-panel" ? 1 : 0;
+        data.IceCream.Guests =
+            full ? IceCreamRules.AllGuestBits
+            : view == "icecream-panel" ? 1
+            : 0;
         data.IceCream.AllBorders = full;
         data.IceCream.BestFever = full ? IceCreamPlans.FeverStamp : 0;
         data.IceCream.Dragons = full ? 1 : 0;

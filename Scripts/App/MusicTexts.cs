@@ -143,8 +143,7 @@ internal static class MusicTexts
         "Poslouchej tři tóny. Jdou nahoru? Jeď nahoru. Jdou dolů? Couvej dolů. Jsou stejné? Zůstaň stát."
         + (gold ? " Vydrž chvilku, ať je slyšíš celé." : "");
 
-    public const string AskSameTone =
-        "Poslouchej tón. Jeď po schodech nahoru a zastav na liště, která zní stejně.";
+    public const string AskSameTone = "Poslouchej tón. Jeď po schodech nahoru a zastav na liště, která zní stejně.";
     public const string AskLoudOrQuiet =
         "Poslouchej buben. Hraje nahlas? Jeď k velkému bubnu. Hraje potichu? Jeď k hnízdu, kde spí kosíčata.";
     public const string AskBox =

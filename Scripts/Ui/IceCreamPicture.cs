@@ -131,10 +131,7 @@ public partial class IceCreamPicture : Control
         float r = s * .17f * scale;
         var tip = At(c, s, 0, .44f);
         float top = tip.Y - s * .42f * scale;
-        DrawColoredPolygon(
-            new[] { tip, new Vector2(c.X - r * 1.15f, top), new Vector2(c.X + r * 1.15f, top) },
-            Wafer
-        );
+        DrawColoredPolygon(new[] { tip, new Vector2(c.X - r * 1.15f, top), new Vector2(c.X + r * 1.15f, top) }, Wafer);
         DrawLine(new Vector2(c.X - r * .6f, top + r * .9f), new Vector2(c.X + r * .3f, tip.Y - r), Ink, Line(s) * .6f);
         DrawLine(new Vector2(c.X + r * .6f, top + r * .9f), new Vector2(c.X - r * .3f, tip.Y - r), Ink, Line(s) * .6f);
         for (int i = 0; i < count; i++)

@@ -291,8 +291,8 @@ public partial class Game
         glade.Glow(lesson == null ? [] : MusicGlowOf(lesson));
         glade.GlowBars(
             task is { Gold: true, Kind: MusicTaskKind.FindLow } ? [0]
-                : task is { Gold: true, Kind: MusicTaskKind.FindHigh } ? [MusicPlans.Bars - 1]
-                : []
+            : task is { Gold: true, Kind: MusicTaskKind.FindHigh } ? [MusicPlans.Bars - 1]
+            : []
         );
         if (lesson == null)
         {
@@ -404,7 +404,8 @@ public partial class Game
                 MusicPictureKind.HighLow
             )
             {
-                Number = task.Kind == MusicTaskKind.FindLow ? 0
+                Number =
+                    task.Kind == MusicTaskKind.FindLow ? 0
                     : task.Kind == MusicTaskKind.FindHigh ? 1
                     : 2,
             },
@@ -429,7 +430,8 @@ public partial class Game
                 MusicPictureKind.Band
             )
             {
-                Number = task.Kind == MusicTaskKind.Lowest ? 0
+                Number =
+                    task.Kind == MusicTaskKind.Lowest ? 0
                     : task.Kind == MusicTaskKind.Highest ? 1
                     : -1,
             },
@@ -500,9 +502,10 @@ public partial class Game
     {
         EndMusicLesson(null);
         musicCard.Restore(save.Stamps, save.Earned);
-        roadSong = musicCard.EverFull && Enum.IsDefined((MusicSong)save.RoadSong)
-            ? (MusicSong)save.RoadSong
-            : MusicPlans.FirstRoadSong;
+        roadSong =
+            musicCard.EverFull && Enum.IsDefined((MusicSong)save.RoadSong)
+                ? (MusicSong)save.RoadSong
+                : MusicPlans.FirstRoadSong;
         RefreshMusicWorld();
     }
 

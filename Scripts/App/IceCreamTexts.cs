@@ -39,11 +39,9 @@ internal static class IceCreamTexts
 
     /// <summary>Kornel sends the cart out.</summary>
     public static string Intro(bool fever, bool cocoa) =>
-        fever
-            ? "Zmrzlinová horečka! Máš tři minuty. Obsluž co nejvíc zákazníků! Šipky tě vedou k nejbližšímu."
-            : cocoa
-                ? "Dnes je zima, vezeš horkou čokoládu! Osm hrnků čeká. Šipky tě dovedou k zákazníkovi."
-                : "Vozík je plný! Osm kornoutů čeká. Šipky tě dovedou k zákazníkovi.";
+        fever ? "Zmrzlinová horečka! Máš tři minuty. Obsluž co nejvíc zákazníků! Šipky tě vedou k nejbližšímu."
+        : cocoa ? "Dnes je zima, vezeš horkou čokoládu! Osm hrnků čeká. Šipky tě dovedou k zákazníkovi."
+        : "Vozík je plný! Osm kornoutů čeká. Šipky tě dovedou k zákazníkovi.";
 
     /// <summary>The flavour as a customer asks for it.</summary>
     public static string FlavourWord(Flavour flavour) =>
@@ -60,11 +58,9 @@ internal static class IceCreamTexts
     public static string Ask(CustomerKind kind, Flavour flavour, bool cocoa) =>
         kind == CustomerKind.Dragon
             ? "Uf, je mi horko od ohně! Dám si obří kornout s pěti kopečky. Za každý kopeček jedna úloha!"
-            : cocoa
-                ? "Brr, to je zima! Jeden hrnek horké čokolády, prosím."
-                : kind == CustomerKind.Guest
-                    ? $"Zmrzlina až ke mně? To je překvapení! Jednu {FlavourWord(flavour)}, prosím."
-                    : $"Dobrý den! Jednu {FlavourWord(flavour)}, prosím.";
+        : cocoa ? "Brr, to je zima! Jeden hrnek horké čokolády, prosím."
+        : kind == CustomerKind.Guest ? $"Zmrzlina až ke mně? To je překvapení! Jednu {FlavourWord(flavour)}, prosím."
+        : $"Dobrý den! Jednu {FlavourWord(flavour)}, prosím.";
 
     /// <summary>A customer has what it wanted and pays.</summary>
     public static string Served(bool cocoa, int coins) =>
@@ -98,7 +94,9 @@ internal static class IceCreamTexts
 
     /// <summary>The note of the corner panel.</summary>
     public static string HudNote(bool back, int coins) =>
-        back ? HudBack : coins > 0 ? $"{HudFind} +{coins}" : HudFind + " " + HudTalk;
+        back ? HudBack
+        : coins > 0 ? $"{HudFind} +{coins}"
+        : HudFind + " " + HudTalk;
 
     /// <summary>The names of the animals who wait for ice cream, with the kind and fur of their model.</summary>
     public static readonly (string Name, int Kind, string Fur)[] Animals =

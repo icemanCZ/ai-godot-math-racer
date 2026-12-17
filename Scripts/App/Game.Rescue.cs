@@ -857,7 +857,12 @@ public partial class Game
     }
 
     private RescueSave CaptureRescue() =>
-        new() { Stamps = rescueCard.Stamps, Earned = rescueCard.Earned, Beacon = rescueBeacon };
+        new()
+        {
+            Stamps = rescueCard.Stamps,
+            Earned = rescueCard.Earned,
+            Beacon = rescueBeacon,
+        };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool RescueHudShown => ui.RescueHudShown;

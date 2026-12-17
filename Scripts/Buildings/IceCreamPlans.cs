@@ -180,10 +180,11 @@ internal static class IceCreamPlans
 
     /// <summary>The coins of a customer served <paramref name="distance"/> metres from the parlour.</summary>
     public static int Coins(CustomerKind kind, float distance) =>
-        kind == CustomerKind.Dragon ? DragonCoins
-        : CustomerCoins
-            + Mathf.FloorToInt(Mathf.Max(0, distance) / TipPer)
-            + (kind == CustomerKind.Guest ? GuestCoins : 0);
+        kind == CustomerKind.Dragon
+            ? DragonCoins
+            : CustomerCoins
+                + Mathf.FloorToInt(Mathf.Max(0, distance) / TipPer)
+                + (kind == CustomerKind.Guest ? GuestCoins : 0);
 
     /// <summary>The colour of a scoop.</summary>
     public static string ScoopColor(Flavour flavour) =>

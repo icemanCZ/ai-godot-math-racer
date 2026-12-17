@@ -68,8 +68,7 @@ public partial class Game
     /// go, as none is left by the roads.
     /// </summary>
     private bool ClockLessonOpen(int lesson) =>
-        clockCard.Open(lesson)
-        && !(lesson == (int)ClockLessonKind.Stopped && clocksFixed.All(going => going));
+        clockCard.Open(lesson) && !(lesson == (int)ClockLessonKind.Stopped && clocksFixed.All(going => going));
 
     /// <summary>The card, the clocks set going and the lesson under way, for the checks.</summary>
     internal bool[] ClockStamps => clockCard.Stamps;
@@ -600,7 +599,12 @@ public partial class Game
     }
 
     private ClockTowerSave CaptureClockTower() =>
-        new() { Stamps = clockCard.Stamps, Earned = clockCard.Earned, Fixed = (bool[])clocksFixed.Clone() };
+        new()
+        {
+            Stamps = clockCard.Stamps,
+            Earned = clockCard.Earned,
+            Fixed = (bool[])clocksFixed.Clone(),
+        };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool ClockHudShown => ui.ClockHudShown;

@@ -42,16 +42,14 @@ public partial class Game
     }
 
     /// <summary>Whether the card can be begun again now: its panel is open beside its character.</summary>
-    private bool CanResetCard(LessonCard card) =>
-        nearby != null && State == CardOf(card).Panel && CardResettable(card);
+    private bool CanResetCard(LessonCard card) => nearby != null && State == CardOf(card).Panel && CardResettable(card);
 
     /// <summary>The round arrow: the question, read aloud, whether the card is begun again.</summary>
     private void AskResetCard(LessonCard card)
     {
         if (!CanResetCard(card))
             return;
-        string extra =
-            card == LessonCard.Clock && clocksFixed.Any(going => going) ? OutlandTexts.ClockResetStops : "";
+        string extra = card == LessonCard.Clock && clocksFixed.Any(going => going) ? OutlandTexts.ClockResetStops : "";
         ui.ConfirmCardReset(card, nearby!.DisplayName, Texts.ZacitZnovuOtazka(extra));
     }
 

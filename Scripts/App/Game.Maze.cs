@@ -383,7 +383,12 @@ public partial class Game
     }
 
     private MazeSave CaptureMaze() =>
-        new() { Stamps = mazeCard.Stamps, Earned = mazeCard.Earned, Free = mazeFreeRounds };
+        new()
+        {
+            Stamps = mazeCard.Stamps,
+            Earned = mazeCard.Earned,
+            Free = mazeFreeRounds,
+        };
 
     /// <summary>Whether the panel at the top shows, and its note, for the checks.</summary>
     internal bool MazeHudShown => ui.MazeHudShown;

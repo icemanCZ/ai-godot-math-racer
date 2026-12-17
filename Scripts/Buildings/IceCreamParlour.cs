@@ -181,7 +181,12 @@ internal sealed partial class IceCreamParlour : Node3D
     {
         foreach (var at in IceCreamPlans.Benches)
         {
-            var bench = new Node3D { Name = "Bench", Position = At(at), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) };
+            var bench = new Node3D
+            {
+                Name = "Bench",
+                Position = At(at),
+                Rotation = new Vector3(0, -Mathf.Pi / 2, 0),
+            };
             Solid.AddChild(bench);
             Art.Block(bench, new Vector3(0, .5f, 0), new(2.2f, .12f, .6f), "fff6ec");
             Art.Block(bench, new Vector3(0, .95f, .28f), new(2.2f, .5f, .1f), IceCreamPlans.AwningPink);

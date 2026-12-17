@@ -110,9 +110,7 @@ public partial class MusicChecks : Node
         for (float y = 0; y < MusicPlans.FenceFar; y += 2)
             trees += Trunk(site, new(x, y)) ? 1 : 0;
         Check(trees == 0, "no tree stands in the glade or before its gate");
-        var road = Enumerable
-            .Range(0, (int)(MusicPlans.RoadLength / 2))
-            .Select(i => MusicPlans.RoadAt(i * 2f));
+        var road = Enumerable.Range(0, (int)(MusicPlans.RoadLength / 2)).Select(i => MusicPlans.RoadAt(i * 2f));
         var bars = Enumerable.Range(0, MusicPlans.Bars).Select(bar => MusicPlans.OnBar(bar).Point);
         var free = MusicPlans
             .AllSpots()
@@ -131,11 +129,11 @@ public partial class MusicChecks : Node
             .ToList();
         Check(blocking.Count == 0, $"no obstacle stands on a pad, the stairs or the road ({blocking.Count})");
         for (int i = 0; i < MusicPlans.BushPads.Length; i++)
-            for (int j = i + 1; j < MusicPlans.BushPads.Length; j++)
-                Check(
-                    MusicPlans.BushPads[i].DistanceTo(MusicPlans.BushPads[j]) > 2 * MusicPlans.PadRadius,
-                    $"the bushes {i} and {j} are apart"
-                );
+        for (int j = i + 1; j < MusicPlans.BushPads.Length; j++)
+            Check(
+                MusicPlans.BushPads[i].DistanceTo(MusicPlans.BushPads[j]) > 2 * MusicPlans.PadRadius,
+                $"the bushes {i} and {j} are apart"
+            );
         var chick = world.WorldPets.SingleOrDefault(pet => pet.Kind == CollectorPetKind.WoodpeckerChick);
         Check(chick != null && !chick.IsOwned && chick.Collector == bandmaster, "the chick Ťukálek waits by Bedřich");
         Check(game.MusicStamps.All(stamp => !stamp), "the card has no note yet");
@@ -404,7 +402,10 @@ public partial class MusicChecks : Node
             var first = band.Task!;
             var other = MusicPlans.Instruments.First(i => i != first.Instrument);
             Visit(new MusicSpot(MusicSpotKind.Shed, (int)other));
-            Check(band.Cargo is { Kind: MusicCargo.Instrument } carried && carried.Instrument == other, "the shed loads");
+            Check(
+                band.Cargo is { Kind: MusicCargo.Instrument } carried && carried.Instrument == other,
+                "the shed loads"
+            );
             Check(game.Trailer.Cargo != null, "the trailer carries the instrument");
             Visit(new MusicSpot(MusicSpotKind.Stage, (int)first.Instrument));
             Check(band.Mistakes == 1 && band.Cargo != null, "the wrong instrument stays on the trailer");
@@ -484,7 +485,9 @@ public partial class MusicChecks : Node
             );
             game.RestoreProgress(read!);
             Check(
-                game.MusicStamps.All(stamp => !stamp) && !glade.FlagShown && game.RoadSongNow == MusicPlans.FirstRoadSong,
+                game.MusicStamps.All(stamp => !stamp)
+                    && !glade.FlagShown
+                    && game.RoadSongNow == MusicPlans.FirstRoadSong,
                 "and the card is empty, with no flag and the first song"
             );
         }

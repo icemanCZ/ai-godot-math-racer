@@ -43,8 +43,8 @@ public partial class Game
                     bandmaster?.Celebrate();
                     words.Add(
                         task?.Kind == MusicTaskKind.FindLow ? MusicTexts.LowRight
-                            : task?.Kind == MusicTaskKind.FindHigh ? MusicTexts.HighRight
-                            : MusicTexts.SameRight
+                        : task?.Kind == MusicTaskKind.FindHigh ? MusicTexts.HighRight
+                        : MusicTexts.SameRight
                     );
                     break;
                 case MusicEventKind.ToneWrong:
@@ -224,9 +224,8 @@ public partial class Game
                 break;
             case MusicTaskKind.Animal:
                 bool high = MusicPlans.IsHigh(task.Animal);
-                MusicCue(
-                    lesson.Cargo == null ? delay : .3f,
-                    () => SpeakSound(MusicTexts.Voice(task.Animal), high ? 1.9f : .5f, high ? 1.3f : .8f, 1, false)
+                MusicCue(lesson.Cargo == null ? delay : .3f, () =>
+                    SpeakSound(MusicTexts.Voice(task.Animal), high ? 1.9f : .5f, high ? 1.3f : .8f, 1, false)
                 );
                 break;
             case MusicTaskKind.Way:

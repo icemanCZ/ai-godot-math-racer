@@ -29,8 +29,7 @@ internal static class MusicRules
         };
     }
 
-    private static T[] Shuffled<T>(IEnumerable<T> items, Random random) =>
-        items.OrderBy(_ => random.Next()).ToArray();
+    private static T[] Shuffled<T>(IEnumerable<T> items, Random random) => items.OrderBy(_ => random.Next()).ToArray();
 
     /// <summary>Booleans with as many true as false (one more of either when odd), shuffled.</summary>
     private static bool[] Mixed(int count, Random random)
@@ -161,8 +160,7 @@ internal static class MusicRules
         var tones = new int[count];
         for (int i = 0; i < count; i++)
         {
-            do
-                tones[i] = random.Next(MusicPlans.Bars);
+            do tones[i] = random.Next(MusicPlans.Bars);
             while (i > 0 && (tones[i] == tones[i - 1] || Math.Abs(tones[i] - tones[i - 1]) > 4));
         }
         return tones;

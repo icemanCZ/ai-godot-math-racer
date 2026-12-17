@@ -700,7 +700,12 @@ public partial class Game
     }
 
     private ShapesSave CaptureShapes() =>
-        new() { Stamps = shapeCard.Stamps, Earned = shapeCard.Earned, Board = freeBoard.ToCodes() };
+        new()
+        {
+            Stamps = shapeCard.Stamps,
+            Earned = shapeCard.Earned,
+            Board = freeBoard.ToCodes(),
+        };
 
     /// <summary>Whether the corner panel of the lesson shows, its note and what it wants, for the checks.</summary>
     internal bool ShapesHudShown => ui.ShapesHudShown;
