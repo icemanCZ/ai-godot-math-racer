@@ -211,17 +211,11 @@ public partial class SaveChecks : Node
             car.SetPose(world.Village.GarageEntrance, .2f);
             game.OpenGarage();
             RoundTrip();
-            ((Button)game.FindChild("GarageMathLevel2", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Syllables", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Reading", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Compare", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Sequence", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Claps", true, false)).EmitSignal(Button.SignalName.Pressed);
-            ((Button)game.FindChild("GarageQuiz_Sides", true, false)).EmitSignal(Button.SignalName.Pressed);
+            game.UseQuizzes(QuizType.Math | QuizType.Letters, true);
             RoundTrip();
             Check(
                 game.CaptureProgress() is { Quiz: { Types: QuizType.Math | QuizType.Letters, ThreeTermMath: true } },
-                "garage task settings and the arithmetic level survive reload"
+                "the kinds of questions and the arithmetic level survive reload"
             );
             game.FinishInteraction();
             game.OpenChallenge(world.Animals[2]);

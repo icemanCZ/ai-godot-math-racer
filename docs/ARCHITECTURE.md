@@ -1664,7 +1664,11 @@ painted on a sphere that follows the camera, from a random generator of their ow
 seed moves. `Weather` owns two things that go on side by side: the weather of the sky (`Current`: clear, rain, wind or a
 storm, not saved) and the clock of the day (`Clock`, saved as `SaveData.Day`), which goes round by itself every
 `DayLength` (20 minutes): day, evening, night and a short dawn (`TimeOfDay`). The witch's `WeatherKind.Evening` and
-`Night` (appended so the numbers are unchanged) move the clock on to them and clear the sky. It eases `evening` and
+`Night` (appended so the numbers are unchanged) move the clock on to them and clear the sky. The parents' panel can
+hold the day (`DayCycle`, `ParentOptions`): `Weather.Advance` then keeps the clock still in the day and lets an evening
+or a night that comes anyway run on to the morning only, and `MorningIfDayHeld` begins a game loaded at night in the
+morning. With `Storms` off, `Year.Roll(season, roll, storms)` gives rain where it would give a storm; a storm that is
+asked for (the witch, a lesson) still comes. It eases `evening` and
 `nightfall` in over a few seconds (`Begin(kind, instant: true)` and `SetClock(seconds, instant: true)` skip that, for
 captures and a loaded game), and every tick `TickNight` puts the fireflies (`Firefly.gdshader`, a wrapping box of
 blinking specks around the car, in a `Night` node so the rain stays the only direct `MultiMeshInstance3D`), the car's
@@ -1682,7 +1686,8 @@ starry night `Game.BeginLookout` lifts the panorama (`FollowCamera.ShowPanorama(
 `Roll` picks the next weather (the summer keeps the old odds exactly), `Spell` how long it lasts (the autumn rains often
 and long), `Welcome` the weather a season begins with, `Snows`, `Mud`, `Damp` and `Drying` how wet the ground is and
 `SnowRate` how fast the snow lies. `Weather` owns it: each morning (when `Clock` wraps past `DayLength`) `TurnSeason`
-moves to the next season and raises `SeasonTurned`, which `Game.SayNewSeason` says. The witch's panel has a row of four
+moves to the next season and raises `SeasonTurned`, which `Game.SayNewSeason` says, unless the parents' panel keeps
+the season (`SeasonCycle`). The witch's panel has a row of four
 season pictures (`UiIntent.WitchSeason`, `Game.SelectSeason`), and a full calendar of the dormouse chooses as before;
 both call `Weather.SetSeason`, which begins the season's weather, while `SetSeason(season, instant: true)` lays the
 ground at once for a loaded game. Left of the coins a badge shows the year (`YearBar`: the four seasons in
@@ -1799,7 +1804,8 @@ chance. The question is a button with a loudspeaker that says it again; the butt
 followed by the question itself (`SideTexts.Asked`), the bandits' voice says it, and a wrong answer says the heart and
 the pencil once more before the new question (`SideTexts.Missed`). A question is saved as `sides`;
 `SideChallenge.IsValid` refuses a middle picture, an unknown picture, a pair that is not a left and a right of one
-thing and signs that are not the three. The kind joins the rotation last, the garage (*Vlevo a vpravo*) and the
+thing and signs that are not the three. The kind joins the rotation last, the parents' page of questions (*Vlevo a
+vpravo*) and the
 handover; the rally's gates skip it and the postcards keep their own kinds. `SideUnitChecks` in `unit-checks` checks
 the generator, the texts and the saves, and the capture views `sides`, `sides-row`, `sides-pair`, `sides-glove`,
 `sides-turn`, `sides-front` and `sides-back` show each task.
@@ -1821,7 +1827,7 @@ ghost record, a house whose task changed, the album that grew, the ten roadside 
 and restores the sections. Saved state that is new is a new section, its rule in `SaveRules.All` and its capture and
 restore; `SaveStore` does not change. Existing numeric `GameState` values and actor IDs are part of the JSON format.
 
-### `SaveSlots`, `Game.Slots.cs` and `GameUi.Slots`
+### `SaveSlots`, `ParentOptions`, `Game.Slots.cs` and `GameUi.Slots`
 
 The player's games are kept in `user://saves`: three slots `hra-1` to `hra-3`, each with its `progress.json` and
 `.bak`, a folder `historie` of up to `SaveSlots.HistoryLimit` (10) older versions, and `archiv` for deleted games and
@@ -1844,8 +1850,21 @@ A card of another game, a new game and the way back from the pause menu all rebu
 parents' panel opens only after its small button is held for three seconds and the product of two numbers from 12 to
 19 is typed in; it lists the games, brings back an older version (what it replaces goes to the history first) or a
 copy from the archive into an empty slot, and deletes a game by moving its whole folder to the archive. Without slots
-(a check, `--no-save`) the title screen and the pause menu keep the old play and new game buttons. `save-slot-checks`
-covers the files and the screens; the capture views are `slots`, `slots-parents` and `slots-history`.
+(a check, `--no-save`) the title screen and the pause menu keep the old play and new game buttons.
+
+The kinds of questions and the level of the sums of each game are chosen on its page of the parents' panel
+(**Úkoly**, `GameUi.ParentQuizzes`, `Game.ShowSlotQuizzes`), no longer in the garage, where a child switched them off.
+A press writes the save of that game at once (`SaveSlots.SetQuizzes`): it refuses to leave no kind on, keeps a save of
+an older version aside first (`SaveStore.Preserve`), keeps the time the card shows, and `SaveStore.Forget` makes the
+game shown behind the title read it again. In a running game the kinds cannot be changed; the checks set them with
+`Game.UseQuizzes`. Below the games, three choices hold for all of them (`ParentOptions`, kept by
+`SaveSlots.Options` in `rodice.json` beside the slots and never in a save, so no save format changes): the day turns
+by itself, the seasons turn each morning, and storms come by themselves. Everything is on until a parent switches it
+off, a file that is missing or does not read gives these defaults, and without slots (a check, a capture,
+`--no-save`) the game plays with the defaults. `Game.ApplyParentOptions` gives them to `Weather` when the valley is
+built and when a choice is switched. `save-slot-checks` covers the files and the screens, `ParentUnitChecks` in
+`unit-checks` the file of the choices, `SetQuizzes`, the held day and the weather without storms; the capture views
+are `slots`, `slots-parents`, `slots-history` and `slots-quizzes`.
 
 ### `Scripts/Diagnostics`
 

@@ -9,7 +9,7 @@ namespace MathRacer.Diagnostics;
 /// <summary>
 /// The capture views of the games kept in slots, in a folder of the capture and never the player's: "slots" the title
 /// screen with a game that has gone far, a game whose file does not load and an empty card, "slots-parents" the
-/// parents' panel and "slots-history" the older versions of the first game.
+/// parents' panel, "slots-history" the older versions of the first game and "slots-quizzes" its questions.
 /// </summary>
 internal static class SlotCaptures
 {
@@ -39,6 +39,9 @@ internal static class SlotCaptures
                 break;
             case "slots-history":
                 game.ShowSlotHistory(1);
+                break;
+            case "slots-quizzes":
+                game.ShowSlotQuizzes(1);
                 break;
             default:
                 game.ShowTitle();

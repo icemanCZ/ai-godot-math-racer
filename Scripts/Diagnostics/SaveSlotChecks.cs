@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using MathRacer.App;
 using MathRacer.Foundation;
+using MathRacer.Quizzes;
 using MathRacer.Saves;
 using MathRacer.Settlement;
 using MathRacer.Ui;
@@ -27,6 +28,9 @@ public partial class SaveSlotChecks : Node
     private static int stage;
     private static string root = "";
     private static byte[] firstGame = Array.Empty<byte>();
+
+    /// <summary>The questions the parents' panel chose for game 1, which a new game and game 1 itself go on with.</summary>
+    private static QuizType firstQuizzes;
 
     public SaveSlotChecks(Game game, World world, Vehicle car) => this.game = game;
 
@@ -61,6 +65,8 @@ public partial class SaveSlotChecks : Node
                         "the title screen shows a card for each game and the parents' button"
                     );
                     Check(Find("NewGame") == null, "the title screen has no button that replaces a game");
+                    CheckParentChoices(slots, Find, Press);
+                    CheckParentQuizzes(slots, Find, Press);
                     firstGame = File.ReadAllBytes(slots.SavePath(1));
                     stage = 1;
                     Press("Slot3");
@@ -75,6 +81,10 @@ public partial class SaveSlotChecks : Node
                     Check(
                         File.ReadAllBytes(slots.SavePath(1)).SequenceEqual(firstGame),
                         "starting a new game leaves the other games as they were"
+                    );
+                    Check(
+                        game.CaptureProgress().Quiz.Types == firstQuizzes,
+                        "a new game takes the questions the parents chose for the game shown"
                     );
                     game.TogglePause();
                     Check(
@@ -105,6 +115,10 @@ public partial class SaveSlotChecks : Node
                         File.ReadAllBytes(slots.History(1)[0].Path).SequenceEqual(firstGame),
                         "the save of a game is kept in its history before the game goes on"
                     );
+                    Check(
+                        game.CaptureProgress().Quiz.Types == firstQuizzes,
+                        "game 1 goes on with the questions the parents chose for it"
+                    );
                     GD.Print("SAVE_SLOT_CHECKS_PASSED");
                     GetTree().Quit();
                     return;
@@ -115,6 +129,127 @@ public partial class SaveSlotChecks : Node
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    /// <summary>
+    /// The choices of the parents' panel for all the games: a button for each switches it, it is kept beside the games,
+    /// and the valley follows at once: with the day held and the seasons kept ten minutes change neither, the witch's
+    /// night goes on to the morning and no further, and switched on again everything is as it always was.
+    /// </summary>
+    private void CheckParentChoices(SaveSlots slots, Func<string, Node?> find, Action<string> press)
+    {
+        var choices = Enum.GetValues<ParentChoice>();
+        game.ShowParents();
+        Check(
+            choices.All(choice => find(choice.ToString()) is Button) && SaveStore.Options == new ParentOptions(),
+            "the parents' panel has a button for each choice for all the games, and everything is on at first"
+        );
+        var weather = game.Weather;
+        var season = weather.Year.Season;
+        weather.SetTime(DayTime.Night, instant: true);
+        foreach (var choice in choices)
+            press(choice.ToString());
+        var off = new ParentOptions
+        {
+            DayCycle = false,
+            SeasonCycle = false,
+            Storms = false,
+        };
+        Check(
+            SaveStore.Options == off && new SaveSlots(slots.Root).Options == off,
+            "the buttons switch the choices off and they are kept beside the games"
+        );
+        Check(
+            find(choices[^1].ToString()) is Button { } last && last.HasFocus() && last.Text == Texts.Zapnout,
+            "the button just pressed keeps the focus and now switches its choice back on"
+        );
+        Check(
+            !weather.DayCycle && !weather.SeasonCycle && !weather.Storms && weather.TimeOfDay == DayTime.Day,
+            "the weather of the valley follows the choices at once, and the night gives way to the morning"
+        );
+        float clock = weather.Clock;
+        for (int step = 0; step < 60; step++)
+            weather.Tick(10);
+        Check(
+            weather.Clock == clock && weather.Year.Season == season,
+            "with the day held and the seasons kept, ten minutes change neither the hour nor the season"
+        );
+        weather.Begin(WeatherKind.Night);
+        for (int step = 0; step < 60; step++)
+            weather.Tick(10);
+        Check(
+            weather.TimeOfDay == DayTime.Day && weather.Clock == 0 && weather.Year.Season == season,
+            "the witch's night goes on to the morning and stops there, with no new season"
+        );
+        foreach (var choice in choices)
+            press(choice.ToString());
+        Check(
+            SaveStore.Options == new ParentOptions()
+                && new SaveSlots(slots.Root).Options == new ParentOptions()
+                && weather.DayCycle
+                && weather.SeasonCycle
+                && weather.Storms,
+            "switched on again, the day, the seasons and the storms come as they always did"
+        );
+        game.ShowTitle();
+    }
+
+    /// <summary>
+    /// The questions of each game on the parents' panel, which used to be switched in the garage: a button for each
+    /// game that loads opens a picture button for each kind and the level of the sums, a press changes that game's save
+    /// and no other, and the last kind that is on cannot be switched off. Game 1 is left without the questions of left
+    /// and right, which the new game and game 1 itself then go on without (the later stages).
+    /// </summary>
+    private void CheckParentQuizzes(SaveSlots slots, Func<string, Node?> find, Action<string> press)
+    {
+        game.ShowParents();
+        Check(
+            find("Quizzes1") is Button && find("Quizzes2") is Button && find("Quizzes3") == null,
+            "each game that loads has a button for its questions on the parents' panel, an empty slot none"
+        );
+        byte[] first = File.ReadAllBytes(slots.SavePath(1));
+        var kinds = Enum.GetValues<QuizType>().Where(kind => kind is not (QuizType.None or QuizType.All)).ToArray();
+        press("Quizzes2");
+        Check(
+            kinds.Length == 8
+                && kinds.All(kind =>
+                    find(GameUi.QuizButtonName(kind)) is Button { Text: "" } button
+                    && button.GetChildren().OfType<DeliveryPicture>().Count() == 1
+                )
+                && find(GameUi.MathLevelButtonName(true)) is Button,
+            "game 2's page has a picture button for each of the eight kinds of question and the levels of the sums"
+        );
+        foreach (var kind in kinds.Where(kind => kind != QuizType.Letters))
+            if (slots.Describe(2).Data!.Quiz.EnabledTypes().HasFlag(kind))
+                press(GameUi.QuizButtonName(kind));
+        press(GameUi.MathLevelButtonName(true));
+        Check(
+            slots.Describe(2).Data!.Quiz is { ThreeTermMath: true } quiz && quiz.EnabledTypes() == QuizType.Letters,
+            "the buttons change the questions and the level of the sums in the save of game 2"
+        );
+        Check(
+            find(GameUi.QuizButtonName(QuizType.Letters)) is Button { Disabled: true },
+            "the last kind that is on cannot be switched off"
+        );
+        press(GameUi.QuizButtonName(QuizType.Letters));
+        Check(
+            slots.Describe(2).Data!.Quiz.EnabledTypes() == QuizType.Letters,
+            "a press that would leave no question changes nothing"
+        );
+        Check(
+            File.ReadAllBytes(slots.SavePath(1)).SequenceEqual(first),
+            "the questions of one game leave the other games as they were"
+        );
+        game.ShowParents();
+        press("Quizzes1");
+        firstQuizzes = slots.Describe(1).Data!.Quiz.EnabledTypes() ^ QuizType.Sides;
+        press(GameUi.QuizButtonName(QuizType.Sides));
+        Check(
+            slots.Describe(1).Data!.Quiz.EnabledTypes() == firstQuizzes
+                && SaveStore.Initial!.Quiz.EnabledTypes() == firstQuizzes,
+            "the game shown behind the title reads the questions the parents chose before it goes on"
+        );
+        game.ShowTitle();
     }
 
     /// <summary>The files of the slots, without the game: the earlier single save, history, archive, delete, restore.</summary>

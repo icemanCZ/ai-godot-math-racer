@@ -351,6 +351,7 @@ public partial class Game
         RestorePost(data.Post.Delivered, data.Post.Carrying, data.Post.Reply);
         RestoreFireflies(data.Fireflies.Caught);
         Weather.SetClock(data.Day.Clock, instant: true);
+        Weather.MorningIfDayHeld();
         roadside.Restore(world.Animals, data.Roadside.Unlocked, data.Roadside.Completed);
         economy.Restore(data.Economy.Owned, data.Economy.Coins, data.Economy.RewardCoins);
         ui.CoinCount(Coins, 0);

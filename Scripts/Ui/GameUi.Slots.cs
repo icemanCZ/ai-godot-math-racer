@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using Godot;
 using MathRacer.App;
 using MathRacer.Garage;
+using MathRacer.Quizzes;
 using MathRacer.Saves;
 
 namespace MathRacer.Ui;
@@ -186,8 +188,12 @@ public partial class GameUi
         answer.GrabFocus();
     }
 
-    /// <summary>The parents' panel: each game with its older versions and a way to delete it, and the archive.</summary>
-    internal void ParentSlots(ParentSlotRow[] rows, int archiveCount)
+    /// <summary>
+    /// The parents' panel: each game with its older versions and a way to delete it, the archive, and the choices that
+    /// hold for all the games, each with what it does now and a button that switches it; the button of
+    /// <paramref name="focus"/>, just switched, keeps the focus.
+    /// </summary>
+    internal void ParentSlots(ParentSlotRow[] rows, int archiveCount, ParentOptions options, ParentChoice? focus = null)
     {
         Clear();
         Text(Texts.ProRodice, 30);
@@ -211,6 +217,8 @@ public partial class GameUi
             };
             label.AddThemeFontSizeOverride("font_size", 21);
             line.AddChild(label);
+            if (card.State == SlotState.Ready)
+                SmallButton(line, Texts.Ukoly, new UiIntent.SlotQuizzes(card.Slot), $"Quizzes{card.Slot}");
             if (row.HistoryCount > 0)
                 SmallButton(
                     line,
@@ -224,7 +232,144 @@ public partial class GameUi
         if (archiveCount > 0)
             Button(Texts.ArchivTlacitko(archiveCount), () => Send(new UiIntent.SlotArchive()), narrate: false).Name =
                 "Archive";
-        Button(Texts.Zpet, () => Send(new UiIntent.ShowTitle()), narrate: false).GrabFocus();
+        Text(Texts.ProVsechnyHry, 22);
+        Button? switched = null;
+        foreach (var choice in Enum.GetValues<ParentChoice>())
+        {
+            var button = OptionRow(choice, options.Get(choice));
+            if (choice == focus)
+                switched = button;
+        }
+        var back = Button(Texts.Zpet, () => Send(new UiIntent.ShowTitle()), narrate: false);
+        (switched ?? back).GrabFocus();
+    }
+
+    /// <summary>The kinds of questions, in the order of their buttons, with their names and pictures.</summary>
+    private static readonly (QuizType Type, string Label, string Icon)[] QuizKinds =
+    {
+        (QuizType.Letters, Texts.Pismenka, "quiz-letters"),
+        (QuizType.Syllables, Texts.Slabiky, "quiz-syllables"),
+        (QuizType.Reading, Texts.Cteni, "quiz-reading"),
+        (QuizType.Math, Texts.Priklady, "quiz-math"),
+        (QuizType.Compare, Texts.Porovnavani, "quiz-compare"),
+        (QuizType.Sequence, Texts.Rady, "quiz-sequence"),
+        (QuizType.Claps, Texts.Tleskani, "quiz-claps"),
+        (QuizType.Sides, SideTexts.Title, "quiz-sides"),
+    };
+
+    internal static string QuizButtonName(QuizType type) => $"Quiz_{type}";
+
+    internal static string MathLevelButtonName(bool advanced) => advanced ? "MathLevel2" : "MathLevel1";
+
+    /// <summary>
+    /// The questions of one game on the parents' panel: a picture button for each kind, which switches it on or off
+    /// (the last one that is on cannot be), and the level of the sums. The button of <paramref name="focus"/>, just
+    /// pressed, keeps the focus.
+    /// </summary>
+    internal void ParentQuizzes(int slot, QuizType quizzes, bool threeTermMath, string? focus = null)
+    {
+        Clear();
+        Text(Texts.UkolyHry(slot), 28);
+        Text(Texts.TypyUkoluAlesponJedenZapnuty, 20);
+        var buttons = new System.Collections.Generic.List<Button>();
+        var kinds = new HBoxContainer();
+        kinds.AddThemeConstantOverride("separation", 8);
+        content.AddChild(kinds);
+        foreach (var (type, label, icon) in QuizKinds)
+        {
+            bool active = quizzes.HasFlag(type);
+            bool required = quizzes == type;
+            var button = QuizChoice(kinds, QuizButtonName(type), "", active, new UiIntent.ToggleQuizType(slot, type));
+            buttons.Add(button);
+            button.CustomMinimumSize = new(88, 80);
+            string status = Texts.Switch(label, active);
+            button.AccessibilityName = status;
+            button.TooltipText = required ? Texts.AlesponJedenTypUkoluMusiZustat : status;
+            var image = new DeliveryPicture { Icon = icon, MouseFilter = Control.MouseFilterEnum.Ignore };
+            button.AddChild(image);
+            image.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            image.OffsetTop = 7;
+            image.OffsetBottom = -7;
+            var badge = new Label { Text = active ? "✓" : "○", MouseFilter = Control.MouseFilterEnum.Ignore };
+            badge.AddThemeColorOverride("font_color", new Color(required ? "316754" : "fff5df"));
+            badge.AddThemeFontSizeOverride("font_size", 19);
+            button.AddChild(badge);
+            badge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+            badge.OffsetLeft = -29;
+            badge.OffsetTop = 6;
+            if (required)
+            {
+                button.Disabled = true;
+                button.AddThemeStyleboxOverride("disabled", Style("cde6cb", 20));
+            }
+        }
+        var names = new HBoxContainer();
+        names.AddThemeConstantOverride("separation", 8);
+        content.AddChild(names);
+        foreach (var (_, label, _) in QuizKinds)
+        {
+            var name = new Label
+            {
+                Text = label,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                CustomMinimumSize = new(88, 0),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            };
+            name.AddThemeFontSizeOverride("font_size", 14);
+            names.AddChild(name);
+        }
+        Text(Texts.UrovenPrikladu, 20);
+        var levels = new HBoxContainer();
+        levels.AddThemeConstantOverride("separation", 8);
+        content.AddChild(levels);
+        foreach (bool advanced in new[] { false, true })
+            buttons.Add(
+                QuizChoice(
+                    levels,
+                    MathLevelButtonName(advanced),
+                    advanced ? Texts.N2TriCisla : Texts.N1DveCisla,
+                    threeTermMath == advanced,
+                    new UiIntent.MathLevel(slot, advanced)
+                )
+            );
+        var back = Button(Texts.Zpet, () => Send(new UiIntent.ShowParents()), narrate: false);
+        (buttons.FirstOrDefault(button => button.Name == focus && !button.Disabled) ?? back).GrabFocus();
+    }
+
+    /// <summary>A button of the questions of a game, grey while what it chooses is off.</summary>
+    private Button QuizChoice(Container parent, string name, string text, bool active, UiIntent intent)
+    {
+        var button = Button(text, () => Send(intent), parent, narrate: false);
+        button.Name = name;
+        button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        button.CustomMinimumSize = new(0, 50);
+        button.AddThemeFontSizeOverride("font_size", 18);
+        if (!active)
+            button.AddThemeStyleboxOverride("normal", Style("62747a", 20));
+        return button;
+    }
+
+    /// <summary>A choice for all the games: what it does now, and a button that switches it.</summary>
+    private Button OptionRow(ParentChoice choice, bool on)
+    {
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 12);
+        content.AddChild(line);
+        var label = new Label
+        {
+            Text = Texts.RodicovskaVolba(choice, on),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        label.AddThemeFontSizeOverride("font_size", 20);
+        line.AddChild(label);
+        return SmallButton(
+            line,
+            on ? Texts.Vypnout : Texts.Zapnout,
+            new UiIntent.ToggleParentOption(choice),
+            choice.ToString()
+        );
     }
 
     /// <summary>
@@ -285,7 +430,7 @@ public partial class GameUi
         Button(Texts.Zpet, () => Send(new UiIntent.ShowParents()), narrate: false).GrabFocus();
     }
 
-    private void SmallButton(Container parent, string text, UiIntent intent, string name)
+    private Button SmallButton(Container parent, string text, UiIntent intent, string name)
     {
         var button = new Button
         {
@@ -300,5 +445,6 @@ public partial class GameUi
             Send(intent);
         };
         parent.AddChild(button);
+        return button;
     }
 }

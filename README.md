@@ -45,9 +45,11 @@ hardware check.
 
 ## Quiz settings
 
-Open the garage near the village entrance with **E / A**. Each quiz type has its own switch, and at least one type must
-stay enabled. All four types are enabled by default. Their icons show which types are active. The settings are saved and
-carry over when starting a new valley.
+Hold the small button **Pro rodiče (podrž)** on the title screen for three seconds and type the product it asks for.
+In the parents' panel, **Úkoly** beside a game opens its quiz types: each type has its own switch, and at least one
+type must stay enabled. All types are enabled by default. Their icons show which types are active. The level of the
+sums (two or three numbers) is chosen on the same page. The settings are saved with that game and carry over when
+starting a new game. They used to be in the garage, where a child could switch them off.
 
 - **Initial letters (*Písmenka*)**: Pick the picture whose name starts with the displayed capital letter.
 - **Syllables (*Slabiky*)**: Look at one picture and pick its syllables from six tiles in any order. The game marks the
@@ -68,6 +70,11 @@ Roadside animals, village residents, shops and forest bandits cycle evenly throu
 have their own word questions, with arithmetic as a fallback. If arithmetic is off, a word quiz replaces cargo counting
 at handover. Wrong choices leave the current question open for another try. In a syllable quiz, select every syllable to
 enable **Potvrdit**.
+
+The panel also has three choices for all the games, kept in `rodice.json` beside them: whether the day turns to the
+evening and the night by itself (when not, it stays day, and an evening or a night the child asks for passes to the
+morning), whether the seasons turn each morning (when not, a season stays until the child chooses another) and whether
+storms with lightning come by themselves (when not, it rains instead; a storm the child asks for still comes).
 
 ## Exploring the valley
 

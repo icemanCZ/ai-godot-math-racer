@@ -89,22 +89,16 @@ public partial class Game
         BeginQuiz();
     }
 
-    private void ToggleQuizType(QuizType type)
+    /// <summary>
+    /// The kinds of questions and the level of the sums of the game being played, for the checks: a player chooses
+    /// them only for a saved game on the parents' panel (<see cref="ShowSlotQuizzes"/>), never during the game.
+    /// </summary>
+    internal void UseQuizzes(QuizType types, bool threeTermMath)
     {
-        if (State != GameState.Garage || quiz.Enabled == type)
+        if (types == QuizType.None || (types & ~QuizType.All) != 0)
             return;
-        quiz.Enabled ^= type;
-        ShowGarage();
-        SaveProgress();
-    }
-
-    private void SetMathLevel(bool advanced)
-    {
-        if (State != GameState.Garage || quiz.ThreeTermMath == advanced)
-            return;
-        quiz.ThreeTermMath = advanced;
-        ShowGarage();
-        SaveProgress();
+        quiz.Enabled = types;
+        quiz.ThreeTermMath = threeTermMath;
     }
 
     /// <summary>

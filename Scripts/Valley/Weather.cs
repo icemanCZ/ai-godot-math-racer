@@ -106,11 +106,51 @@ public partial class Weather : Node3D
     /// <summary>The seconds since the morning, 0 to <see cref="DayLength"/>. Saved, so a game goes on at the same hour.</summary>
     internal float Clock => clock;
 
-    internal DayTime TimeOfDay =>
-        clock >= StartOf(DayTime.Dawn) ? DayTime.Dawn
-        : clock >= StartOf(DayTime.Night) ? DayTime.Night
-        : clock >= StartOf(DayTime.Evening) ? DayTime.Evening
+    internal DayTime TimeOfDay => TimeAt(clock);
+
+    /// <summary>The part of the day at <paramref name="seconds"/> after the morning.</summary>
+    internal static DayTime TimeAt(float seconds) =>
+        seconds >= StartOf(DayTime.Dawn) ? DayTime.Dawn
+        : seconds >= StartOf(DayTime.Night) ? DayTime.Night
+        : seconds >= StartOf(DayTime.Evening) ? DayTime.Evening
         : DayTime.Day;
+
+    /// <summary>
+    /// The clock of the day goes round by itself (a choice of the parents' panel, <c>ParentOptions</c>). When it does
+    /// not, the day stands still at its hour, and an evening or a night that comes anyway goes on to the morning.
+    /// </summary>
+    internal bool DayCycle { get; set; } = true;
+
+    /// <summary>Each morning brings the next season (a choice of the parents' panel); when not, the season stays.</summary>
+    internal bool SeasonCycle { get; set; } = true;
+
+    /// <summary>The weather brings storms by itself (a choice of the parents' panel); when not, it rains instead.</summary>
+    internal bool Storms { get; set; } = true;
+
+    /// <summary>
+    /// The clock <paramref name="seconds"/> after <paramref name="dt"/> more seconds, and whether a morning came. With
+    /// no <paramref name="dayCycle"/> the day stands still, and the night goes on only to the morning.
+    /// </summary>
+    internal static (float Clock, bool Morning) Advance(float seconds, float dt, bool dayCycle)
+    {
+        if (!dayCycle)
+        {
+            if (TimeAt(seconds) == DayTime.Day)
+                return (seconds, false);
+            dt = Mathf.Min(dt, DayLength - seconds);
+        }
+        return (Mathf.PosMod(seconds + dt, DayLength), seconds + dt >= DayLength);
+    }
+
+    /// <summary>
+    /// A game that begins at night while the day stands still (the parents' panel) begins in the morning: the night
+    /// would otherwise go on for minutes before the day the parents chose.
+    /// </summary>
+    internal void MorningIfDayHeld()
+    {
+        if (!DayCycle && TimeOfDay != DayTime.Day)
+            SetTime(DayTime.Day, instant: true);
+    }
 
     /// <summary>
     /// Sets the clock of the day to <paramref name="seconds"/> after the morning. The sky follows over a few seconds, or
@@ -273,13 +313,12 @@ public partial class Weather : Node3D
 
     internal void Tick(float dt)
     {
-        bool morning = clock + dt >= DayLength;
-        clock = Mathf.PosMod(clock + dt, DayLength);
+        (clock, bool morning) = Advance(clock, dt, DayCycle);
         remaining -= dt;
-        if (morning)
+        if (morning && SeasonCycle)
             TurnSeason();
         else if (remaining <= 0)
-            Begin(Current != WeatherKind.Clear ? WeatherKind.Clear : Year.Roll(Year.Season, random.Randf()));
+            Begin(Current != WeatherKind.Clear ? WeatherKind.Clear : Year.Roll(Year.Season, random.Randf(), Storms));
 
         float windTarget = Current switch
         {

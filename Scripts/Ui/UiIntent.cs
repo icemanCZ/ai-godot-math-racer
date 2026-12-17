@@ -1,6 +1,7 @@
 using MathRacer.Characters;
 using MathRacer.Garage;
 using MathRacer.Quizzes;
+using MathRacer.Saves;
 
 namespace MathRacer.Ui;
 
@@ -43,6 +44,18 @@ internal abstract record UiIntent
 
     internal sealed record ConfirmDeleteSlot(int Slot) : UiIntent;
 
+    /// <summary>A choice of the parents' panel for all the games, switched the other way.</summary>
+    internal sealed record ToggleParentOption(ParentChoice Choice) : UiIntent;
+
+    /// <summary>The page of the parents' panel with the kinds of questions of one game.</summary>
+    internal sealed record SlotQuizzes(int Slot) : UiIntent;
+
+    /// <summary>A kind of question of one game switched on or off on the parents' panel.</summary>
+    internal sealed record ToggleQuizType(int Slot, QuizType Type) : UiIntent;
+
+    /// <summary>The level of the sums of one game, chosen on the parents' panel: two numbers or three.</summary>
+    internal sealed record MathLevel(int Slot, bool Advanced) : UiIntent;
+
     // Leaving a panel, talking to the nearest character, the narrator.
     internal sealed record CloseInteraction : UiIntent;
 
@@ -57,10 +70,6 @@ internal abstract record UiIntent
 
     // The garage.
     internal sealed record GarageReward(CarReward Reward) : UiIntent;
-
-    internal sealed record ToggleQuizType(QuizType Type) : UiIntent;
-
-    internal sealed record MathLevel(bool Advanced) : UiIntent;
 
     internal sealed record ToggleGolem : UiIntent;
 

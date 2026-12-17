@@ -15,6 +15,7 @@ public static class SaveStore
     private static int? activeSlot;
     private static SaveData? initial;
     private static bool initialRead;
+    private static ParentOptions? options;
 
     /// <summary>
     /// The player's games (<c>user://saves</c>), or none when a check, a capture or <c>--no-save</c> runs; a check of
@@ -75,12 +76,28 @@ public static class SaveStore
         initial = null;
     }
 
+    /// <summary>
+    /// The choices of the parents' panel, read once from beside the games; with no slots (a check, a capture,
+    /// <c>--no-save</c>) everything is on, as the valley always was.
+    /// </summary>
+    internal static ParentOptions Options
+    {
+        get => options ??= Slots?.Options ?? new();
+        set
+        {
+            options = value;
+            if (Slots != null)
+                Slots.Options = value;
+        }
+    }
+
     /// <summary>For a check of the slots: the games in a folder of its own instead of the player's.</summary>
     internal static void UseSlots(SaveSlots? value)
     {
         slots = value;
         slotsOpened = true;
         activeSlot = null;
+        options = null;
         Forget();
     }
 

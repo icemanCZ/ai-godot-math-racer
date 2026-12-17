@@ -61,6 +61,7 @@ internal static class UnitChecks
             MusicUnitChecks.Run(Check);
             IceCreamUnitChecks.Run(Check);
             YearUnitChecks.Run(Check);
+            ParentUnitChecks.Run(Check);
             SideUnitChecks.Run(Check);
             StampCardUnitChecks.Run(Check);
         }

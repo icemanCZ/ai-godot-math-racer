@@ -1,4 +1,5 @@
 using MathRacer.Buildings;
+using MathRacer.Saves;
 using MathRacer.Valley;
 
 namespace MathRacer.App;
@@ -217,6 +218,7 @@ internal static class Texts
     public const string Garaz = "Garáž";
     public const string TypyUkoluAlesponJedenZapnuty = "Typy úkolů · alespoň jeden zapnutý";
     public const string Pismenka = "Písmenka";
+    public const string Slabiky = "Slabiky";
     public const string Cteni = "Čtení";
     public const string Priklady = "Příklady";
     public const string Porovnavani = "Porovnávání";
@@ -529,6 +531,26 @@ internal static class Texts
 
     public static string SmazatHru(int slot) =>
         $"Smazat hru {slot}? Přesune se i se staršími verzemi do archivu, odkud ji jde vrátit.";
+
+    public const string ProVsechnyHry = "Pro všechny hry";
+    public const string Ukoly = "Úkoly";
+
+    public static string UkolyHry(int slot) => $"Úkoly ve hře {slot}";
+
+    public const string Zapnout = "Zapnout";
+    public const string Vypnout = "Vypnout";
+
+    /// <summary>What a choice of the parents' panel does now, on or off.</summary>
+    public static string RodicovskaVolba(ParentChoice choice, bool on) =>
+        (choice, on) switch
+        {
+            (ParentChoice.DayCycle, true) => "Den a noc se střídají samy",
+            (ParentChoice.DayCycle, false) => "Pořád je den – večer a noc jen na přání",
+            (ParentChoice.SeasonCycle, true) => "Roční období se střídají každé ráno",
+            (ParentChoice.SeasonCycle, false) => "Roční období se mění jen na přání",
+            (_, true) => "Bouřky s blesky přicházejí samy",
+            _ => "Bez bouřek – místo nich jen prší",
+        };
 
     // GameUi.CardReset: a card of stamps begun again from the character's panel.
     public const string ZacitZnovuTlacitko = "Začít znovu. Razítka zmizí a lekce půjdou plnit od první.";

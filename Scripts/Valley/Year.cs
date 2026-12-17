@@ -63,6 +63,13 @@ internal sealed class Year
         };
 
     /// <summary>
+    /// <see cref="Roll(ValleySeason, float)"/>, with rain where it would bring a storm if the parents switched the storms
+    /// off (<paramref name="storms"/>).
+    /// </summary>
+    internal static WeatherKind Roll(ValleySeason season, float roll, bool storms) =>
+        Roll(season, roll) is WeatherKind.Storm && !storms ? WeatherKind.Rain : Roll(season, roll);
+
+    /// <summary>
     /// How many seconds a spell of weather lasts at least and at most: the clear spells are short in the autumn, so it
     /// rains a lot, and its rains are long; the summer keeps the spells the valley always had.
     /// </summary>

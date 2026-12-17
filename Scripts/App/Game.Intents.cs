@@ -56,6 +56,18 @@ public partial class Game
             case UiIntent.ConfirmDeleteSlot delete:
                 ConfirmDeleteSlot(delete.Slot);
                 break;
+            case UiIntent.ToggleParentOption toggle:
+                ToggleParentOption(toggle.Choice);
+                break;
+            case UiIntent.SlotQuizzes quizzes:
+                ShowSlotQuizzes(quizzes.Slot);
+                break;
+            case UiIntent.ToggleQuizType quiz:
+                ToggleSlotQuiz(quiz.Slot, quiz.Type);
+                break;
+            case UiIntent.MathLevel level:
+                SetSlotMathLevel(level.Slot, level.Advanced);
+                break;
             case UiIntent.CloseInteraction:
                 CloseInteraction();
                 break;
@@ -79,12 +91,6 @@ public partial class Game
                 break;
             case UiIntent.GarageReward garage:
                 ConfigureCar(garage.Reward);
-                break;
-            case UiIntent.ToggleQuizType quiz:
-                ToggleQuizType(quiz.Type);
-                break;
-            case UiIntent.MathLevel level:
-                SetMathLevel(level.Advanced);
                 break;
             case UiIntent.ToggleGolem:
                 ToggleGolem();

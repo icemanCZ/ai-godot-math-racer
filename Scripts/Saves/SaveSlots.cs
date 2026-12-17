@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Godot;
+using MathRacer.Quizzes;
 
 namespace MathRacer.Saves;
 
@@ -47,7 +48,16 @@ internal sealed class SaveSlots
 
     private string LastPlayedPath => Path.Combine(Root, "posledni-hra.txt");
 
+    private string OptionsPath => Path.Combine(Root, "rodice.json");
+
     internal static bool IsSlot(int slot) => slot is >= 1 and <= Count;
+
+    /// <summary>The choices of the parents' panel, kept for all the games beside them.</summary>
+    internal ParentOptions Options
+    {
+        get => ParentOptions.Read(OptionsPath);
+        set => value.Write(OptionsPath);
+    }
 
     /// <summary>The slot that was played last, which the title screen opens with; the first one at the start.</summary>
     internal int LastPlayed
@@ -147,6 +157,37 @@ internal sealed class SaveSlots
             return new(slot, SlotState.Empty, null, default);
         var data = SaveStore.Read(path);
         return new(slot, data == null ? SlotState.Broken : SlotState.Ready, data, File.GetLastWriteTime(file));
+    }
+
+    /// <summary>
+    /// Gives the game in <paramref name="slot"/> these kinds of questions and this level of the sums, as the parents'
+    /// panel does: at least one known kind must stay on, and only a game that loads is changed. A save of an older
+    /// version is kept aside first, as when it is played (<see cref="SaveStore.Preserve"/>), and the file keeps the time
+    /// it was last played, which its card shows.
+    /// </summary>
+    internal bool SetQuizzes(int slot, QuizType types, bool threeTermMath)
+    {
+        if (types == QuizType.None || (types & ~QuizType.All) != 0 || !IsSlot(slot))
+            return false;
+        var summary = Describe(slot);
+        if (summary is not { State: SlotState.Ready, Data: { } data })
+            return false;
+        string path = SavePath(slot);
+        SaveStore.Preserve(path);
+        data.Quiz.Types = types;
+        data.Quiz.Offered = QuizType.All;
+        data.Quiz.ThreeTermMath = threeTermMath;
+        if (!SaveStore.Write(data, path))
+            return false;
+        try
+        {
+            File.SetLastWriteTime(path, summary.Saved);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"Cannot keep the time of game {slot}: {error.Message}");
+        }
+        return true;
     }
 
     internal int? FirstEmpty() =>

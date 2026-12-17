@@ -106,6 +106,7 @@ public partial class Game : Node3D
         world.AddChild(Weather);
         Weather.Setup(world, firstCar, camera);
         Weather.SeasonTurned += SayNewSeason;
+        ApplyParentOptions();
         SetupFlutters();
         world.Sparks.Setup(firstCar);
         world.HuntGrounds.Setup(firstCar);
@@ -331,8 +332,6 @@ public partial class Game : Node3D
             GolemOwned,
             GolemActive,
             world.AllPets,
-            quiz.Enabled,
-            quiz.ThreeTermMath,
             Coins,
             world.Ford == null ? null : new GarageTrailer(TrailerOwned, trailerParade, trailer.PaintId)
         );

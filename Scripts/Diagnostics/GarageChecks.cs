@@ -221,26 +221,14 @@ public partial class GarageChecks : Node
                 "all eight quiz types and level-one arithmetic are the defaults"
             );
             Check(
-                game.FindChildren("GarageQuiz_*", "Button", true, false)
-                    .Cast<Button>()
-                    .Count(button =>
-                        button.Text == ""
-                        && button.GetChildren().OfType<DeliveryPicture>().Count() == 1
-                        && !button.Disabled
-                    ) == 8,
-                "garage exposes an illustrated, independently selectable control for each quiz type"
+                game.FindChildren("Quiz_*", "Button", true, false).Count == 0
+                    && game.FindChildren("MathLevel*", "Button", true, false).Count == 0,
+                "the garage has no switches of the questions: they are on the parents' panel, out of a child's reach"
             );
-            Press("GarageQuiz_Reading");
-            Press("GarageQuiz_Syllables");
-            Press("GarageQuiz_Math");
-            Press("GarageQuiz_Compare");
-            Press("GarageQuiz_Sequence");
-            Press("GarageQuiz_Claps");
-            Press("GarageQuiz_Sides");
-            Press("GarageMathLevel2");
+            game.UseQuizzes(QuizType.Letters, true);
             Check(
                 game.CaptureProgress() is { Quiz: { Types: QuizType.Letters, ThreeTermMath: true } },
-                "quiz toggles and the arithmetic level can be selected independently"
+                "the kinds of questions and the arithmetic level are saved with the game"
             );
             game.FinishInteraction();
             game.OpenChallenge(world.Witch);
@@ -249,10 +237,7 @@ public partial class GarageChecks : Node
                 "letters-only setting reaches arithmetic slots and postcards"
             );
             game.FinishInteraction();
-            game.OpenGarage();
-            Press("GarageQuiz_Math");
-            Press("GarageQuiz_Letters");
-            game.FinishInteraction();
+            game.UseQuizzes(QuizType.Math, true);
             game.OpenChallenge(world.Witch);
             Check(
                 game.CurrentChallenge is MathChallenge { Third: > 0 } advanced
@@ -425,20 +410,8 @@ public partial class GarageChecks : Node
                 game.Delivery == collection && game.State == GameState.Exploring && car.Active,
                 "garage and pause preserve an active expedition"
             );
-            game.OpenGarage();
-            Press("GarageQuiz_Math");
-            Press("GarageQuiz_Letters");
-            Press("GarageQuiz_Reading");
-            Press("GarageQuiz_Compare");
-            Press("GarageQuiz_Sequence");
-            Press("GarageQuiz_Claps");
-            Press("GarageQuiz_Sides");
-            Check(
-                ((Button)game.FindChild("GarageQuiz_Syllables", true, false)).Disabled,
-                "last active quiz type is locked in the garage"
-            );
-            Press("GarageQuiz_Syllables");
-            game.FinishInteraction();
+            game.UseQuizzes(QuizType.Syllables, game.CaptureProgress().Quiz.ThreeTermMath);
+            game.UseQuizzes(QuizType.None, false);
             Check(
                 game.CaptureProgress().Quiz.Types == QuizType.Syllables
                     && game.PostcardQuestion(0) is SyllableChallenge,

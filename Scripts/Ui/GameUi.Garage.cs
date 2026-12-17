@@ -4,11 +4,10 @@ using Godot;
 using MathRacer.App;
 using MathRacer.Characters;
 using MathRacer.Garage;
-using MathRacer.Quizzes;
 
 namespace MathRacer.Ui;
 
-/// <summary>The garage: the car, the kinds of questions, the pets and the golem.</summary>
+/// <summary>The garage: the car, the pets and the golem. The kinds of questions are the parents' (GameUi.Slots).</summary>
 public partial class GameUi
 {
     internal void Garage(
@@ -17,8 +16,6 @@ public partial class GameUi
         bool golemOwned,
         bool golemActive,
         System.Collections.Generic.IReadOnlyList<CollectorPet> collectorPets,
-        QuizType quizzes,
-        bool threeTermMath,
         int coins,
         GarageTrailer? trailer = null
     )
@@ -86,103 +83,7 @@ public partial class GameUi
         scroll.AddChild(catalogue);
         Button? first = null;
         Button? firstPet = null;
-        Button? firstQuiz = null;
         Button? selectedFocus = null;
-        catalogue.AddChild(new Label { Text = Texts.TypyUkoluAlesponJedenZapnuty });
-        var quizRow = new HBoxContainer();
-        quizRow.AddThemeConstantOverride("separation", 8);
-        catalogue.AddChild(quizRow);
-        foreach (
-            var (type, label, icon) in new[]
-            {
-                (QuizType.Letters, Texts.Pismenka, "quiz-letters"),
-                (QuizType.Syllables, "Slabiky", "quiz-syllables"),
-                (QuizType.Reading, Texts.Cteni, "quiz-reading"),
-                (QuizType.Math, Texts.Priklady, "quiz-math"),
-                (QuizType.Compare, Texts.Porovnavani, "quiz-compare"),
-                (QuizType.Sequence, Texts.Rady, "quiz-sequence"),
-                (QuizType.Claps, Texts.Tleskani, "quiz-claps"),
-                (QuizType.Sides, SideTexts.Title, "quiz-sides"),
-            }
-        )
-        {
-            bool active = quizzes.HasFlag(type);
-            QuizButton(
-                quizRow,
-                $"GarageQuiz_{type}",
-                label,
-                active,
-                () => Send(new UiIntent.ToggleQuizType(type)),
-                icon,
-                required: quizzes == type
-            );
-        }
-        catalogue.AddChild(new Label { Text = Texts.UrovenPrikladu });
-        var levelRow = new HBoxContainer();
-        levelRow.AddThemeConstantOverride("separation", 8);
-        catalogue.AddChild(levelRow);
-        QuizButton(levelRow, "GarageMathLevel1", Texts.N1DveCisla, !threeTermMath, () =>
-            Send(new UiIntent.MathLevel(false))
-        );
-        QuizButton(levelRow, "GarageMathLevel2", Texts.N2TriCisla, threeTermMath, () =>
-            Send(new UiIntent.MathLevel(true))
-        );
-
-        void QuizButton(
-            HBoxContainer parent,
-            string name,
-            string label,
-            bool active,
-            Action select,
-            string? icon = null,
-            bool required = false
-        )
-        {
-            var button = Button(
-                icon == null ? label : "",
-                () =>
-                {
-                    garageScroll = scroll.ScrollVertical;
-                    garageFocus = name;
-                    select();
-                },
-                parent
-            );
-            button.Name = name;
-            if (!required)
-                firstQuiz ??= button;
-            button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            button.CustomMinimumSize = new(0, icon == null ? 50 : 80);
-            button.AddThemeFontSizeOverride("font_size", 18);
-            if (!active)
-                button.AddThemeStyleboxOverride("normal", Style("62747a", 20));
-            if (icon != null)
-            {
-                string status = Texts.Switch(label, active);
-                button.AccessibilityName = status;
-                button.TooltipText = status;
-                var image = new DeliveryPicture { Icon = icon, MouseFilter = Control.MouseFilterEnum.Ignore };
-                button.AddChild(image);
-                image.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-                image.OffsetTop = 7;
-                image.OffsetBottom = -7;
-                var badge = new Label { Text = active ? "✓" : "○", MouseFilter = Control.MouseFilterEnum.Ignore };
-                badge.AddThemeColorOverride("font_color", new Color(required ? "316754" : "fff5df"));
-                badge.AddThemeFontSizeOverride("font_size", 19);
-                button.AddChild(badge);
-                badge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
-                badge.OffsetLeft = -29;
-                badge.OffsetTop = 6;
-            }
-            if (required)
-            {
-                button.Disabled = true;
-                button.AddThemeStyleboxOverride("disabled", Style("cde6cb", 20));
-                button.TooltipText = Texts.AlesponJedenTypUkoluMusiZustat;
-            }
-            if (garageFocus == name)
-                selectedFocus = button;
-        }
         var gray = new ShaderMaterial
         {
             Shader = new Shader
@@ -371,7 +272,7 @@ public partial class GameUi
             Texts.StopyKol,
             System.Linq.Enumerable.Select(CarTrail.Catalogue, t => (new CarReward(t.Id, false, false, true), t.Name))
         );
-        (selectedFocus ?? firstQuiz ?? firstPet ?? first)?.GrabFocus();
+        (selectedFocus ?? firstPet ?? first)?.GrabFocus();
         scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, (int)garageScroll);
     }
 }
